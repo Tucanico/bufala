@@ -9,6 +9,7 @@ const ON_20 = "2026-11-20";
 const ON_24 = "2026-11-24";
 const REVIEWED_24 = { by: "Jacopo Lombardo", on: ON_24 };
 const ON_DEC_3 = "2026-12-03";
+const REVIEWED_DEC_3 = { by: "Jacopo Lombardo", on: ON_DEC_3 };
 const REVIEWED = { by: "Jacopo Lombardo", on: ON_20 };
 
 const POSTE_CALL = "https://www.poste.it/assistenza/chiamaci";
@@ -935,12 +936,12 @@ export const ORGANISATIONS: Organisation[] = [
       "Fideuram is the private-banking bank of the Intesa Sanpaolo group but has its own numbers and security pages; its rules say \"Fideuram o Intesa Sanpaolo\" and are quoted as written. The \"Come comunichiamo\" page lists Comunicazione@intesasanpaolo.com among its email senders: that domain is in the intesa-sanpaolo entry.",
       "Domains: fideuram.it also covers alfabeto.fideuram.it (the login site), comunicazioni.fideuram.it and pec.fideuram.it (email senders). bancafideuram.it comes from the sender Presidio.Internet@bancafideuram.it. fideuramintesasanpaoloprivatebanking.com is linked from the home page with no page saying what it is for: not listed.",
       "Shown: 800.099.300 (\"numero verde, da fisso e cellulare\" on the contacts page) and 800.825.099 for blocking cards (same wording on the card page). Fideuram Direct is a separate product line with its own number, listed unshown.",
-      "The six 011/02 numbers are the ones the page says Fideuram calls from (\"Fideuram ti contatta solo da questi numeri\"); the page doesn't say which department each belongs to. Listed, unshown, so a message quoting one isn't counted as \"call this number\". The sentence \"Non riceverai mai una chiamata da questo numero\" follows them and refers to the Servizio Clienti, without saying which number.",
-      "SMS senders are the page's list \"Fideuram ti contatta solo da questi mittenti\". \"La Tua Banca\" is a generic phrase and \"Gruppo ISP\" is the group name; both are on the page. The security page warns that fraudsters use the bank's real sender names and can call from its real numero verde, so a matching sender or number proves nothing.",
+      "The six 011/02 numbers are the ones the page says Fideuram calls from (\"Fideuram ti contatta solo da questi numeri\"); the page doesn't say which department each belongs to. Listed, unshown, so a message quoting one isn't counted as \"call this number\" (kept, decided 2026-12-03). The sentence \"Non riceverai mai una chiamata da questo numero\" follows them and refers to the Servizio Clienti, without saying which number.",
+      "SMS senders are the page's list \"Fideuram ti contatta solo da questi mittenti\". \"La Tua Banca\" is a generic phrase and \"Gruppo ISP\" is the group name; both are on the page; kept as listed (decided 2026-12-03), since a sender name never lowers a warning on its own. The security page warns that fraudsters use the bank's real sender names and can call from its real numero verde, so a matching sender or number proves nothing.",
       "Left out: the Nexi credit-card numbers on the card-block page (800.151.616, +39 02 3498 0020, 02 345 444, from the USA 18 004 736 896), which are Nexi's and in the nexi entry. requestsPaymentByMessage is not set: no page says Fideuram asks for payment by message.",
       "\"fideuram\" (8 letters) matches anywhere in a site name and is no ordinary word, so brandWholeOnly is not set.",
     ],
-    reviewed: null,
+    reviewed: REVIEWED_DEC_3,
   },
   {
     id: "ing",
@@ -977,7 +978,7 @@ export const ORGANISATIONS: Organisation[] = [
       "\"ing\" is 3 letters, so it matches only as a whole part of a site name: ing-login.com and login.ing.example.com are caught, ingresso.it, banking.it and shopping.com are not. The longer brand words (ingbank, ingdirect, ingitalia, contoarancio) match anywhere and start no ordinary word, so brandWholeOnly is not set. Missed: names that glue \"ing\" to other text, such as ing24.it or ingaccesso.com. \"arancio\" alone is an ordinary word (orange), so only \"contoarancio\" is a brand word. In names, \"ing\" alone matches a whole word only, so \"banking\" or \"shopping\" in a message don't count.",
       "Not read: the Business, Private Banking and Wholesale sections; the numbers above are for retail customers (Conto Arancio, Conto Corrente Arancio).",
     ],
-    reviewed: null,
+    reviewed: REVIEWED_DEC_3,
   },
   {
     id: "hera",

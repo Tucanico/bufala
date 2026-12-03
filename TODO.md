@@ -1,7 +1,6 @@
 # TODO
 
 ## MVP
-- Organisations: Fideuram and ING were added on 2026-12-03 (facts from their own sites, checked again the same day) and wait for the founder's approval; until then their numbers aren't shown and their own links and numbers still count as warning signs
 - Check all 33 organisations again around 2027-05-20 (every six months, `docs/data-review.md`)
 - Google Cloud billing: the project runs on the $300 free trial, which ends around 2027-02-10 (90 days from 2026-11-12). Upgrade to a paid account before then (Billing > Overview > "Activate full account"), or Google turns billing off and Web Risk lookups stop. Lookups stay free under 100,000 a month; keep the €5 budget alert
 - Privacy notice and disclaimer (approved by the founder on 2026-11-20): confirm the Vercel and Mistral facts listed as unconfirmed in `docs/legal/privacy.md` and whether a postal address is needed, and have a lawyer check both texts (checklist in `docs/legal/privacy.md`)
