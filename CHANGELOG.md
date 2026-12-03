@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-03 09:27 — chore(data): Fideuram and ING added as organisations 32 and 33
+
+Asked for by the founder (with Intesa Sanpaolo, which was already in the list since the first batch). Both entries' facts were collected by research agents from the banks' own sites and checked again on the four source pages each, the same day. Fideuram (the Intesa Sanpaolo group's private-banking bank, with its own numbers and security pages): fideuram.it and bancafideuram.it, 800.099.300 shown as "gratis da fisso e cellulare" and 800.825.099 for blocking cards, the six numbers it says it calls from, its five SMS sender names and six "never asks" sentences. ING: ing.it, 800 717 273 shown as "servizio clienti" (the page says "da fisso" but not that it is free) and 800 822 056 for blocking cards, the number for prospects stored as printed ("39 02 999 67 921", without the plus), and seven sentences, including that its SMS never contain links. "ing" is three letters, so it matches a site name only as a whole part: tests check that ing-login.com is caught while ingresso.it, homebanking.it, shopping.com and arancio.it are left alone, and that "banking" in a message doesn't count. Both are unreviewed until approved. No test message names either bank, so the paid sets can't change.
+
 ## 2026-11-24 17:12 — chore(data): a WindTre message also shows its anti-fraud line
 
 Decided today: 800.900.134, WindTre's own toll-free line for fraud, is shown next to 159. "Cosa fare" for a suspicious WindTre message now reads "Chiama WindTre ai numeri ufficiali 159 (gratis) o 800.900.134 (numero verde)…". Seen at 320 px; no sideways scroll at 390 or 1280.
+
+33632f4
 
 ## 2026-11-24 17:10 — chore(data): WindTre's last gap closed
 

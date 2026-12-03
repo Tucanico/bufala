@@ -8,6 +8,7 @@ const ON = "2026-11-07";
 const ON_20 = "2026-11-20";
 const ON_24 = "2026-11-24";
 const REVIEWED_24 = { by: "Jacopo Lombardo", on: ON_24 };
+const ON_DEC_3 = "2026-12-03";
 const REVIEWED = { by: "Jacopo Lombardo", on: ON_20 };
 
 const POSTE_CALL = "https://www.poste.it/assistenza/chiamaci";
@@ -88,6 +89,14 @@ const UPS_CONTACT = "https://www.ups.com/it/it/support/contact-us.page";
 const UPS_FRAUD = "https://www.ups.com/it/it/support/shipping-support/legal-terms-conditions/fight-fraud";
 const PAYPAL_FAKE_MESSAGES = "https://www.paypal.com/it/security/learn-about-fake-messages";
 const BNL_CARDS = "https://bnl.it/it/Individui-e-Famiglie/Carte/Blocco-carte";
+const FIDEURAM_SECURITY = "https://www.fideuram.it/sicurezza/";
+const FIDEURAM_CHANNELS = "https://www.fideuram.it/sicurezza/come-comunichiamo";
+const FIDEURAM_CONTACTS = "https://www.fideuram.it/sicurezza/contatti";
+const FIDEURAM_CARDS = "https://www.fideuram.it/sicurezza/blocca-carta.html";
+const ING_PHISHING = "https://www.ing.it/come-proteggerti-dal-phishing.html";
+const ING_HELP = "https://www.ing.it/aiuto-e-supporto.html";
+const ING_WHAT_IT_ASKS = "https://www.ing.it/faq/sicurezza-e-phishing/quali-dati-chiede-ing.html";
+const ING_IF_PHISHED = "https://www.ing.it/faq/sicurezza-e-phishing/cosa-fare-in-caso-di-phishing.html";
 const HERA_CONTACTS = "https://heracomm.gruppohera.it/contatti";
 const HERA_SAFE_NUMBERS = "https://heracomm.gruppohera.it/contatti/numeri-sicuri-hera";
 const A2A_CONTACTS = "https://www.a2a.it/assistenza/contatti";
@@ -881,6 +890,94 @@ export const ORGANISATIONS: Organisation[] = [
       "No page names BNL's SMS sender. requestsPaymentByMessage is not set: the pages only warn against payment requests by message.",
     ],
     reviewed: REVIEWED_24,
+  },
+  {
+    id: "fideuram",
+    name: "Fideuram",
+    type: "bank",
+    names: ["fideuram", "banca fideuram", "fideuram intesa sanpaolo private banking", "alfabeto fideuram"],
+    brandWords: ["fideuram", "bancafideuram"],
+    officialDomains: [
+      { domain: "fideuram.it", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { domain: "bancafideuram.it", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+    ],
+    phones: [
+      { number: "800.099.300", purpose: "Servizio Clienti per i clienti delle reti di private banker Fideuram, Sanpaolo Invest e IW Private Investments: numero verde, da fisso e cellulare (lunedì-venerdì 7:00-22:00, sabato e domenica 9:00-19:00)", source: FIDEURAM_CONTACTS, checked: ON_DEC_3, shownAs: "free_any" },
+      { number: "+39.011.4629.281", purpose: "Servizio Clienti dall'estero, a pagamento", source: FIDEURAM_CONTACTS, checked: ON_DEC_3 },
+      { number: "800.99.11.88", purpose: "Clienti Fideuram Direct: numero verde, da fisso e cellulare", source: FIDEURAM_CONTACTS, checked: ON_DEC_3 },
+      { number: "+39.011.4629.283", purpose: "Clienti Fideuram Direct dall'estero, a pagamento", source: FIDEURAM_CONTACTS, checked: ON_DEC_3 },
+      { number: "800.825.099", purpose: "Blocco carte (BancoCard Fideuram, XME Debit Card, Flash Nominativa, carte di credito Ambra, Oro, Platino, XME Credit Silver, XME Credit Icon, Commercial Visa) e assistenza clienti carte: numero verde, da fisso e cellulare", source: FIDEURAM_CARDS, checked: ON_DEC_3, shownAs: "card_block" },
+      { number: "+39 02 891.37.53", purpose: "Blocco carte dall'estero o da cellulare, a pagamento", source: FIDEURAM_CARDS, checked: ON_DEC_3 },
+      { number: "011.4629.280", purpose: "Numero da cui Fideuram dice di contattare i clienti", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { number: "02.72701.280", purpose: "Numero da cui Fideuram dice di contattare i clienti", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { number: "011.4629.282", purpose: "Numero da cui Fideuram dice di contattare i clienti", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { number: "02.72701.282", purpose: "Numero da cui Fideuram dice di contattare i clienti", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { number: "011.4629.284", purpose: "Numero da cui Fideuram dice di contattare i clienti", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { number: "02.72701.284", purpose: "Numero da cui Fideuram dice di contattare i clienti", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+    ],
+    smsSenders: [
+      { name: "4860000", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { name: "3399992000", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { name: "Gruppo ISP", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { name: "Fideuram", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { name: "La Tua Banca", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+    ],
+    rules: [
+      { quote: "Fideuram non ti chiederà mai di comunicare le tue credenziali via email", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { quote: "Fideuram non ti chiederà mai di comunicare le tue credenziali via sms.", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+      { quote: "Fideuram – Intesa Sanpaolo Private Banking non ti chiederà mai di comunicare di confermare o di certificare le tue credenziali o i tuoi numeri, attraverso un sms", source: FIDEURAM_SECURITY, checked: ON_DEC_3 },
+      { quote: "Non saranno mai Fideuram o Intesa Sanpaolo a contattarti (via email, sms, telefono o sui social) per chiederti codici personali (come password, codici di accesso ai servizi online, numeri delle tue carte di pagamento)", source: FIDEURAM_SECURITY, checked: ON_DEC_3 },
+      { quote: "Nelle comunicazioni Fideuram o Intesa Sanpaolo non inseriscono mai link a pagine o applicazioni esterne in cui sia richiesto l'inserimento di codici personali", source: FIDEURAM_SECURITY, checked: ON_DEC_3 },
+      { quote: "Il Servizio Clienti è abilitato solo a ricevere le chiamate. Non riceverai mai una chiamata da questo numero.", source: FIDEURAM_CHANNELS, checked: ON_DEC_3 },
+    ],
+    reviewNotes: [
+      "Added 2026-12-03 at the founder's request. Facts collected by a research agent from fideuram.it and checked again on the four source pages the same day.",
+      "Fideuram is the private-banking bank of the Intesa Sanpaolo group but has its own numbers and security pages; its rules say \"Fideuram o Intesa Sanpaolo\" and are quoted as written. The \"Come comunichiamo\" page lists Comunicazione@intesasanpaolo.com among its email senders: that domain is in the intesa-sanpaolo entry.",
+      "Domains: fideuram.it also covers alfabeto.fideuram.it (the login site), comunicazioni.fideuram.it and pec.fideuram.it (email senders). bancafideuram.it comes from the sender Presidio.Internet@bancafideuram.it. fideuramintesasanpaoloprivatebanking.com is linked from the home page with no page saying what it is for: not listed.",
+      "Shown: 800.099.300 (\"numero verde, da fisso e cellulare\" on the contacts page) and 800.825.099 for blocking cards (same wording on the card page). Fideuram Direct is a separate product line with its own number, listed unshown.",
+      "The six 011/02 numbers are the ones the page says Fideuram calls from (\"Fideuram ti contatta solo da questi numeri\"); the page doesn't say which department each belongs to. Listed, unshown, so a message quoting one isn't counted as \"call this number\". The sentence \"Non riceverai mai una chiamata da questo numero\" follows them and refers to the Servizio Clienti, without saying which number.",
+      "SMS senders are the page's list \"Fideuram ti contatta solo da questi mittenti\". \"La Tua Banca\" is a generic phrase and \"Gruppo ISP\" is the group name; both are on the page. The security page warns that fraudsters use the bank's real sender names and can call from its real numero verde, so a matching sender or number proves nothing.",
+      "Left out: the Nexi credit-card numbers on the card-block page (800.151.616, +39 02 3498 0020, 02 345 444, from the USA 18 004 736 896), which are Nexi's and in the nexi entry. requestsPaymentByMessage is not set: no page says Fideuram asks for payment by message.",
+      "\"fideuram\" (8 letters) matches anywhere in a site name and is no ordinary word, so brandWholeOnly is not set.",
+    ],
+    reviewed: null,
+  },
+  {
+    id: "ing",
+    name: "ING",
+    type: "bank",
+    names: ["ing bank", "ing direct", "ing italia", "ing"],
+    brandWords: ["ing", "ingbank", "ingdirect", "ingitalia", "contoarancio"],
+    officialDomains: [{ domain: "ing.it", source: ING_PHISHING, checked: ON_DEC_3 }],
+    phones: [
+      { number: "800 717 273", purpose: "Assistenza ai clienti ING su prodotti e servizi, da fisso (lunedì-venerdì 9-18)", source: ING_HELP, checked: ON_DEC_3, shownAs: "customer_service" },
+      { number: "+39 02 99 96 789", purpose: "Assistenza ai clienti ING, da cellulare e dall'estero (lunedì-venerdì 9-18)", source: ING_HELP, checked: ON_DEC_3 },
+      { number: "800 822 056", purpose: "Blocco carte di credito, debito e prepagate, dall'Italia", source: ING_HELP, checked: ON_DEC_3, shownAs: "card_block" },
+      { number: "+39 02 6084 3768", purpose: "Blocco carte, dall'estero", source: ING_HELP, checked: ON_DEC_3 },
+      { number: "39 02 999 67 921", purpose: "Chi non è ancora cliente: assistenza sull'apertura dei prodotti (lunedì-venerdì 9-18), stampato così, senza il +", source: ING_HELP, checked: ON_DEC_3 },
+    ],
+    smsSenders: [],
+    rules: [
+      { quote: "Solo tu puoi effettuare operazioni sui tuoi prodotti in autonomia, nessuno da ING ti chiederà di farlo", source: ING_PHISHING, checked: ON_DEC_3 },
+      { quote: "Con le nostre email, SMS o telefonate non ti chiederemo mai di comunicarci i tuoi codici di sicurezza, il PIN delle carte, numeri di telefono, le tue risposte alle domande di sicurezza o altre informazioni personali.", source: ING_PHISHING, checked: ON_DEC_3 },
+      { quote: "I link all'interno delle nostre email non ti porteranno mai alla pagina di accesso all'Area Riservata.", source: ING_PHISHING, checked: ON_DEC_3 },
+      { quote: "Non inseriamo mai link nei nostri SMS o quando ti rispondiamo su WhatsApp!", source: ING_PHISHING, checked: ON_DEC_3 },
+      { quote: "Non ti chiediamo mai i tuoi codici completi al telefono!", source: ING_PHISHING, checked: ON_DEC_3 },
+      { quote: "Non ti chiederemo mai di: comunicarci i tuoi codici di sicurezza, il PIN delle carte, numeri di telefono, le tue risposte alle domande di sicurezza o altre informazioni personali; cliccare su un link all’interno di un’email o SMS che porta alla tua Area Riservata; disinstallare l’app ING per motivi di sicurezza o di installare app; condividere lo schermo; autorizzare o annullare operazioni per mettere in sicurezza i tuoi prodotti; attivare la tua nuova carta al telefono; chiamare numeri non ufficiali o numeri di cellulare per verificare con urgenza pagamenti o bonifici.", source: ING_WHAT_IT_ASKS, checked: ON_DEC_3 },
+      { quote: "I frodatori riescono a falsificare il numero o l’email da cui ti contattano, possono inviare SMS e chiamarti da un numero di telefono che sembra quello ufficiale di ING.", source: ING_IF_PHISHED, checked: ON_DEC_3 },
+    ],
+    reviewNotes: [
+      "Added 2026-12-03 at the founder's request. Facts collected by a research agent from ing.it and checked again on the four source pages the same day. Nothing from ing.com: ing.it doesn't link there for these facts.",
+      "Shown: 800 717 273 as \"servizio clienti\" (the page says \"Da fisso\" but not that it is free, so not \"gratis da telefono fisso\") and 800 822 056 for blocking cards. The help page also says \"Per assistenza in caso di frodi: 7 giorni su 7, H24\" without printing a number for it.",
+      "Domains: only ing.it. The login site areariservata.ing.it and secure.ing.it are covered by it. No page names the domains ING's emails come from, so none is listed. Not listed: legalmail.it, where ING takes identity-theft reports (a PEC provider's domain).",
+      "The prospects' number is printed \"39 02 999 67 921\", without a plus sign, and is stored as printed. It is close in digits to the customers' +39 02 99 96 789: easy to mix up.",
+      "ING warns that scammers fake its number and email address as the caller or sender, so a call or SMS that seems to come from ING proves nothing. It offers checks of its own: the \"È davvero ING?\" button on the app's login page for calls, and the messages in the Area Riservata for SMS.",
+      "smsSenders is empty: no page names ING's SMS sender. requestsPaymentByMessage is not set: no page says ING asks for payment by message, and its pages say the opposite for links and codes.",
+      "ING says its SMS never contain links and its emails never link to the login page. A real ING message with a link is therefore itself suspect; not used as a rule in the code.",
+      "\"ing\" is 3 letters, so it matches only as a whole part of a site name: ing-login.com and login.ing.example.com are caught, ingresso.it, banking.it and shopping.com are not. The longer brand words (ingbank, ingdirect, ingitalia, contoarancio) match anywhere and start no ordinary word, so brandWholeOnly is not set. Missed: names that glue \"ing\" to other text, such as ing24.it or ingaccesso.com. \"arancio\" alone is an ordinary word (orange), so only \"contoarancio\" is a brand word. In names, \"ing\" alone matches a whole word only, so \"banking\" or \"shopping\" in a message don't count.",
+      "Not read: the Business, Private Banking and Wholesale sections; the numbers above are for retail customers (Conto Arancio, Conto Corrente Arancio).",
+    ],
+    reviewed: null,
   },
   {
     id: "hera",

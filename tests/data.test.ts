@@ -49,6 +49,9 @@ test("premium-rate prefixes come from AGCOM and never cover toll-free numbers", 
 
 test.each([
   ["poste-consegne.info", "poste"],
+  ["fideuram-sicurezza.com", "fideuram"],
+  ["ing-login.com", "ing"],
+  ["ingdirect-accesso.net", "ing"],
   ["postepay-verifica.top", "poste"],
   ["intesa-sicurezza-clienti.com", "intesa-sanpaolo"],
   ["unicredit-sicurezza.online", "unicredit"],
@@ -103,11 +106,13 @@ test.each([
   ["youweb.bancobpm.it", "banco-bpm"],
   ["heracomm.gruppohera.it", "hera"],
   ["login.a2a.it", "a2a"],
+  ["alfabeto.fideuram.it", "fideuram"],
+  ["areariservata.ing.it", "ing"],
 ])("%s is official for %s", (host, id) => {
   expect(classifyHost(host, ORGANISATIONS)).toEqual({ kind: "official", host, organisation: byId[id] });
 });
 
-test.each(["ultimate.com", "sentinel.it", "timeshare.it", "inpstudio.com", "repubblica.it", "backups.com", "groups.io", "annexion.fr", "windsurf.it", "iliade-libri.it", "chera.it", "sphera.com", "bpm-music.com"])(
+test.each(["ultimate.com", "sentinel.it", "timeshare.it", "inpstudio.com", "repubblica.it", "backups.com", "groups.io", "annexion.fr", "windsurf.it", "iliade-libri.it", "chera.it", "sphera.com", "bpm-music.com", "ingresso.it", "homebanking.it", "shopping.com", "arancio.it"])(
   "%s is not taken for a known organisation",
   (host) => {
     expect(classifyHost(host, ORGANISATIONS).kind).toBe("unknown");
@@ -138,6 +143,11 @@ test("a message naming BNL in disguised letters is about BNL, with a high-risk s
   expect(found.organisation?.id).toBe("bnl");
   expect(found.addSigns).toContain("mixed_alphabets");
   expect(classifyHost("bnl-sicurezza.com", ORGANISATIONS)).toMatchObject({ kind: "lookalike", organisation: byId.bnl });
+});
+
+test("\"ing\" in a message counts only as a whole word", () => {
+  expect(findFacts("ING: il tuo conto è bloccato, accedi subito").organisation?.id).toBe("ing");
+  expect(findFacts("Stiamo facendo shopping, poi banking online").organisation).toBeNull();
 });
 
 test("numbers added from the hand checks of 2026-11-24 count as official", () => {
