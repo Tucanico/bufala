@@ -43,18 +43,24 @@ const PRIVATE = ["+39 333 123 4567", "Via Garibaldi 12"];
 
 describe("emailToCase", () => {
   test("shows sender, subject and the HTML body with each link's address", async () => {
-    const { case: c } = await emailToCase(eml(PHISHING), "real-poste", { replace: PRIVATE });
+    const { case: c } = await emailToCase(eml(PHISHING), "Il suo conto è sospeso.eml", { replace: PRIVATE });
     expect(c.text.startsWith("Da: Poste Italiane <no-reply@poste-verifica.top>\nOggetto: Il suo conto è sospeso\n\n")).toBe(true);
     expect(c.text).toContain("il suo conto è sospeso");
     expect(c.text).toContain("https://poste-verifica.top/login");
     expect(c.text).toContain("Accedi qui (https://poste-verifica.top/login?u=");
     expect(c.text).toContain("Grazie per l'attenzione, è urgente: € 1,99.");
     expect(c.text).not.toContain("PLAIN TEXT PART");
-    expect(c).toMatchObject({ id: "real-poste", verdict: ["suspicious", "scam"] });
+    expect(c).toMatchObject({ id: "real-il-suo-conto-e-sospeso", verdict: ["suspicious", "scam"] });
+  });
+
+  test("the case's name, made from the file name, hides the recipient's details too", async () => {
+    const file = `{${ADDRESS}}, Giulia: ritiro in Via Garibaldi 12.eml`;
+    const { case: c } = await emailToCase(eml(PHISHING), file, { replace: PRIVATE });
+    expect(c.id).toBe("real-mario-rossi-example-com-mario-ritiro-in-privato");
   });
 
   test("replaces the recipient's name, addresses and private details", async () => {
-    const { case: c } = await emailToCase(eml(PHISHING), "real-poste", { replace: PRIVATE });
+    const { case: c } = await emailToCase(eml(PHISHING), "Il suo conto è sospeso.eml", { replace: PRIVATE });
     for (const personal of ["giulia", "bianchi", "%40example.org", "333 123 4567", "333.123.4567", "via garibaldi"]) {
       expect(c.text.toLowerCase()).not.toContain(personal);
     }
@@ -70,7 +76,7 @@ describe("emailToCase", () => {
 
   test("cuts a long email where the app cuts a paste, and says so", async () => {
     const long = `<p>${"Testo lungo. ".repeat(500)}</p>`;
-    const { case: c, notes } = await emailToCase(eml(long), "real-long");
+    const { case: c, notes } = await emailToCase(eml(long), "long.eml");
     expect(c.text).toHaveLength(MAX_MESSAGE_LENGTH);
     expect(notes.some((note) => note.startsWith("cut from"))).toBe(true);
   });
@@ -78,7 +84,7 @@ describe("emailToCase", () => {
   test("only the visible text counts towards the cut; long link addresses don't", async () => {
     const longLink = `https://track.example.top/${"x".repeat(2000)}`;
     const html = `<p>${"Testo. ".repeat(500)}</p><p><a href="${longLink}">Clicca qui</a></p>`;
-    const { case: c, notes } = await emailToCase(eml(html), "real-long-link");
+    const { case: c, notes } = await emailToCase(eml(html), "long-link.eml");
     expect(c.text).toContain(`Clicca qui (${longLink})`);
     expect(notes.some((note) => note.startsWith("cut from"))).toBe(false);
   });
@@ -88,7 +94,7 @@ describe("emailToCase", () => {
       `<div style="display:none;max-height:0;overflow:hidden">PREVIEW FILLER <div>nested</div></div>` +
       `<p>Testo visibile.</p><span style="opacity:0">zero</span><img style="display: none" src="x.png">` +
       `<div style="font-size:0;line-height:0"><span style="font-size:14px">Profilo visibile</span></div>`;
-    const { case: c, notes } = await emailToCase(eml(html), "real-hidden");
+    const { case: c, notes } = await emailToCase(eml(html), "hidden.eml");
     expect(c.text).toContain("Testo visibile.");
     // font-size:0 is a layout trick: what's inside sets its own size.
     expect(c.text).toContain("Profilo visibile");
@@ -102,7 +108,7 @@ describe("emailToCase", () => {
       ` @media screen and (max-width:600px) { .m-h { display: none !important; } .m-hd { display: block !important; } }</style>` +
       `<a class="m-hd" style="display:none;max-height:0;overflow:hidden" href="https://dating.example.top/r">Rispondi al suo messaggio</a>` +
       `<div style="mso-hide:all">Solo fuori da Outlook</div><p class="m-h desk">Copia per computer</p>`;
-    const { case: c, notes } = await emailToCase(eml(html), "real-phone-only");
+    const { case: c, notes } = await emailToCase(eml(html), "phone-only.eml");
     expect(c.text).toContain("Rispondi al suo messaggio (https://dating.example.top/r)");
     expect(c.text).toContain("Solo fuori da Outlook");
     expect(c.text).not.toContain("Copia per computer");
@@ -113,7 +119,7 @@ describe("emailToCase", () => {
     const decoy = eml(PHISHING)
       .replace(`From: "Poste Italiane" <no-reply@poste-verifica.top>`, `From: "Chloe Neri" <chloe.neri@example.net>`)
       .replace(`To: "Giulia Bianchi" <${ADDRESS}>`, `To: "Chloe Neri" <chloe.neri@example.net>`);
-    const { case: c } = await emailToCase(decoy, "real-decoy", { me: [ADDRESS] });
+    const { case: c } = await emailToCase(decoy, "decoy.eml", { me: [ADDRESS] });
     expect(c.text.startsWith("Da: Chloe Neri <chloe.neri@example.net>\n")).toBe(true);
     // Your address in the body and the links is still replaced.
     expect(c.text.toLowerCase()).not.toContain("giulia.bianchi");

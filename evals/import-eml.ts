@@ -4,8 +4,9 @@ import { emailToCase, type EmailOptions } from "./email-case.ts";
 
 // `npm run eval:import`: every .eml file in evals/real/ (gitignored) becomes a
 // test case in evals/real/cases.json, for `npm run eval:real`. Your details are
-// replaced: evals/real/private.json can list your own addresses and anything
-// else to hide, as { "me": ["you@example.it"], "replace": ["+39 333 1234567"] }.
+// replaced, in the texts and the case names: evals/real/private.json can list
+// your own addresses and anything else to hide, as
+// { "me": ["you@example.it"], "replace": ["+39 333 1234567"] }.
 // Without "me", every recipient of an email is taken for you.
 // Running it again keeps the verdict, signs and sender already edited in
 // cases.json.
@@ -13,18 +14,6 @@ import { emailToCase, type EmailOptions } from "./email-case.ts";
 const DIR = new URL("./real/", import.meta.url);
 const OUT = new URL("cases.json", DIR);
 const PRIVATE = new URL("private.json", DIR);
-
-function slug(fileName: string): string {
-  const base = fileName
-    .replace(/\.eml$/i, "")
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 50);
-  return `real-${base || "email"}`;
-}
 
 function readJson<T>(file: URL, fallback: T): T {
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : fallback;
@@ -43,14 +32,14 @@ const cases: EvalCase[] = [];
 const taken = new Set<string>();
 
 for (const file of files) {
-  let id = slug(file);
-  for (let n = 2; taken.has(id); n++) id = `${slug(file)}-${n}`;
+  // Encoded: subjects hold "%" ("-60% sul tuo...") and "#", which a URL reads as escapes and anchors.
+  const { case: fresh, notes } = await emailToCase(readFileSync(new URL(encodeURIComponent(file), DIR)), file, options);
+  let id = fresh.id;
+  for (let n = 2; taken.has(id); n++) id = `${fresh.id}-${n}`;
   taken.add(id);
 
-  // Encoded: subjects hold "%" ("-60% sul tuo...") and "#", which a URL reads as escapes and anchors.
-  const { case: fresh, notes } = await emailToCase(readFileSync(new URL(encodeURIComponent(file), DIR)), id, options);
   const before = edited.get(id);
-  cases.push(before ? { ...fresh, verdict: before.verdict, signs: before.signs, sender: before.sender } : fresh);
+  cases.push(before ? { ...fresh, id, verdict: before.verdict, signs: before.signs, sender: before.sender } : { ...fresh, id });
 
   const [from, subject] = fresh.text.split("\n");
   console.log(`${id}\n  ${from}\n  ${subject}\n  ${fresh.text.length} characters${notes.map((note) => `\n  ${note}`).join("")}`);

@@ -4,7 +4,8 @@ import type { EvalCase } from "./cases.ts";
 
 // Turns a real email (.eml) into a test case: what a person sees (sender,
 // subject, body) plus the real address behind each link, which a screenshot
-// hides. The recipient's own details are replaced so the saved file holds none;
+// hides. The recipient's own details are replaced, in the text and in the
+// case's name, so the saved file holds none;
 // Mistral still only ever gets redact()'s output, as in the app.
 
 const STAND_IN = { email: "mario.rossi@example.com", name: "Mario Rossi", first: "Mario", other: "Rossi", local: "mario.rossi" };
@@ -259,10 +260,26 @@ function sender(email: Email): string {
   return from.name ? `${from.name} <${from.address}>` : from.address;
 }
 
-export async function emailToCase(raw: string | Uint8Array, id: string, options: EmailOptions = {}): Promise<EmailCase> {
+// The case's name comes from the file name, which is usually the subject and
+// can hold your address or name ("{you@example.it}, congratulazioni!"): they
+// are replaced first, as in the text.
+function caseId(fileName: string, replacements: Replacement[]): string {
+  const base = anonymise(fileName, replacements)
+    .replace(/\.eml$/i, "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 50);
+  return `real-${base || "email"}`;
+}
+
+export async function emailToCase(raw: string | Uint8Array, fileName: string, options: EmailOptions = {}): Promise<EmailCase> {
   const email = await PostalMime.parse(raw);
   const body = bodyText(email);
   const replacements = personalReplacements(email, options);
+  const id = caseId(fileName, replacements);
   const notes: string[] = [];
 
   const full = anonymise([`Da: ${sender(email)}`, `Oggetto: ${email.subject ?? ""}`, "", body.text].join("\n"), replacements);

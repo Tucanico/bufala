@@ -1,10 +1,18 @@
 # Changelog
 
+## 2026-12-10 16:35 — test(eval): real-email case names hide your details too
+
+Each case's name was made from the email's file name, which is usually the subject and can hold your address or name ("{you@…}, congratulazioni!"). The texts were already cleaned, but the names weren't, so a name could carry them into `cases.json` and `last-run.txt`. The converter now makes the name itself, after the same replacements as the text (`email-case.ts`). A name that held nothing personal stays the same, so verdicts edited by hand are kept.
+
+The paid run of all 41 real emails, the same day: 41 of 41 as expected. The one genuine email is ⚪ on all three answers, and the three with a disguised link are 🔴 with the new sign. 5 cases gave different colours across their three answers; 4 of them were also split in the first check of these emails earlier today.
+
 ## 2026-12-10 16:27 — feat(check): a link that hides its address gives 🔴
 
 Three of 34 real emails checked today hid their link behind a name and an @: `http://hotmail.it@861087794/…` looks like Hotmail but opens 51.83.40.50, because a browser skips what comes before the @ and reads the number (decimal, hex or octal) as a server address. The app already found the real address, but nothing counted the trick, and one of the three came out only 🟠. Our own code (`facts.ts`) now adds a new sign, "disguised link", for a link with a name before its @ or a bare number address, and it gives 🔴 on its own (decided today). An @ later in a link (`medium.com/@name`) doesn't count, nor does a home router's address such as 192.168.1.1, which genuine set-up help uses. None of the 55 made-up test messages contains such a link, so their results can't change. Seen at 1280, 390 and 320 px in Italian and English; no sideways scroll.
 
 The 34 emails, 33 unwanted and one genuine (a reply to a data request), joined the real test set in `evals/real/` (gitignored), now 41 cases. The importer crashed on them: it built each file's address as a URL, which reads "%" in a subject ("-60% sul tuo…") as the start of an escape code. File names are now encoded first. One email kept the name of one already there, with different contents, so it is saved with "(2)".
+
+d961882
 
 ## 2026-12-03 09:41 — chore(data): Fideuram and ING reviewed
 
