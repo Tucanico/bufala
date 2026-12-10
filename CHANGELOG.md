@@ -1,8 +1,16 @@
 # Changelog
 
+## 2026-12-10 16:27 — feat(check): a link that hides its address gives 🔴
+
+Three of 34 real emails checked today hid their link behind a name and an @: `http://hotmail.it@861087794/…` looks like Hotmail but opens 51.83.40.50, because a browser skips what comes before the @ and reads the number (decimal, hex or octal) as a server address. The app already found the real address, but nothing counted the trick, and one of the three came out only 🟠. Our own code (`facts.ts`) now adds a new sign, "disguised link", for a link with a name before its @ or a bare number address, and it gives 🔴 on its own (decided today). An @ later in a link (`medium.com/@name`) doesn't count, nor does a home router's address such as 192.168.1.1, which genuine set-up help uses. None of the 55 made-up test messages contains such a link, so their results can't change. Seen at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
+The 34 emails, 33 unwanted and one genuine (a reply to a data request), joined the real test set in `evals/real/` (gitignored), now 41 cases. The importer crashed on them: it built each file's address as a URL, which reads "%" in a subject ("-60% sul tuo…") as the start of an escape code. File names are now encoded first. One email kept the name of one already there, with different contents, so it is saved with "(2)".
+
 ## 2026-12-03 09:41 — chore(data): Fideuram and ING reviewed
 
 Approved by Jacopo Lombardo after both entries' facts were checked on the banks' own pages the same day (entry 09:27). A Fideuram message now shows 800.099.300 (gratis da fisso e cellulare) and 800.825.099 (per bloccare la carta); an ING message shows 800 717 273 (servizio clienti) and 800 822 056 (per bloccare la carta). Links to fideuram.it, bancafideuram.it or ing.it, and calls to their listed numbers, no longer count as warning signs. Two choices recorded on Fideuram's entry: its five SMS sender names stay as its page lists them, generic "La Tua Banca" and "Gruppo ISP" included, since a sender name never lowers a warning on its own; and the six numbers it says it calls from stay listed, unshown. All 33 organisations are reviewed.
+
+4df85d2
 
 ## 2026-12-03 09:27 — chore(data): Fideuram and ING added as organisations 32 and 33
 

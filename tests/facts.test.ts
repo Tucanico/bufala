@@ -72,6 +72,31 @@ test("only sites we know nothing about are left for the age check", () => {
   expect(found.unknownHosts).toEqual(["offerta-nuova.xyz"]);
 });
 
+test("a link hiding its address behind a name and an @, or a bare number address, adds a high-risk sign", () => {
+  // From real scam emails (2026-12-10): the number after the @ is the site, in hex, decimal or octal.
+  for (const text of [
+    "Vai al mio account (http://hotmail.it@0x3624faa2/9oTaZRZ)",
+    "Il suo profilo: http://hotmail.it@861087794/i4EzxuH",
+    "http://hotmail.it@06324636601/NpSCiyY/Mario/",
+    "Accedi su https://poste.it@poste-accesso.com/login",
+    "Conferma qui: http://51.83.40.50/conferma",
+    "Conferma qui: http://[2001:db8::1]/conferma",
+  ]) {
+    expect(facts(text).addSigns, text).toContain("disguised_link");
+  }
+});
+
+test("ordinary links, an @ in a link's path, email addresses and a home router's address aren't disguised", () => {
+  for (const text of [
+    "Vai su https://www.poste.it/accesso",
+    "Leggi https://medium.com/@mario/come-riconoscere-una-truffa",
+    "Scrivi a assistenza@esempio.it",
+    "Per configurare il modem apri http://192.168.1.1 dal browser",
+  ]) {
+    expect(facts(text).addSigns, text).not.toContain("disguised_link");
+  }
+});
+
 test("a word mixing Latin letters with Cyrillic or Greek look-alikes adds a high-risk sign", () => {
   // From a real BNL phishing email: Cyrillic В and а inside Latin words.
   expect(facts("ВNL: conferma l'accesso all'аreа Clienti").addSigns).toContain("mixed_alphabets");

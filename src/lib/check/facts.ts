@@ -3,7 +3,7 @@ import { PREMIUM_PREFIXES } from "../../data/phone-prefixes";
 import { classifyHost, foldConfusables } from "./links";
 import type { Organisation, PremiumPrefix } from "./organisations";
 import { findPhoneNumbers, isPremium, officialOwner } from "./phones";
-import { findHosts } from "./redact";
+import { findHosts, findLinks } from "./redact";
 import type { CheckSign, Sign, WarningSign } from "./schema";
 import type { WebRiskThreat } from "./web-risk";
 import { inSignOrder } from "./verdict";
@@ -60,6 +60,24 @@ function mixesAlphabets(text: string): boolean {
   return false;
 }
 
+// A link that hides where it leads: a name before an "@", which the browser
+// skips ("http://hotmail.it@861087794/..." opens 51.83.40.50, in three real
+// scam emails, 2026-12-10), or a bare number address. A home router's own
+// address (192.168.1.1 and the like) doesn't count: genuine set-up help uses it.
+const LOCAL_ADDRESS = /^(?:10|127)\.|^192\.168\.|^172\.(?:1[6-9]|2\d|3[01])\.|^169\.254\./;
+
+function disguisesAddress({ link, host }: { link: string; host: string }): boolean {
+  let namedBeforeAt = false;
+  try {
+    const url = new URL(link);
+    namedBeforeAt = url.username !== "" || url.password !== "";
+  } catch {
+    // Not a valid address: nothing a browser would open.
+  }
+  const ipv4 = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host);
+  return namedBeforeAt || (ipv4 && !LOCAL_ADDRESS.test(host)) || host.startsWith("[");
+}
+
 export function findFacts(
   text: string,
   organisations: Organisation[] = ORGANISATIONS,
@@ -74,6 +92,7 @@ export function findFacts(
   const addSigns = new Set<CheckSign>();
   const lookalike = [...linkKinds, ...emailKinds].find((link) => link.kind === "lookalike");
   if (lookalike) addSigns.add("lookalike_link");
+  if (findLinks(text).some(disguisesAddress)) addSigns.add("disguised_link");
   if (linkKinds.some((link) => link.kind === "shortened")) addSigns.add("shortened_link");
   if (numbers.some((number) => isPremium(number, premiumPrefixes))) addSigns.add("premium_number");
   if (mixesAlphabets(text)) addSigns.add("mixed_alphabets");

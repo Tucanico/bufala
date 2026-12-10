@@ -9,12 +9,13 @@ import {
 } from "./schema";
 
 // Any one of these is enough for "very likely a scam": legitimate senders do
-// not ask for them by message, and a site posing as a known brand, a short
-// link its shortener switched off or a premium-rate number is a fact our code
-// checked.
+// not ask for them by message, and a site posing as a known brand, a link
+// hiding its address, a short link its shortener switched off or a
+// premium-rate number is a fact our code checked.
 const HIGH_RISK_SIGNS = new Set<Sign>([
   "dangerous_link",
   "lookalike_link",
+  "disguised_link",
   "disabled_link",
   "mixed_alphabets",
   "asks_for_code",

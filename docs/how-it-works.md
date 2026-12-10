@@ -33,6 +33,7 @@ For developers. Last updated 2026-11-13. The product reasons behind these choice
 |---|---|---|
 | A link or email domain borrows an organisation's brand word but isn't its official domain ([links.ts](../src/lib/check/links.ts)). Look-alike letters are folded first: `0`/`o`, `1`/`l`, Cyrillic and Greek look-alikes (through punycode), `rn`/`m`. Brand words under 5 letters must be a whole part of the name. Organisation names in the text are matched after the same folding, Cyrillic and Greek capitals included, so "ВNL" is BNL. | adds "look-alike link" (high risk: 🔴) | no |
 | A link or email domain the organisation itself declares fake (`knownFakeDomains`: Agenzia delle Entrate's 63), or a subdomain of one | adds "look-alike link" (high risk: 🔴), naming that organisation | no |
+| A link that hides where it leads: a name before an `@`, which the browser skips (`http://hotmail.it@861087794/…` opens 51.83.40.50, from real scam emails), or a bare number address ([facts.ts](../src/lib/check/facts.ts)). An `@` later in the link (`medium.com/@name`) doesn't count, nor does a home router's own address (192.168.x.x, 10.x.x.x and the like) | adds "disguised link" (high risk: 🔴) | no |
 | A linked site we know nothing about that Google's Web Risk lists as phishing, malware or unwanted software ([web-risk.ts](../src/lib/check/web-risk.ts)): Lookup API only, the link sent without what follows `?` or `#`, at most three links, only answers still valid. Off without `WEB_RISK_API_KEY`. The answer then shows "Advisory provided by Google" and a learn-more link per threat, as Google requires | adds "dangerous link" (high risk: 🔴) | no |
 | A link shortener (`bit.ly`, `tinyurl.com`, …) | adds "shortened link" | no |
 | A bit.ly or is.gd link: the shortener is asked where it leads, through bit.ly's info page (`+`) and is.gd's lookup service ([short-links.ts](../src/lib/check/short-links.ts)), never opening the destination. The destination is then checked like a link written in the message (look-alike, declared fake, domain age). If the shortener doesn't answer, nothing changes | as for that link | no |
@@ -59,7 +60,7 @@ Then:
 
 | Signs | Verdict |
 |---|---|
-| any of: link Google lists as dangerous, look-alike link, short link switched off, letters from another alphabet, asks for a code, asks for payment, asks for personal data, install an app, relative on a new number, premium-rate number | 🔴 scam |
+| any of: link Google lists as dangerous, look-alike link, disguised link, short link switched off, letters from another alphabet, asks for a code, asks for payment, asks for personal data, install an app, relative on a new number, premium-rate number | 🔴 scam |
 | two or more of any kind | 🔴 scam |
 | exactly one | 🟠 suspicious |
 | none | ⚪ no warning signs |
@@ -99,7 +100,7 @@ Logs only ever contain the error type or HTTP status, never message text or imag
 | `tests/mistral.test.ts` | the request (pinned model, quoted data, strict schema) and reply handling, with a fake `fetch` |
 | `tests/links.test.ts` | official, look-alike and shortened links, folding of look-alike letters (capitals too) |
 | `tests/phones.test.ts` | finding numbers without catching codes, amounts, dates or card numbers; premium and official numbers |
-| `tests/facts.test.ts` | added and removed signs (words mixing alphabets included), the review rule, which organisation a message is about |
+| `tests/facts.test.ts` | added and removed signs (disguised links and words mixing alphabets included), the review rule, which organisation a message is about |
 | `tests/data.test.ts` | the real organisation list: every source on the organisation's own site, real-looking scam sites caught, real sites and ordinary words left alone, BNL named in disguised letters |
 | `tests/read-aloud.test.ts` | "Ascolta la risposta": choosing a voice that runs on the device, phone numbers read digit by digit |
 | `tests/email-case.test.ts` | turning a real email into a test case: what is shown, your details replaced, hidden blocks, the visible-text cut |

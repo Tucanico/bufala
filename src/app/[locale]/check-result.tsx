@@ -20,6 +20,7 @@ const VERDICT_STYLE: Record<Verdict, { icon: IconName; bars: number; text: strin
 const SIGN_ICON: Record<Sign, IconName> = {
   dangerous_link: "octagon",
   lookalike_link: "link",
+  disguised_link: "link",
   disabled_link: "linkOff",
   premium_number: "phone",
   mixed_alphabets: "triangle",

@@ -221,6 +221,7 @@
     "signs": {
       "dangerous_link": "According to Google, the link probably leads to a dangerous site that may steal your details or install harmful software.",
       "lookalike_link": "The link goes to a site that imitates a well-known company's, but it isn't its official site.",
+      "disguised_link": "The link hides where it really leads, with an address made of numbers or a fake name before an @. Real companies don't use links like this.",
       "disabled_link": "The service that made the shortened link has switched it off, which it does with links used for scams or other abuse.",
       "premium_number": "It contains a premium-rate number: calling it can cost a lot.",
       "mixed_alphabets": "Some words use letters from another alphabet disguised as ordinary ones: a scammers' trick.",

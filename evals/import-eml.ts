@@ -47,7 +47,8 @@ for (const file of files) {
   for (let n = 2; taken.has(id); n++) id = `${slug(file)}-${n}`;
   taken.add(id);
 
-  const { case: fresh, notes } = await emailToCase(readFileSync(new URL(file, DIR)), id, options);
+  // Encoded: subjects hold "%" ("-60% sul tuo...") and "#", which a URL reads as escapes and anchors.
+  const { case: fresh, notes } = await emailToCase(readFileSync(new URL(encodeURIComponent(file), DIR)), id, options);
   const before = edited.get(id);
   cases.push(before ? { ...fresh, verdict: before.verdict, signs: before.signs, sender: before.sender } : fresh);
 

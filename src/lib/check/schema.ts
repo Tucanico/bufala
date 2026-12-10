@@ -52,6 +52,7 @@ export type WarningSign = (typeof WARNING_SIGNS)[number];
 export const CHECK_SIGNS = [
   "dangerous_link",
   "lookalike_link",
+  "disguised_link",
   "disabled_link",
   "mixed_alphabets",
   "premium_number",
@@ -63,12 +64,13 @@ export type CheckSign = (typeof CHECK_SIGNS)[number];
 export type Sign = WarningSign | CheckSign;
 
 // Every sign, most telling first: the answer shows the first two that apply.
-// A link Google lists as dangerous leads, then a look-alike link, a short link
-// its shortener switched off and words in disguised letters: facts our code
-// checked, not a reading.
+// A link Google lists as dangerous leads, then a look-alike link, a link that
+// hides its address, a short link its shortener switched off and words in
+// disguised letters: facts our code checked, not a reading.
 export const SIGN_ORDER: readonly Sign[] = [
   "dangerous_link",
   "lookalike_link",
+  "disguised_link",
   "disabled_link",
   "mixed_alphabets",
   "asks_for_code",
