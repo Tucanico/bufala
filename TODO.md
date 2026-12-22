@@ -9,7 +9,6 @@
 ## After launch
 - "Was this answer right?" feedback, so mistakes can improve the data. Needs storage (Supabase) and a line in the privacy notice
 - Usage numbers for grant reports: how many checks and which colours, with no message content and no cookies
-- A full script policy (CSP `script-src`): with Next.js it needs a per-request nonce, which turns off static rendering; decide whether it's worth it. It must also allow the inline script in the page head that keeps Chrome's install offer (`src/app/[locale]/install-offer.ts`), by nonce or hash
 
 ## Phase 2
 - Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with real Hotmail forwards, and with made-up Gmail and Apple Mail ones written from how they lay out a forward. Left: real forwards from Gmail and from Apple Mail on a phone

@@ -39,9 +39,16 @@ const nextConfig: NextConfig = {
       "./src/app/fonts/**/*",
     ],
   },
-  // Basic hardening that can't break the site. A full script policy (CSP
-  // script-src) is left out: with Next.js it needs a per-request nonce, which
-  // turns off static rendering.
+  // Basic hardening that can't break the site. No script policy (CSP
+  // script-src), decided 2026-12-22 after measuring each way: a per-request
+  // nonce makes every page render on each visit instead of coming ready-made
+  // from the CDN; the experimental hashes (`experimental.sri`) cover only the
+  // script files, so a strict policy blocked Next.js's inline page-data
+  // scripts and the form stopped working; and 'unsafe-inline' would block
+  // almost nothing. The risk is low: the message, the model's answer and
+  // emails are shown as text, never as HTML. Look again if the hashes come to
+  // cover inline scripts, or if the site ever shows HTML from outside; the
+  // inline script in the page head (install-offer.ts) would need one too.
   async headers() {
     return [
       {
