@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 12:46 — fix(email): Hotmail forwards are read from the original down
+
+The first real forwards from Hotmail showed that Bufala didn't recognise Hotmail's forward block: its HTML puts a line break after each `<br>`, which leaves blank lines between "Da:", "Inviato:", "A:" and "Oggetto:", and the check only looked four lines down for "Oggetto:". It then fell back to the whole email, so a note or signature above the forward would have been checked too, and the subject appeared twice. Now only lines with text count. A test built like a real Hotmail forward (made-up names, a note and a signature above it) fails without the fix; the founder's real Hotmail forward now reads from "Da:" down. The founder's forwards and Bufala's replies are kept in `evals/real/forwarded/`, which git ignores.
+
 ## 2026-12-22 11:56 — docs(privacy): the notice covers checks by email
 
 The founder approved the lines on emails forwarded to controlla@bufala.app, now that the Worker is deployed for the founder's own tests. Both notices now say that a forwarder's address is used only to reply; that the whole forwarded email is handled; how it is checked (Cloudflare passes it to our server, the forwarder's address and name are replaced, nothing is stored); that the per-sender limit rests on legitimate interest; that Cloudflare also receives and answers these emails; and that the daily counter lasts two days at Cloudflare under a code derived from the address. `docs/legal/privacy.md` lists what is unconfirmed (whether Cloudflare keeps the emails or replies, its activity log) and what the lawyer should look at. The date stays 22 December 2026. Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.

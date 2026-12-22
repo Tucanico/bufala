@@ -17,7 +17,9 @@ const MARKERS = [
 
 // Outlook on the web and on phones writes no marker line, only a block of
 // header lines: "Da: …", then "Inviato: …" or "Data: …", "A: …", "Oggetto: …".
-const HEADER_BLOCK = /^ *(?:da|from) *:[^\n]*\n(?:[^\n]*\n){0,4}? *(?:oggetto|subject) *:/im;
+// Hotmail's HTML puts a line break after each <br>, so blank lines can sit
+// between them: only lines with text count towards the four.
+const HEADER_BLOCK = /^ *(?:da|from) *:[^\n]*\n(?:(?:[ \t]*\n)*[ \t]*\S[^\n]*\n){0,4}?(?:[ \t]*\n)* *(?:oggetto|subject) *:/im;
 
 // "I:", "Fwd:", "Inoltro:" and the like, in front of the original subject.
 const FORWARD_PREFIX = /^(?:\s*(?:fwd?|i|inoltro|inoltra|r|re|rif|tr|wg)\s*:\s*)+/i;
