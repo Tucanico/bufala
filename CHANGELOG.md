@@ -1,10 +1,16 @@
 # Changelog
 
+## 2026-12-22 11:08 — chore(contact): info@bufala.app is the contact address
+
+The founder bought bufala.app today, with its DNS on Cloudflare, and connected it to Vercel: bufala.app serves the app and www.bufala.app redirects to it (308). The contact address moves from the founder's own (tech@jacopolombardo.com, decided 2026-11-11 until the domain existed) to info@bufala.app, which Cloudflare Email Routing forwards for free to the founder's inbox; a test email arrived before the switch, so the app never shows an address that bounces. Replies still go out from that inbox. Changed in `src/lib/contact.ts` (the "Chi siamo" page) and twice in each privacy notice, whose date is now 22 December 2026. Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
 ## 2026-12-22 10:27 — feat(check): a message about Amazon says where to forward an email
 
 Amazon replies to a forwarded email to say whether it really sent it. "Cosa fare" for a message about Amazon now adds, under the usual advice: "Se è un'email, puoi inoltrarla a verify@amazon.it: Amazon ti risponde se l'ha mandata davvero. Oppure apri tu l'app Amazon e guarda nel Centro messaggi: se il messaggio non c'è, non è di Amazon." The address is a new fact on the organisation (`verifyAddress`), shown only from a reviewed entry, like the phone numbers: a wrong address would send someone's email to a stranger. Other organisations can get one later with a shorter, general sentence.
 
 The address was not read on Amazon's own page, which refuses automated reading. Italian news reports from early December give verify@amazon.it, while Amazon's US news gives verify@amazon.com; the founder decided to use the Italian one today, and a TODO item asks for a hand check of the amazon.it page. The Centro messaggi sentence rests on Amazon's rule already reviewed on 2026-11-24 ("Se l'email non appare nel Centro Messaggi, significa che non è stata inviata da Amazon"). Seen at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
+ddb3442
 
 ## 2026-12-10 16:35 — test(eval): real-email case names hide your details too
 

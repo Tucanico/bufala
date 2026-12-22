@@ -6,7 +6,6 @@
 - Google Cloud billing: the project runs on the $300 free trial, which ends around 2027-02-10 (90 days from 2026-11-12). Upgrade to a paid account before then (Billing > Overview > "Activate full account"), or Google turns billing off and Web Risk lookups stop. Lookups stay free under 100,000 a month; keep the €5 budget alert
 - Privacy notice and disclaimer (approved by the founder on 2026-11-20): confirm the Vercel and Mistral facts listed as unconfirmed in `docs/legal/privacy.md` and whether a postal address is needed, and have a lawyer check both texts (checklist in `docs/legal/privacy.md`)
 - Bufala's Mistral organisation: turn on pay-as-you-go (prepaid, €10 minimum), replace the development key in `.env.local` (it belongs to the other organisation), ask support for zero data retention, and check its rate limits: each check is 3 calls of about 2,000 tokens
-- Contact email: once bufala.app is registered, set up free forwarding (Cloudflare Email Routing or the registrar's) for an address such as ciao@bufala.app, then change `CONTACT_EMAIL` in `src/lib/contact.ts` and the address in `docs/legal/privacy.md` (today both use tech@jacopolombardo.com)
 
 ## After launch
 - "Was this answer right?" feedback, so mistakes can improve the data. Needs storage (Supabase) and a line in the privacy notice
@@ -31,4 +30,4 @@ Both after email forwarding (phase 2), which works on any phone and provider wit
 - Remove the `minimatch` override from package.json once typescript-eslint itself depends on minimatch 11.0.1 or later (check with `npm view @typescript-eslint/typescript-estree@latest dependencies.minimatch`)
 
 ## Outside the code
-- Name: trademark check (UIBM, EUIPO), check the overlap with Bufale.net, register bufala.app
+- Name: trademark check (UIBM, EUIPO) and the overlap with Bufale.net

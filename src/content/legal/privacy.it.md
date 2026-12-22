@@ -1,8 +1,8 @@
-*Ultimo aggiornamento: 24 novembre 2026*
+*Ultimo aggiornamento: 22 dicembre 2026*
 
 ## Chi tratta i tuoi dati
 
-Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla privacy puoi scrivere a **tech@jacopolombardo.com**.
+Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla privacy puoi scrivere a **info@bufala.app**.
 
 ## In breve
 
@@ -55,7 +55,7 @@ Usiamo un solo cookie, tecnico, chiamato `NEXT_LOCALE`: ricorda se hai scelto l'
 
 ## I tuoi diritti
 
-Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne il trattamento, opporti al trattamento e riceverli in un formato leggibile, scrivendo a **tech@jacopolombardo.com**. Poiché non salviamo i messaggi, di solito non abbiamo dati da mostrarti o cancellare. Puoi anche presentare un reclamo al **Garante per la protezione dei dati personali** (www.garanteprivacy.it).
+Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne il trattamento, opporti al trattamento e riceverli in un formato leggibile, scrivendo a **info@bufala.app**. Poiché non salviamo i messaggi, di solito non abbiamo dati da mostrarti o cancellare. Puoi anche presentare un reclamo al **Garante per la protezione dei dati personali** (www.garanteprivacy.it).
 
 ## Modifiche
 

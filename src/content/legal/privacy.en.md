@@ -1,8 +1,8 @@
-*Last updated: 24 November 2026*
+*Last updated: 22 December 2026*
 
 ## Who handles your data
 
-The data controller is **Jacopo Lombardo**. For any privacy question, write to **tech@jacopolombardo.com**.
+The data controller is **Jacopo Lombardo**. For any privacy question, write to **info@bufala.app**.
 
 ## In short
 
@@ -55,7 +55,7 @@ We use a single technical cookie, `NEXT_LOCALE`. It remembers whether you chose 
 
 ## Your rights
 
-You can ask to access, correct or delete your data, restrict or object to its handling, and receive it in a readable format, by writing to **tech@jacopolombardo.com**. Since we don't store messages, we usually have no data to show you or delete. You can also complain to the Italian data protection authority, the **Garante per la protezione dei dati personali** (www.garanteprivacy.it).
+You can ask to access, correct or delete your data, restrict or object to its handling, and receive it in a readable format, by writing to **info@bufala.app**. Since we don't store messages, we usually have no data to show you or delete. You can also complain to the Italian data protection authority, the **Garante per la protezione dei dati personali** (www.garanteprivacy.it).
 
 ## Changes
 
