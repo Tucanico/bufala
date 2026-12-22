@@ -120,5 +120,5 @@ function asHtml(sections: Section[]): string {
     const lines = (section.lines ?? []).map((line) => `<p style="margin:0 0 12px">${inline(line)}</p>`).join("");
     return title + items + lines;
   });
-  return `<!DOCTYPE html><html lang="it"><body style="margin:0;padding:16px"><div style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5;color:#2a1d16">${parts.join("")}</div></body></html>`;
+  return `<!DOCTYPE html><html lang="it"><body style="margin:0;padding:16px"><div style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5">${parts.join("")}</div></body></html>`;
 }
