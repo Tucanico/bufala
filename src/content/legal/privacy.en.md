@@ -38,6 +38,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 - **Domain registries** (for example Verisign for .com sites), which receive only the name of a site mentioned in the message and tell us when it was created.
 - **Bitly and is.gd**, the link-shortening services, which receive only one of their own short links found in the message and tell us where it leads.
 - **Google** (the Web Risk service of Google Cloud), which receives links to sites we don't know, without the part after the "?", and tells us whether they are reported as dangerous.
+- **Cloudflare Inc.** (United States), which receives emails written to info@bufala.app and forwards them to the controller's inbox.
 
 We don't sell or pass your data to anyone else.
 

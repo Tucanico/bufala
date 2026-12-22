@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-22 11:13 — docs(privacy): the notice names Cloudflare, which forwards info@bufala.app
+
+Emails written to info@bufala.app now pass through Cloudflare Email Routing, and the notice's own rule is that every outside service is listed. Both notices now list "Cloudflare Inc. (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra alla casella di posta del titolare", asked for by the founder; the date stays 22 December 2026. Whether Cloudflare keeps anything along the way is unchecked, so the text doesn't say. For the lawyer, `docs/legal/privacy.md` now lists Cloudflare's data processing agreement and US transfer basis, and what the notice must say about people who write in (what the founder's inbox keeps, how long, on what basis). Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
 ## 2026-12-22 11:08 — chore(contact): info@bufala.app is the contact address
 
 The founder bought bufala.app today, with its DNS on Cloudflare, and connected it to Vercel: bufala.app serves the app and www.bufala.app redirects to it (308). The contact address moves from the founder's own (tech@jacopolombardo.com, decided 2026-11-11 until the domain existed) to info@bufala.app, which Cloudflare Email Routing forwards for free to the founder's inbox; a test email arrived before the switch, so the app never shows an address that bounces. Replies still go out from that inbox. Changed in `src/lib/contact.ts` (the "Chi siamo" page) and twice in each privacy notice, whose date is now 22 December 2026. Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
+991c263
 
 ## 2026-12-22 10:27 — feat(check): a message about Amazon says where to forward an email
 

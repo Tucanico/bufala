@@ -38,6 +38,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 - **I registri dei domini** (per esempio Verisign per i siti .com), che ricevono solo il nome di un sito citato nel messaggio e ci dicono quando è stato creato.
 - **Bitly e is.gd**, i servizi che accorciano i link, che ricevono solo un loro link accorciato presente nel messaggio e ci dicono dove porta.
 - **Google** (servizio Web Risk di Google Cloud), che riceve i link a siti che non conosciamo, senza la parte dopo il «?», e ci dice se sono segnalati come pericolosi.
+- **Cloudflare Inc.** (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra alla casella di posta del titolare.
 
 Non vendiamo né cediamo i tuoi dati a nessun altro.
 

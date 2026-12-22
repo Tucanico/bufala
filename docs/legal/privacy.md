@@ -1,6 +1,6 @@
 # Privacy notice: status
 
-**Status:** on the site since 2026-11-12 (open points taken out of the text). Approved by the founder on 2026-11-20; the "Ascolta la risposta" paragraph was added and approved on 2026-11-24 (dated 24 November 2026). Still to be checked by a lawyer, and the sentences below are still unconfirmed.
+**Status:** on the site since 2026-11-12 (open points taken out of the text). Approved by the founder on 2026-11-20; the "Ascolta la risposta" paragraph was added and approved on 2026-11-24, and info@bufala.app with a line on its Cloudflare forwarding was added at the founder's request on 2026-12-22 (dated 22 December 2026). Still to be checked by a lawyer, and the sentences below are still unconfirmed.
 
 The text itself is in `src/content/legal/privacy.it.md` and `privacy.en.md`, shown on the site at `/privacy` and `/en/privacy`. Nothing is highlighted any more: the points below are what the text now states, or leaves out, without having been confirmed. Statements about what Bufala itself does come from the code as of 2026-11-11.
 
@@ -9,8 +9,9 @@ The text itself is in `src/content/legal/privacy.it.md` and `privacy.en.md`, sho
 - "Mistral può conservarlo fino a 30 giorni per controllare gli abusi" and "Presso Mistral: fino a 30 giorni": true without zero data retention. If support approves zero data retention, change both to "non conserva i dati".
 - "Vercel conserva per un periodo limitato i registri tecnici delle richieste al sito, secondo le proprie regole": the period itself is unchecked (it depends on the Vercel plan).
 - "Il controllo dei messaggi avviene sui suoi server di Francoforte": set in `vercel.json` (`fra1`) on 2026-11-12; confirm on the deployment (Functions tab) after the next push.
-- Left out, to add once checked: the data processing agreements with Vercel, Mistral and Google, the basis for transfers to the United States (Vercel, Google), which Google company provides Web Risk, and that Mistral doesn't train on our data.
-- With a lawyer: whether a postal address is needed for the controller, the legal basis (including other people's data in a message), and that technical cookies alone need no consent.
+- "Cloudflare Inc. (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra" (2026-12-22): what Email Routing does, from its setup; whether Cloudflare keeps anything along the way is unchecked, so the text doesn't say.
+- Left out, to add once checked: the data processing agreements with Vercel, Mistral, Google and Cloudflare, the basis for transfers to the United States (Vercel, Google, Cloudflare), which Google company provides Web Risk, and that Mistral doesn't train on our data.
+- With a lawyer: what the notice must say about people who write to info@bufala.app (what is kept in the founder's inbox, for how long, on what legal basis), whether a postal address is needed for the controller, the legal basis (including other people's data in a message), and that technical cookies alone need no consent.
 
 ## The full checklist
 
