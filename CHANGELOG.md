@@ -6,6 +6,8 @@ The 12:55 run left two made-up cases failing, and the founder asked to fix both.
 
 Paid runs (about €0.20 over both rounds): made-up set 61 of 61, with two new cases written after the first run (a Poste code that "expires in 5 minutes", 🟠; an "Area Riservata" code); real set 42 of 42, the recovery-code email 🔴 in all three runs, the genuine email ⚪, four emails wavering between 🟠 and 🔴 and none towards ⚪. The 12:55 entry no longer says that no case changed colour between runs: the script that counted it read the wrong column.
 
+6923a88
+
 ## 2026-12-22 12:55 — feat(check): a code that names no company or service is a sign of a scam
 
 A forwarded "Recovery Code 706991043" from "CloudDev" came back 🟠: under the 2026-11-07 rule a shown code is one ordinary sign, because a genuine code SMS looks the same. The founder pointed out that this one plainly isn't from a real provider, and what gives it away is that it never says which service or account the code is for, while genuine code messages always name their service. A new model sign, `code_from_unknown_service` ("Contiene un codice, ma non dice per quale servizio: chi ti manda un codice vero dice sempre chi è."), counts as strong, so 🔴 on its own; codes from a named company stay 🟠. The prompt defines it (with "Account Service" and "Security Team" as generic names, not the real sender) and gains an eighth made-up example. The sender's domain is six years old, so a domain-age rule wouldn't have caught it, and a rule based on our organisation list would have turned genuine codes from unlisted services red.
