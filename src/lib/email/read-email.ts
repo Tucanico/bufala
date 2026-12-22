@@ -148,6 +148,19 @@ function phoneRules(html: string): { general: Map<string, boolean>; narrow: Map<
   return { general, narrow };
 }
 
+// Where an element whose opening tag ends at `from` closes: just after its
+// closing tag, counting the same tags nested inside it, or the end of the HTML.
+export function elementEnd(html: string, tag: string, from: number): number {
+  const sameTag = new RegExp(`<(/?)${tag}\\b[^>]*?(/?)>`, "gi");
+  sameTag.lastIndex = from;
+  for (let depth = 1, next = sameTag.exec(html); next; next = sameTag.exec(html)) {
+    if (next[1]) depth--;
+    else if (!next[2]) depth++;
+    if (depth === 0) return next.index + next[0].length;
+  }
+  return html.length;
+}
+
 // Removes each element a phone wouldn't show, with everything inside it. A
 // narrow-screen rule decides first, then the inline style, then general rules.
 function dropHidden(html: string): { html: string; dropped: number } {
@@ -168,19 +181,7 @@ function dropHidden(html: string): { html: string; dropped: number } {
     if (!hidden) continue;
     const tag = match[1].toLowerCase();
     let end = match.index + match[0].length;
-    if (!VOID_TAGS.has(tag) && !match[0].endsWith("/>")) {
-      const sameTag = new RegExp(`<(/?)${tag}\\b[^>]*?(/?)>`, "gi");
-      sameTag.lastIndex = end;
-      end = html.length;
-      for (let depth = 1, next = sameTag.exec(html); next; next = sameTag.exec(html)) {
-        if (next[1]) depth--;
-        else if (!next[2]) depth++;
-        if (depth === 0) {
-          end = next.index + next[0].length;
-          break;
-        }
-      }
-    }
+    if (!VOID_TAGS.has(tag) && !match[0].endsWith("/>")) end = elementEnd(html, tag, end);
     kept += html.slice(from, match.index);
     from = end;
     opening.lastIndex = end;

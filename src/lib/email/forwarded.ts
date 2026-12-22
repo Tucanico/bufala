@@ -1,10 +1,11 @@
 import PostalMime, { type Email } from "postal-mime";
-import { bodyText, sender, type Body } from "./read-email";
+import { bodyText, elementEnd, sender, type Body } from "./read-email";
 
-// Where a forwarded email's original starts. Each mail program marks it its own
-// way; the person's own note above it (often "è vero?") and their signature are
-// left out. Checked against made-up forwards in the formats below; the real
-// ones saved in evals/real/forwarded/ show how each program writes it.
+// Where a forwarded email's original starts, and for Gmail and Apple Mail where
+// it ends. Each mail program marks it its own way; the person's own note above
+// it (often "è vero?") and their signature, above or below, are left out.
+// Checked against made-up forwards in the formats below; the real ones saved in
+// evals/real/forwarded/ show how each program writes it.
 const MARKERS = [
   // Gmail ("---------- Messaggio inoltrato ---------"), Thunderbird, and
   // Outlook on Windows ("-----Messaggio originale-----").
@@ -20,6 +21,11 @@ const MARKERS = [
 // Hotmail's HTML puts a line break after each <br>, so blank lines can sit
 // between them: only lines with text count towards the four.
 const HEADER_BLOCK = /^ *(?:da|from) *:[^\n]*\n(?:(?:[ \t]*\n)*[ \t]*\S[^\n]*\n){0,4}?(?:[ \t]*\n)* *(?:oggetto|subject) *:/im;
+
+// Gmail keeps a forward inside a "gmail_quote" block and Apple Mail inside
+// <blockquote type="cite">. What comes after the last of them is the person's,
+// such as the signature Gmail puts below a forward by default.
+const WRAPPER = /<(div|blockquote)\b[^>]*?\b(?:class *= *(["'])(?:[^"']*\s)?gmail_quote(?:\s[^"']*)?\2|type *= *(["'])cite\3)[^>]*>/gi;
 
 // "I:", "Fwd:", "Inoltro:" and the like, in front of the original subject.
 const FORWARD_PREFIX = /^(?:\s*(?:fwd?|i|inoltro|inoltra|r|re|rif|tr|wg)\s*:\s*)+/i;
@@ -63,10 +69,30 @@ export async function findOriginal(forward: Email): Promise<Original> {
     }
   }
 
-  const body = bodyText(forward);
-  const start = startOfOriginal(body.text);
-  if (start !== null) return { kind: "inline", body: { ...body, text: unquote(body.text.slice(start)).trim() } };
-  return { kind: "whole", body, subject: (forward.subject ?? "").replace(FORWARD_PREFIX, "").trim() };
+  const whole = bodyText(forward);
+  for (const body of [withoutTrailer(forward), whole]) {
+    const start = body && startOfOriginal(body.text);
+    if (body && start !== null) return { kind: "inline", body: { ...body, text: unquote(body.text.slice(start)).trim() } };
+  }
+  return { kind: "whole", body: whole, subject: (forward.subject ?? "").replace(FORWARD_PREFIX, "").trim() };
+}
+
+// The forward without what follows its last wrapper, or null when there's none
+// to cut. A forward's header before the first wrapper means that wrapper is a
+// quote inside the original (an Outlook forward of a reply), and cutting there
+// would lose the original's own text.
+function withoutTrailer(forward: Email): Body | null {
+  const html = forward.html;
+  if (!html) return null;
+  const wrapper = new RegExp(WRAPPER.source, "gi");
+  const first = wrapper.exec(html);
+  if (!first || startOfOriginal(bodyText({ ...forward, html: html.slice(0, first.index) }).text) !== null) return null;
+  let end = 0;
+  for (let next: RegExpExecArray | null = first; next; next = wrapper.exec(html)) {
+    end = elementEnd(html, next[1].toLowerCase(), next.index + next[0].length);
+    wrapper.lastIndex = end;
+  }
+  return bodyText({ ...forward, html: html.slice(0, end) });
 }
 
 // The lines a person would see above the body: an attached original's own

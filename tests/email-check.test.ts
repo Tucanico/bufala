@@ -58,8 +58,13 @@ function eml({
 
 const SCAM_HTML = `<p>Gentile cliente, il suo conto è sospeso. <a href="https://poste-verifica.top/login?u=giulia.bianchi%40example.org">Accedi qui</a> entro 24 ore.</p>`;
 
-const GMAIL = `<div>È vero? Grazie<br>Giulia Bianchi, via Roma 1</div>
-<div>---------- Messaggio inoltrato ---------<br>Da: Poste Italiane &lt;no-reply@poste-verifica.top&gt;<br>Date: lun 22 dic 2026 alle ore 10:00<br>Subject: Il suo conto è sospeso<br>To: &lt;${PERSON}&gt;<br></div>${SCAM_HTML}`;
+// Gmail on the web, as it writes a forward: the marker line in English even in
+// Italian, the whole forward inside "gmail_quote", and the signature (Gmail's
+// default) below the original, outside it.
+const GMAIL = `<div dir="ltr"><div>È vero? Grazie</div><div><br></div><div class="gmail_quote"><div dir="ltr" class="gmail_attr">---------- Forwarded message ---------<br>Da: <strong class="gmail_sendername" dir="auto">Poste Italiane</strong> <span dir="auto">&lt;<a href="mailto:no-reply@poste-verifica.top">no-reply@poste-verifica.top</a>&gt;</span><br>Date: lun 22 dic 2026 alle ore 10:00<br>Subject: Il suo conto è sospeso<br>To: &lt;<a href="mailto:${PERSON}">${PERSON}</a>&gt;<br></div><br><br>${SCAM_HTML}</div><br clear="all"><div><br></div><span class="gmail_signature_prefix">-- </span><br><div dir="ltr" class="gmail_signature" data-smartmail="gmail_signature"><div dir="ltr">Giulia Bianchi<br>via Roma 1, Torino<br>333 123 4567</div></div></div>`;
+
+// The Gmail app on a phone: the marker and the labels in Italian.
+const GMAIL_APP = `<div dir="auto">È vero?</div><br><div class="gmail_quote"><div dir="ltr" class="gmail_attr">---------- Messaggio inoltrato ---------<br>Da: <strong class="gmail_sendername" dir="auto">Poste Italiane</strong> <span dir="auto">&lt;<a href="mailto:no-reply@poste-verifica.top">no-reply@poste-verifica.top</a>&gt;</span><br>Data: lun 22 dic 2026, 10:00<br>Oggetto: Il suo conto è sospeso<br>A: &lt;<a href="mailto:${PERSON}">${PERSON}</a>&gt;<br></div><br><br>${SCAM_HTML}</div><div dir="auto">Giulia Bianchi, via Roma 1</div>`;
 
 const OUTLOOK = `<div>guarda questa</div><hr style="display:inline-block;width:98%">
 <div><b>Da:</b> Poste Italiane &lt;no-reply@poste-verifica.top&gt;<br><b>Inviato:</b> lunedì 22 dicembre 2026 10:00<br><b>A:</b> Giulia Bianchi &lt;${PERSON}&gt;<br><b>Oggetto:</b> Il suo conto è sospeso</div>${SCAM_HTML}`;
@@ -76,7 +81,14 @@ const HOTMAIL = `<div style="font-family: Calibri, Helvetica, sans-serif">È ver
 <div>&nbsp;</div>
 </div>${SCAM_HTML}`;
 
+// Apple Mail's plain text, and its HTML on an iPhone and on a Mac: the
+// header lines in another order, each label in bold, the original in a
+// blockquote, and the phone's signature above the marker.
 const APPLE = `Questa è una truffa?\n\nInizio messaggio inoltrato:\n\nDa: Poste Italiane <no-reply@poste-verifica.top>\nOggetto: Il suo conto è sospeso\n\nGentile cliente, il suo conto è sospeso. Accedi su https://poste-verifica.top/login entro 24 ore.`;
+
+const APPLE_IPHONE = `<html><head><meta http-equiv="content-type" content="text/html; charset=utf-8"></head><body dir="auto">Questa è una truffa?<br id="lineBreakAtBeginningOfSignature"><div dir="ltr">Inviato da iPhone</div><div dir="ltr"><br>Inizio messaggio inoltrato:<br><br></div><blockquote type="cite"><div dir="ltr"><b>Da:</b> Poste Italiane &lt;no-reply@poste-verifica.top&gt;<br><b>Data:</b> 22 dicembre 2026 alle ore 10:00:00 CET<br><b>A:</b> ${PERSON}<br><b>Oggetto:</b> <b>Il suo conto è sospeso</b><br></div></blockquote><blockquote type="cite"><div dir="ltr">${SCAM_HTML}</div></blockquote></body></html>`;
+
+const APPLE_MAC = `<html><head><meta http-equiv="content-type" content="text/html; charset=utf-8"></head><body style="overflow-wrap: break-word; -webkit-nbsp-mode: space; line-break: after-white-space;">Questa è una truffa?<br id="lineBreakAtBeginningOfMessage"><div><br><blockquote type="cite"><div>Inizio messaggio inoltrato:</div><br class="Apple-interchange-newline"><div style="margin-top: 0px; margin-right: 0px; margin-bottom: 0px; margin-left: 0px;"><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif; color:rgba(0, 0, 0, 1.0);"><b>Da: </b></span><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif;">Poste Italiane &lt;<a href="mailto:no-reply@poste-verifica.top">no-reply@poste-verifica.top</a>&gt;<br></span></div><div style="margin-top: 0px; margin-right: 0px; margin-bottom: 0px; margin-left: 0px;"><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif; color:rgba(0, 0, 0, 1.0);"><b>Oggetto: </b></span><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif;"><b>Il suo conto è sospeso</b><br></span></div><div style="margin-top: 0px; margin-right: 0px; margin-bottom: 0px; margin-left: 0px;"><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif; color:rgba(0, 0, 0, 1.0);"><b>Data: </b></span><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif;">22 dicembre 2026, 10:00:00 CET<br></span></div><div style="margin-top: 0px; margin-right: 0px; margin-bottom: 0px; margin-left: 0px;"><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif; color:rgba(0, 0, 0, 1.0);"><b>A: </b></span><span style="font-family: -webkit-system-font, Helvetica Neue, Helvetica, sans-serif;">Giulia Bianchi &lt;<a href="mailto:${PERSON}">${PERSON}</a>&gt;<br></span></div><br><div>${SCAM_HTML}</div></blockquote></div><br><div>Giulia Bianchi<br>via Roma 1, Torino</div></body></html>`;
 
 const QUOTED = `Cos'è?\n\nIl giorno lun 22 dic 2026 alle 10:00 Poste Italiane <no-reply@poste-verifica.top> ha scritto:\n> Gentile cliente, il suo conto è sospeso.\n> Accedi su https://poste-verifica.top/login entro 24 ore.`;
 
@@ -109,25 +121,35 @@ async function checkedText(raw: Uint8Array): Promise<string> {
 describe("finding the original inside a forward", () => {
   test.each([
     ["Gmail", { html: GMAIL }],
+    ["the Gmail app", { html: GMAIL_APP }],
     ["Outlook", { html: OUTLOOK }],
     ["Hotmail", { html: HOTMAIL }],
-    ["Apple Mail", { text: APPLE }],
+    ["Apple Mail in plain text", { text: APPLE }],
+    ["Apple Mail on an iPhone", { html: APPLE_IPHONE }],
+    ["Apple Mail on a Mac", { html: APPLE_MAC }],
     ["a quoted reply", { text: QUOTED }],
   ])("%s: the original's sender and text, without the person's note or signature", async (_, body) => {
     const text = await checkedText(eml(body));
     expect(text).toContain("Gentile cliente, il suo conto è sospeso.");
     expect(text).toContain("poste-verifica.top");
-    for (const note of ["È vero?", "guarda questa", "Questa è una truffa?", "Cos'è?", "via Roma"]) {
+    for (const note of ["È vero?", "guarda questa", "Questa è una truffa?", "Cos'è?", "via Roma", "333 123 4567", "Inviato da iPhone"]) {
       expect(text).not.toContain(note);
     }
   });
 
-  test("Gmail, Outlook and Hotmail keep the original's sender line and each link's real address", async () => {
-    for (const html of [GMAIL, OUTLOOK, HOTMAIL]) {
+  test("Gmail, Outlook, Hotmail and Apple Mail keep the original's sender line and each link's real address", async () => {
+    for (const html of [GMAIL, GMAIL_APP, OUTLOOK, HOTMAIL, APPLE_IPHONE, APPLE_MAC]) {
       const text = await checkedText(eml({ html }));
       expect(text).toMatch(/^Da: Poste Italiane <no-reply@poste-verifica\.top>/);
       expect(text).toContain("Accedi qui (https://poste-verifica.top/login?u=");
     }
+  });
+
+  test("a quote inside the original isn't taken for the end of a forward", async () => {
+    const reply = `<div>guarda questa</div><div><b>Da:</b> Poste Italiane &lt;no-reply@poste-verifica.top&gt;<br><b>Oggetto:</b> R: Il suo conto</div><p>Come le scrivevamo:</p><blockquote type="cite">Il suo conto è in verifica.</blockquote><p>Paghi qui la penale: <a href="https://poste-verifica.top/paga">paga</a></p>`;
+    const text = await checkedText(eml({ html: reply }));
+    expect(text).toContain("paga (https://poste-verifica.top/paga)");
+    expect(text).not.toContain("guarda questa");
   });
 
   test("a quoted reply loses its > marks", async () => {
@@ -150,7 +172,15 @@ describe("finding the original inside a forward", () => {
   });
 
   test("the person's own name and address are replaced before the check", async () => {
-    for (const body of [{ html: GMAIL }, { html: OUTLOOK }, { html: HOTMAIL }, { text: "x", attachment: ATTACHED }]) {
+    for (const body of [
+      { html: GMAIL },
+      { html: GMAIL_APP },
+      { html: OUTLOOK },
+      { html: HOTMAIL },
+      { html: APPLE_IPHONE },
+      { html: APPLE_MAC },
+      { text: "x", attachment: ATTACHED },
+    ]) {
       const text = (await checkedText(eml(body))).toLowerCase();
       expect(text).not.toContain("giulia");
       expect(text).not.toContain("bianchi");
