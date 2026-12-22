@@ -1,18 +1,32 @@
 import { createTranslator } from "next-intl";
+import enMessages from "../../../messages/en.json";
 import itMessages from "../../../messages/it.json";
+import { routing } from "../../i18n/routing";
 import type { CheckResult } from "../check/analyse";
 import { genuinePaymentText, reasonText, safeStepText, verifyAddressText } from "../check/answer-text";
 import type { Verdict } from "../check/schema";
 import { WEB_RISK_ADVISORY, WEB_RISK_LEARN_MORE } from "../check/web-risk";
 import { CHECK_EMAIL } from "../contact";
+import type { Language } from "./forwarded";
 
 // The answer to a forwarded email, with the same sentences as the page
-// (answer-text.ts). Italian only for now (decided 2026-12-22). Sent as plain
-// text and as simple HTML with large type, from one list of sections.
+// (answer-text.ts), in the language of the person's mail program
+// (forwardLanguage). Sent as plain text and as simple HTML with large type,
+// from one list of sections.
 
 const SITE = "https://bufala.app";
-const result = createTranslator({ locale: "it", messages: itMessages, namespace: "result" });
-const email = createTranslator({ locale: "it", messages: itMessages, namespace: "email" });
+
+function translators(language: Language) {
+  // Both files have the same keys (the typecheck holds the English to the Italian).
+  const messages = (language === "en" ? enMessages : itMessages) as typeof itMessages;
+  return {
+    result: createTranslator({ locale: language, messages, namespace: "result" }),
+    email: createTranslator({ locale: language, messages, namespace: "email" }),
+    // The disclaimer page's address: Italian at the bare domain, English under /en.
+    disclaimer: `${SITE}${language === routing.defaultLocale ? "" : `/${language}`}${routing.pathnames["/avvertenze"][language]}`,
+  };
+}
+const TEXTS = { it: translators("it"), en: translators("en") };
 
 export type EmailReply = { text: string; html: string };
 export type Notice = "nothingFound" | "unavailable" | "tooBig" | "senderLimit" | "totalLimit";
@@ -30,16 +44,18 @@ type Section = {
 const MARK: Record<Verdict, string> = { scam: "🔴", suspicious: "🟠", no_signs: "⚪" };
 const COLOUR: Record<Verdict, string> = { scam: "#b3261e", suspicious: "#9a4a00", no_signs: "#4a4540" };
 
-function closing(): Section {
+function closing(language: Language): Section {
+  const { result, email, disclaimer } = TEXTS[language];
   return {
     lines: [
-      result.markup("disclaimerLine", { link: (chunks) => `${chunks}: ${SITE}/avvertenze` }),
+      result.markup("disclaimerLine", { link: (chunks) => `${chunks}: ${disclaimer}` }),
       email("footer", { address: CHECK_EMAIL }),
     ],
   };
 }
 
-export function emailReply(answer: CheckResult): EmailReply {
+export function emailReply(answer: CheckResult, language: Language): EmailReply {
+  const { result, email } = TEXTS[language];
   const warning = answer.verdict !== "no_signs";
   const reasons = answer.reasons.map((reason) => reasonText(reason, answer, result));
   if (warning && reasons.length === 0) reasons.push(result("genericReason"));
@@ -76,19 +92,23 @@ export function emailReply(answer: CheckResult): EmailReply {
       numbered: true,
     });
   }
-  sections.push({ lines: [result("reminder")] }, closing());
-  return render(sections);
+  sections.push({ lines: [result("reminder")] }, closing(language));
+  return render(sections, language);
 }
 
 // A short answer that isn't a check: a limit reached, nothing to check, a failure.
-export function noticeReply(notice: Notice): EmailReply {
+export function noticeReply(notice: Notice, language: Language): EmailReply {
+  const { email } = TEXTS[language];
   // After a limit, inviting another forward would contradict the notice.
   const limit = notice === "senderLimit" || notice === "totalLimit";
-  return render([{ lines: [email(notice)] }, ...(limit ? [] : [{ lines: [email("footer", { address: CHECK_EMAIL })] }])]);
+  return render(
+    [{ lines: [email(notice)] }, ...(limit ? [] : [{ lines: [email("footer", { address: CHECK_EMAIL })] }])],
+    language,
+  );
 }
 
-function render(sections: Section[]): EmailReply {
-  return { text: sections.map(asText).join("\n\n"), html: asHtml(sections) };
+function render(sections: Section[], language: Language): EmailReply {
+  return { text: sections.map(asText).join("\n\n"), html: asHtml(sections, language) };
 }
 
 function asText(section: Section): string {
@@ -106,7 +126,7 @@ function inline(text: string): string {
   return escapeHtml(text).replace(/https:\/\/[^\s<]+[^\s<.,;:)]/g, (url) => `<a href="${url}">${url}</a>`);
 }
 
-function asHtml(sections: Section[]): string {
+function asHtml(sections: Section[], language: Language): string {
   const parts = sections.map((section) => {
     const title = section.verdict
       ? `<h1 style="font-size:24px;line-height:1.3;margin:24px 0 6px;color:${COLOUR[section.verdict]}">${MARK[section.verdict]} ${inline(section.title ?? "")}</h1>`
@@ -120,5 +140,5 @@ function asHtml(sections: Section[]): string {
     const lines = (section.lines ?? []).map((line) => `<p style="margin:0 0 12px">${inline(line)}</p>`).join("");
     return title + items + lines;
   });
-  return `<!DOCTYPE html><html lang="it"><body style="margin:0;padding:16px"><div style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5">${parts.join("")}</div></body></html>`;
+  return `<!DOCTYPE html><html lang="${language}"><body style="margin:0;padding:16px"><div style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5">${parts.join("")}</div></body></html>`;
 }

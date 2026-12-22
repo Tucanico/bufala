@@ -4,6 +4,8 @@ import type { CheckOutcome } from "../src/lib/check/analyse";
 import { answerEmail } from "../src/lib/email/email-check";
 import { emailReply } from "../src/lib/email/email-reply";
 import { findOriginal, originalHead } from "../src/lib/email/forwarded";
+import en from "../messages/en.json";
+import it from "../messages/it.json";
 
 // Made-up forwards in the shapes Gmail, Outlook and Apple Mail write, from a
 // made-up person (Giulia Bianchi) who forwards a made-up scam.
@@ -230,13 +232,16 @@ describe("what gets a reply", () => {
 
 describe("the reply", () => {
   test("a scam: verdict, reasons with Google's credit, what to do, and the steps for who already acted", () => {
-    const { text, html } = emailReply({
-      verdict: "scam",
-      reasons: ["dangerous_link", "lookalike_link"],
-      sender: "poste",
-      imitatedName: "Poste Italiane",
-      webRiskThreats: ["SOCIAL_ENGINEERING"],
-    });
+    const { text, html } = emailReply(
+      {
+        verdict: "scam",
+        reasons: ["dangerous_link", "lookalike_link"],
+        sender: "poste",
+        imitatedName: "Poste Italiane",
+        webRiskThreats: ["SOCIAL_ENGINEERING"],
+      },
+      "it",
+    );
     expect(text).toContain("🔴 Molto probabilmente è una truffa");
     expect(text).toContain("- Il link porta a un sito che imita Poste Italiane");
     expect(text).toContain("Advisory provided by Google: https://docs.cloud.google.com/web-risk/docs/advisory");
@@ -249,15 +254,66 @@ describe("the reply", () => {
   });
 
   test("no warning signs: no steps written for a scam", () => {
-    const { text } = emailReply({ verdict: "no_signs", reasons: [], sender: "other" });
+    const { text } = emailReply({ verdict: "no_signs", reasons: [], sender: "other" }, "it");
     expect(text).toContain("⚪ Nessun segnale di truffa trovato");
     expect(text).not.toContain("Cosa fare");
     expect(text).not.toContain("Hai già cliccato");
   });
 
   test("text from the message can't become HTML", () => {
-    const { html } = emailReply({ verdict: "suspicious", reasons: [], sender: "other", organisationName: "<b>X</b>", verifyAddress: { organisationId: "x", address: "a@b.it" } });
+    const { html } = emailReply(
+      { verdict: "suspicious", reasons: [], sender: "other", organisationName: "<b>X</b>", verifyAddress: { organisationId: "x", address: "a@b.it" } },
+      "it",
+    );
     expect(html).not.toContain("<b>X</b>");
     expect(html).toContain("&lt;b&gt;X&lt;/b&gt;");
+  });
+
+  test("in English: the site's English sentences and the English disclaimer page", () => {
+    const { text, html } = emailReply({ verdict: "scam", reasons: [], sender: "bank" }, "en");
+    expect(text).toContain(en.email.intro);
+    expect(text).toContain(`🔴 ${en.result.verdict.scam.title}`);
+    expect(text).toContain(en.result.safeStepTitle);
+    expect(text).toContain("https://bufala.app/en/disclaimer");
+    expect(text).not.toContain(it.result.safeStepTitle);
+    expect(html).toContain('<html lang="en">');
+  });
+});
+
+// The same forwards as above, from a mail program set to English.
+const GMAIL_EN = GMAIL.replace("Da: <strong", "From: <strong");
+const OUTLOOK_EN = OUTLOOK.replace("<b>Da:</b>", "<b>From:</b>")
+  .replace("<b>Inviato:</b>", "<b>Sent:</b>")
+  .replace("<b>A:</b>", "<b>To:</b>")
+  .replace("<b>Oggetto:</b>", "<b>Subject:</b>");
+const APPLE_EN = APPLE.replace("Inizio messaggio inoltrato:", "Begin forwarded message:").replace("Da:", "From:").replace("Oggetto:", "Subject:");
+const QUOTED_EN = `What's this?\n\nOn Mon, 22 Dec 2026 at 10:00, Poste Italiane <no-reply@poste-verifica.top> wrote:\n> Gentile cliente, il suo conto è sospeso.\n> Accedi su https://poste-verifica.top/login entro 24 ore.`;
+
+describe("the reply's language", () => {
+  const found = { analyse: async (): Promise<CheckOutcome> => ({ ok: true, result: { verdict: "scam", reasons: [], sender: "other" } }) };
+  const neverCalled = { analyse: async (): Promise<CheckOutcome> => { throw new Error("the model must not be asked"); } };
+
+  test.each([
+    ["Gmail in Italian, whose marker line is in English", { html: GMAIL }, "it"],
+    ["the Gmail app in Italian", { html: GMAIL_APP }, "it"],
+    ["Outlook in Italian", { html: OUTLOOK }, "it"],
+    ["Hotmail in Italian", { html: HOTMAIL }, "it"],
+    ["Apple Mail in Italian", { html: APPLE_IPHONE }, "it"],
+    ["Gmail in English", { html: GMAIL_EN }, "en"],
+    ["Outlook in English", { html: OUTLOOK_EN }, "en"],
+    ["Apple Mail in English", { text: APPLE_EN }, "en"],
+    ["a quoted reply in English", { text: QUOTED_EN }, "en"],
+    ["an original forwarded as an attachment", { text: "Have a look at this", attachment: ATTACHED }, "it"],
+    ["no forward line at all", { text: "Your account is suspended, log in at https://poste-verifica.top/login" }, "it"],
+  ] as const)("%s: the mail program's own labels decide", async (_, body, language) => {
+    const answer = await answerEmail(eml(body), "ok", found);
+    expect("reply" in answer && answer.reply.text).toContain((language === "en" ? en : it).email.intro);
+  });
+
+  test("an English forward gets its notices in English too, except one too big to read", async () => {
+    for (const [limit, notice] of [["sender", en.email.senderLimit], ["total", en.email.totalLimit], ["too_big", it.email.tooBig]] as const) {
+      const answer = await answerEmail(eml({ html: GMAIL_EN }), limit, neverCalled);
+      expect("reply" in answer && answer.reply.text).toContain(notice);
+    }
   });
 });

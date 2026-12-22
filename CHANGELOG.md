@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-22 15:51 — feat(email): replies in English for people whose mail program is in English
+
+Replies to forwarded emails were Italian only, as decided this morning, and the English site said so. Now each reply is in the language of the person's mail program, read from the first label it wrote on the forward: "From:", "Begin forwarded message:", "On … wrote:" or "Original Message" give English, "Da:", "Inizio messaggio inoltrato:", "Il giorno … ha scritto:" or "Messaggio originale" Italian. Gmail's "Forwarded message" line doesn't count, since Gmail writes it in English in every language (in Italian it writes "Da:" below it). Without a label (an original forwarded as an attachment, a retyped message) the reply is Italian, as is the notice for an email too big to reach the app. The limit notices follow the same language, and the English reply links to /en/disclaimer. The English site no longer says "in Italian for now". The texts are the site's own, already translated. The founder's real Hotmail forward still gets Italian; tests cover Gmail, Outlook and Apple Mail in both languages, and fail if the language is fixed to Italian.
+
 ## 2026-12-22 15:43 — revert(check): "Chiedi a un familiare" removed
 
 The founder judged the button of 15:41 not useful for now, so it is gone from the answer card along with everything that only existed for it: its texts in both languages, the two-person icon, the link defanger (`defangLinks`) and their tests. The "Ask a family member" item is out of the TODO too. The answer card is back as it was in 1d47492.
+
+c180790
 
 ## 2026-12-22 15:41 — feat(check): "Chiedi a un familiare" sends the message and the answer to someone you trust
 

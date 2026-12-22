@@ -13,7 +13,7 @@
 
 ## Phase 2
 - Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with real Hotmail forwards, and with made-up Gmail and Apple Mail ones written from how they lay out a forward. Left: real forwards from Gmail and from Apple Mail on a phone
-- Checks by email, later: replies in English; screenshots attached to an email
+- Checks by email, later: screenshots attached to an email
 - Forwarding by WhatsApp
 
 ## Later

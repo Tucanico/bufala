@@ -2,7 +2,7 @@ import PostalMime, { type Address, type Email } from "postal-mime";
 import { analyseMessage, type CheckOutcome } from "../check/analyse";
 import { MAX_EMAIL_TEXT_LENGTH } from "../check/limits";
 import { emailReply, noticeReply, type EmailReply } from "./email-reply";
-import { findOriginal, originalBody, originalHead } from "./forwarded";
+import { findOriginal, forwardLanguage, originalBody, originalHead } from "./forwarded";
 import { personalReplacements, shownText, visibleLength } from "./read-email";
 
 // A forwarded email, from the Worker in email-worker/, turned into the reply
@@ -55,8 +55,9 @@ function isAutomatic(email: Email): boolean {
 }
 
 export async function answerEmail(raw: Uint8Array, limit: LimitState, deps: Dependencies = defaults): Promise<EmailCheckAnswer> {
-  // Too big to send here: the Worker sent no email, only the state.
-  if (limit === "too_big") return { reply: noticeReply("tooBig") };
+  // Too big to send here: the Worker sent no email, only the state, so the
+  // language can't be known and the notice is in Italian.
+  if (limit === "too_big") return { reply: noticeReply("tooBig", "it") };
 
   let forward: Email;
   try {
@@ -66,12 +67,14 @@ export async function answerEmail(raw: Uint8Array, limit: LimitState, deps: Depe
   }
   if (!passedDmarc(forward)) return { skip: "not_authenticated" };
   if (isAutomatic(forward)) return { skip: "automatic" };
-  if (limit === "sender") return { reply: noticeReply("senderLimit") };
-  if (limit === "total") return { reply: noticeReply("totalLimit") };
+  // Every reply below is in the language of the person's mail program.
+  const language = forwardLanguage(forward);
+  if (limit === "sender") return { reply: noticeReply("senderLimit", language) };
+  if (limit === "total") return { reply: noticeReply("totalLimit", language) };
 
   const original = await findOriginal(forward);
   const body = originalBody(original);
-  if (visibleLength(body.text) < TOO_LITTLE) return { reply: noticeReply("nothingFound") };
+  if (visibleLength(body.text) < TOO_LITTLE) return { reply: noticeReply("nothingFound", language) };
 
   // The person who forwarded it is usually the one the original was sent to:
   // their address and name are replaced before anything else sees the text.
@@ -82,6 +85,6 @@ export async function answerEmail(raw: Uint8Array, limit: LimitState, deps: Depe
   ];
   const { text } = shownText(originalHead(original), body, replacements);
   const outcome = await deps.analyse(text.slice(0, MAX_EMAIL_TEXT_LENGTH));
-  if (outcome.ok) return { reply: emailReply(outcome.result) };
-  return { reply: noticeReply(outcome.error === "empty" ? "nothingFound" : "unavailable") };
+  if (outcome.ok) return { reply: emailReply(outcome.result, language) };
+  return { reply: noticeReply(outcome.error === "empty" ? "nothingFound" : "unavailable", language) };
 }

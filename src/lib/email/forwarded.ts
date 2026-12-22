@@ -30,6 +30,22 @@ const WRAPPER = /<(div|blockquote)\b[^>]*?\b(?:class *= *(["'])(?:[^"']*\s)?gmai
 // "I:", "Fwd:", "Inoltro:" and the like, in front of the original subject.
 const FORWARD_PREFIX = /^(?:\s*(?:fwd?|i|inoltro|inoltra|r|re|rif|tr|wg)\s*:\s*)+/i;
 
+export type Language = "it" | "en";
+
+// The language of the person's mail program, from the first label it wrote on
+// the forward: "Da:" or "From:", "Inizio messaggio inoltrato:" or "Begin
+// forwarded message:", "Il giorno … ha scritto:" or "On … wrote:", "Messaggio
+// originale" or "Original Message". Labels further down belong to the original.
+// Gmail's "Forwarded message" line is in English whatever the language, so it
+// doesn't count (Gmail in Italian writes "Da:" below it). Italian when there is
+// none, as with an original forwarded as an attachment.
+const LABEL = /^ *(?:((?:da|inizio messaggio inoltrato|il giorno [^\n]{3,200}ha scritto) *:|-{2,} *messaggio originale *-{2,})|((?:from|begin forwarded message|on [^\n]{3,200}wrote) *:|-{2,} *original message *-{2,}))/im;
+
+export function forwardLanguage(forward: Email): Language {
+  // The second group holds the English labels.
+  return LABEL.exec(bodyText(forward).text)?.[2] ? "en" : "it";
+}
+
 export type Original =
   // Forwarded as an attachment: the original itself, with its own sender,
   // subject and links.
