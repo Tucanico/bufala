@@ -6,6 +6,7 @@ import type { CheckResult } from "@/lib/check/analyse";
 import { genuinePaymentText, reasonText, safeStepText, verifyAddressText } from "@/lib/check/answer-text";
 import type { Sign, Verdict } from "@/lib/check/schema";
 import { WEB_RISK_ADVISORY, WEB_RISK_LEARN_MORE } from "@/lib/check/web-risk";
+import { forwardAddress } from "./forward-address";
 import { Icon, type IconName } from "./icons";
 import { ReadAloud } from "./read-aloud";
 
@@ -218,6 +219,11 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
       )}
 
       <p className="px-1 text-[0.9rem] font-bold">{t("reminder")}</p>
+      {/* Not read aloud: an address is no use heard, and the reminder should
+          be the last thing said. */}
+      <p data-read-aloud="skip" className="px-1 text-[0.9rem]">
+        {t.rich("byEmail", forwardAddress)}
+      </p>
       <p data-read-aloud="skip" className="px-1 text-[0.8rem] text-muted">
         {t.rich("disclaimerLine", {
           link: (chunks) => (

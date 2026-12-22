@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { VerdictLegend } from "../check-result";
+import { forwardAddress } from "../forward-address";
 import { Icon, type IconName } from "../icons";
 
 export async function generateMetadata({
@@ -56,6 +57,10 @@ export default function HowItWorksPage() {
             className="mt-4 md:grid-cols-2 md:gap-x-8"
             items={USE_STEPS.map((step) => t(`use.steps.${step}`))}
           />
+          <p className="mt-4 flex gap-2">
+            <Icon name="mail" className="mt-[0.1rem] size-[1.1rem] shrink-0 text-brand" />
+            <span>{t.rich("use.byEmail", forwardAddress)}</span>
+          </p>
         </section>
 
         <VerdictLegend className="" />

@@ -26,7 +26,8 @@
         "paste": "Apri Bufala e premi «Incolla». Se non riesci a copiare il messaggio, carica uno screenshot, cioè una foto dello schermo.",
         "check": "Premi «Controlla il messaggio» e aspetta qualche secondo.",
         "read": "Leggi la risposta: ti dice cosa abbiamo notato e cosa fare. Se preferisci ascoltarla, premi «Ascolta la risposta»."
-      }
+      },
+      "byEmail": "Un'email puoi anche inoltrarla a <b>{address}</b>: la risposta ti arriva per email dopo pochi secondi, con gli stessi controlli."
     },
     "checks": {
       "title": "Cosa controlla Bufala",
@@ -151,6 +152,7 @@
       "notStored": "Non salviamo il messaggio"
     },
     "howItWorks": "Come funziona Bufala",
+    "byEmail": "Ti è arrivata un'email sospetta? Puoi anche inoltrarla a <b>{address}</b>: ti rispondiamo per email.",
     "install": {
       "button": "Aggiungi Bufala alla schermata Home",
       "iphone": "Per ritrovare Bufala con un tocco: premi il tasto Condividi di Safari, poi «Aggiungi alla schermata Home»."
@@ -273,6 +275,7 @@
       "stop": "Ferma la lettura"
     },
     "reminder": "Ricorda: se ti chiedono soldi o codici, contatta tu l'azienda o la persona, con un numero che conosci già.",
+    "byEmail": "La prossima volta, un'email sospetta puoi anche inoltrarla a <b>{address}</b>.",
     "disclaimerLine": "Bufala ti aiuta a riconoscere i segnali di truffa, ma non può garantire che un messaggio sia sicuro. <link>Leggi le avvertenze</link>"
   },
   "email": {

@@ -26,7 +26,8 @@
         "paste": "Open Bufala and press “Paste”. If you can't copy the message, upload a screenshot, which is a picture of your screen.",
         "check": "Press “Check the message” and wait a few seconds.",
         "read": "Read the answer: it tells you what we noticed and what to do. If you'd rather hear it, press “Listen to the answer”."
-      }
+      },
+      "byEmail": "You can also forward an email to <b>{address}</b>: the answer reaches you by email a few seconds later, with the same checks (in Italian for now)."
     },
     "checks": {
       "title": "What Bufala checks",
@@ -151,6 +152,7 @@
       "notStored": "We don't store the message"
     },
     "howItWorks": "How Bufala works",
+    "byEmail": "Got a suspicious email? You can also forward it to <b>{address}</b>: we reply by email (in Italian for now).",
     "install": {
       "button": "Add Bufala to your home screen",
       "iphone": "To find Bufala with one tap: press Safari's Share button, then Add to Home Screen."
@@ -273,6 +275,7 @@
       "stop": "Stop reading"
     },
     "reminder": "Remember: if they ask for money or codes, contact the company or the person yourself, on a number you already know.",
+    "byEmail": "Next time, you can also forward a suspicious email to <b>{address}</b> (the reply is in Italian for now).",
     "disclaimerLine": "Bufala helps you spot the signs of a scam, but it can't guarantee that a message is safe. <link>Read the disclaimer</link>"
   },
   "email": {

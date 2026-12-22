@@ -16,7 +16,7 @@
 - Redis queue for link checks: proposed to skip until forwarding arrives
 
 ## Phase 2
-- Checks by email (controlla@bufala.app): working since 2026-12-22, tested with Hotmail forwards only. Left: test forwards from Gmail and from Apple Mail on a phone, then tell people the address exists (on the site, in the answer card?)
+- Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with Hotmail forwards only. Left: test forwards from Gmail and from Apple Mail on a phone
 - Checks by email, later: replies in English; screenshots attached to an email
 - Forwarding by WhatsApp
 - "Ask a family member" button
