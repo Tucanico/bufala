@@ -109,6 +109,7 @@ export function buildRun(output: ModelOutput, facts: MessageFacts): ModelRun {
       signs,
       modelVerdictAfterFacts(output, reported, signs, facts),
       facts.paymentMayBeGenuine,
+      output.requested_actions.length === 0,
     ),
     modelVerdict: output.verdict,
     signs,

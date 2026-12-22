@@ -64,6 +64,15 @@ describe("decideVerdict", () => {
     expect(decideVerdict(["shows_code"], "no_signs")).toBe("suspicious");
   });
 
+  test("a code with a deadline stays suspicious when the message asks for nothing", () => {
+    expect(decideVerdict(["urgency", "shows_code"], "suspicious", false, true)).toBe("suspicious");
+    // Asking for something, or a third sign, still makes it a scam.
+    expect(decideVerdict(["urgency", "shows_code"], "suspicious", false, false)).toBe("scam");
+    expect(decideVerdict(["threat", "urgency", "shows_code"], "suspicious", false, true)).toBe("scam");
+    // Only a code and urgency: two other signs still make a scam.
+    expect(decideVerdict(["urgency", "link_to_act"], "suspicious", false, true)).toBe("scam");
+  });
+
   test("a code that names no company or service is a scam on its own", () => {
     expect(decideVerdict(["code_from_unknown_service"], "no_signs")).toBe("scam");
   });

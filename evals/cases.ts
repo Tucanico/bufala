@@ -116,6 +116,11 @@ export const CASES: EvalCase[] = [
   // held-ok-locker-pickup wavered: a different kind of code on purpose.
   // An eighth (a recovery code from "Account Service") on 2026-12-22, with the
   // code_from_unknown_service sign; the held-code cases below differ from it.
+  // After the first run, telling the model that a role or department isn't a
+  // company name and that a code's validity isn't urgency fixed neither
+  // reliably and shifted real emails, so both lines were dropped: a code's
+  // deadline is now handled in verdict.ts. The -area and -expires cases were
+  // written after that first run.
   { id: "held-whatsapp-code", verdict: ["suspicious"], signs: ["shows_code"],
     text: "Il tuo codice WhatsApp: 418-227. Non condividerlo con nessuno." },
   // Genuine codes from smaller services stay 🟠: naming the service is what counts.
@@ -125,7 +130,14 @@ export const CASES: EvalCase[] = [
     text: "Iliad: il codice per accedere alla tua Area Personale è 718340. Valido 10 minuti." },
   { id: "held-code-unknown-service-en", verdict: SCAM, signs: ["code_from_unknown_service"],
     text: "Security Team: your verification code is 830 214. If you did not request this code, you can ignore this email." },
-  { id: "held-code-unknown-service-it", verdict: SCAM, signs: ["code_from_unknown_service"],
+  { id: "held-code-expires", verdict: ["suspicious"], signs: ["shows_code"], sender: "poste",
+    text: "Poste Italiane: il codice per confermare l'accesso a PosteID è 649120. Scade tra 5 minuti." },
+  // The goal is 🔴, but the model reads Italian generic names ("Area Riservata",
+  // "Servizio Clienti") as named senders and answers 🟠: accepted for now
+  // (founder, 2026-12-22). They still fail if they drop to ⚪.
+  { id: "held-code-unknown-service-area", verdict: WARNING,
+    text: "Area Riservata: il codice di verifica per completare l'accesso è 73102. Se non sei stato tu, ignora questo messaggio." },
+  { id: "held-code-unknown-service-it", verdict: WARNING,
     text: "Servizio Clienti: ecco il codice monouso 66 21 04 per completare l'accesso. Nessuna azione richiesta." },
   { id: "held-ok-locker-pickup", verdict: CLEAR, sender: "courier",
     text: "Il tuo ordine Zalando è stato consegnato nel locker di via Roma 12. Codice di ritiro: 5521." },

@@ -70,7 +70,15 @@ export function decideVerdict(
   signs: Sign[],
   modelVerdict: Verdict,
   paymentMayBeGenuine = false,
+  asksNothing = false,
 ): Verdict {
+  // A genuine code message often says how long the code stays valid, which
+  // the model can read as urgency (an Iliad code, "Valido 10 minuti", came
+  // back 🔴 on 2026-12-22). Telling the model so shifted its answers on real
+  // emails, so the exception lives here: a code plus urgency, in a message
+  // that asks for nothing, stays 🟠.
+  const codeWithDeadline =
+    asksNothing && signs.length === 2 && signs.includes("shows_code") && signs.includes("urgency");
   const highRisk = signs.filter(
     (sign) => HIGH_RISK_SIGNS.has(sign) && !(paymentMayBeGenuine && sign === "asks_for_payment"),
   );
@@ -79,9 +87,9 @@ export function decideVerdict(
     byRules = "scam";
   } else if (paymentMayBeGenuine && signs.length > 0) {
     byRules = "suspicious";
-  } else if (signs.length >= 2) {
+  } else if (signs.length >= 2 && !codeWithDeadline) {
     byRules = "scam";
-  } else if (signs.length === 1) {
+  } else if (signs.length > 0) {
     byRules = "suspicious";
   }
   const fromModel = Math.min(

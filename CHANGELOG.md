@@ -1,10 +1,18 @@
 # Changelog
 
+## 2026-12-22 13:27 — fix(check): a genuine code that says how long it stays valid stays 🟠
+
+The 12:55 run left two made-up cases failing, and the founder asked to fix both. Telling the model that a code's validity ("valid for a few minutes") isn't urgency and that a role or department isn't a company name fixed the first for the made-up codes but not the second, and two borderline real emails (a Verisure ad and a dating spam) then came back ⚪ in 2 of 3 runs. Both prompt lines were dropped, so the model reads messages exactly as in 0d505e8. Instead `decideVerdict` keeps a code plus urgency at 🟠 when the message asks for nothing; asking for anything, or a third sign, still gives 🔴. Codes from Italian generic senders ("Servizio Clienti", "Area Riservata") stay 🟠 for now, as the founder decided: those two cases now accept 🟠 or 🔴, and still fail at ⚪.
+
+Paid runs (about €0.20 over both rounds): made-up set 61 of 61, with two new cases written after the first run (a Poste code that "expires in 5 minutes", 🟠; an "Area Riservata" code); real set 42 of 42, the recovery-code email 🔴 in all three runs, the genuine email ⚪, four emails wavering between 🟠 and 🔴 and none towards ⚪. The 12:55 entry no longer says that no case changed colour between runs: the script that counted it read the wrong column.
+
 ## 2026-12-22 12:55 — feat(check): a code that names no company or service is a sign of a scam
 
 A forwarded "Recovery Code 706991043" from "CloudDev" came back 🟠: under the 2026-11-07 rule a shown code is one ordinary sign, because a genuine code SMS looks the same. The founder pointed out that this one plainly isn't from a real provider, and what gives it away is that it never says which service or account the code is for, while genuine code messages always name their service. A new model sign, `code_from_unknown_service` ("Contiene un codice, ma non dice per quale servizio: chi ti manda un codice vero dice sempre chi è."), counts as strong, so 🔴 on its own; codes from a named company stay 🟠. The prompt defines it (with "Account Service" and "Security Team" as generic names, not the real sender) and gains an eighth made-up example. The sender's domain is six years old, so a domain-age rule wouldn't have caught it, and a rule based on our organisation list would have turned genuine codes from unlisted services red.
 
-Paid runs (about €0.10): the real set, with the email rebuilt from the founder's forward as its 42nd case expecting 🔴, passed 42 of 42, that case 🔴 in all three runs, with no case changing colour between runs (5 did on 2026-12-10). The made-up set passed 57 of 59, all 55 earlier cases included. Two new held-out cases fail: "Servizio Clienti: ecco il codice monouso…" stays 🟠, because the model took the generic "Servizio Clienti" for a named sender, and a genuine Iliad code turned 🔴, because the model read "Valido 10 minuti" as urgency and two signs make 🔴, which the old rules would have done too.
+Paid runs (about €0.10): the real set, with the email rebuilt from the founder's forward as its 42nd case expecting 🔴, passed 42 of 42, that case 🔴 in all three runs. The made-up set passed 57 of 59, all 55 earlier cases included. Two new held-out cases fail: "Servizio Clienti: ecco il codice monouso…" stays 🟠, because the model took the generic "Servizio Clienti" for a named sender, and a genuine Iliad code turned 🔴, because the model read "Valido 10 minuti" as urgency and two signs make 🔴, which the old rules would have done too.
+
+0d505e8
 
 ## 2026-12-22 12:46 — fix(email): Hotmail forwards are read from the original down
 

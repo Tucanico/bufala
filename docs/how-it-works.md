@@ -65,6 +65,8 @@ Then:
 | exactly one | 🟠 suspicious |
 | none | ⚪ no warning signs |
 
+One exception to "two or more": a code plus urgency, in a message that asks for nothing, stays 🟠, because genuine code messages often say how long the code stays valid and the model reads that as urgency ([verdict.ts](../src/lib/check/verdict.ts), 2026-12-22).
+
 The model's own verdict can raise the answer to 🟠 but never to 🔴, so only these rules give 🔴; a milder verdict from the model is ignored. In testing, the model alone called a genuine bank code SMS a scam. One exception: when our own checks disproved every sign the model reported (a link or number that is a reviewed organisation's own) and the message asks for nothing beyond using it, the model's verdict is dropped too, so a genuine tracking link can be ⚪. The reasons shown are the first two signs in the priority order of `SIGN_ORDER` in [schema.ts](../src/lib/check/schema.ts).
 
 ## Combining three answers
