@@ -19,6 +19,7 @@ function eml({
   auth = PASSED,
   extraHeaders = [],
   attachment,
+  images = [],
 }: {
   html?: string;
   text?: string;
@@ -26,6 +27,8 @@ function eml({
   auth?: string | null;
   extraHeaders?: string[];
   attachment?: string;
+  // Attached files: their type and size (the bytes are filler).
+  images?: { type: string; size: number }[];
 }): Uint8Array {
   const head = [
     ...(auth ? [`Authentication-Results: ${auth}`] : []),
@@ -39,7 +42,15 @@ function eml({
   const part = html
     ? ["Content-Type: text/html; charset=utf-8", "Content-Transfer-Encoding: base64", "", Buffer.from(html).toString("base64")]
     : ["Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64", "", Buffer.from(text ?? "").toString("base64")];
-  if (!attachment) return new TextEncoder().encode([...head, ...part, ""].join("\r\n"));
+  if (!attachment && images.length === 0) return new TextEncoder().encode([...head, ...part, ""].join("\r\n"));
+  const files = images.flatMap(({ type, size }, i) => [
+    "--b1",
+    `Content-Type: ${type}`,
+    "Content-Transfer-Encoding: base64",
+    `Content-Disposition: attachment; filename="foto${i + 1}"`,
+    "",
+    Buffer.alloc(size, i + 1).toString("base64"),
+  ]);
   return new TextEncoder().encode(
     [
       ...head,
@@ -47,11 +58,10 @@ function eml({
       "",
       "--b1",
       ...part,
-      "--b1",
-      "Content-Type: message/rfc822",
-      'Content-Disposition: attachment; filename="originale.eml"',
-      "",
-      attachment,
+      ...(attachment
+        ? ["--b1", "Content-Type: message/rfc822", 'Content-Disposition: attachment; filename="originale.eml"', "", attachment]
+        : []),
+      ...files,
       "--b1--",
       "",
     ].join("\r\n"),
@@ -315,5 +325,71 @@ describe("the reply's language", () => {
       const answer = await answerEmail(eml({ html: GMAIL_EN }), limit, neverCalled);
       expect("reply" in answer && answer.reply.text).toContain(notice);
     }
+  });
+});
+
+describe("screenshots sent by email", () => {
+  const SMS = "Banca Esempio: il suo conto è bloccato. Giulia, accedi su https://banca-esempio.xyz/sblocca";
+  const PNG = "image/png";
+
+  // A stand-in for the image reader: it notes each image's size and "reads"
+  // the SMS from it, or nothing when `unreadable`.
+  function reader(unreadable = false) {
+    const sizes: number[] = [];
+    const read = async (image: Blob) => {
+      sizes.push(image.size);
+      return unreadable ? ({ ok: false, error: "unreadable_image" } as const) : ({ ok: true, text: SMS } as const);
+    };
+    return { sizes, read };
+  }
+
+  async function checked(body: Parameters<typeof eml>[0], read = reader().read) {
+    let seen = "";
+    const answer = await answerEmail(eml(body), "ok", {
+      read,
+      analyse: async (text) => {
+        seen = text;
+        return { ok: true, result: { verdict: "scam", reasons: [], sender: "bank" } };
+      },
+    });
+    return { seen, reply: "reply" in answer ? answer.reply.text : "" };
+  }
+
+  test("a screenshot alone is read and checked like one uploaded on the site", async () => {
+    const { seen, reply } = await checked({ text: "", subject: "IMG_2041.PNG", images: [{ type: PNG, size: 900 }] });
+    expect(seen).toContain("banca-esempio.xyz");
+    expect(reply).toContain(it.result.verdict.scam.title);
+  });
+
+  test("the person's own words go with it, and their name is replaced in what the image says", async () => {
+    const { seen } = await checked({ text: "È vero? Me l'hanno mandato stamattina", images: [{ type: PNG, size: 900 }] });
+    expect(seen).toContain("È vero?");
+    expect(seen).toContain("banca-esempio.xyz");
+    expect(seen).not.toContain("Giulia");
+  });
+
+  test("at most the three largest images are read, in the order they were attached", async () => {
+    const { sizes, read } = reader();
+    await checked({ text: "", images: [300, 5000, 4000, 100, 6000].map((size) => ({ type: PNG, size })) }, read);
+    expect(sizes).toEqual([5000, 4000, 6000]);
+  });
+
+  test("a forwarded email's own images (logos, banners) aren't read", async () => {
+    const { sizes, read } = reader();
+    const { seen } = await checked({ html: GMAIL, images: [{ type: PNG, size: 900 }] }, read);
+    expect(sizes).toEqual([]);
+    expect(seen).toContain("Gentile cliente, il suo conto è sospeso.");
+  });
+
+  test("an image with no readable text, and nothing else, gets its own notice", async () => {
+    const { reply } = await checked({ text: "", images: [{ type: PNG, size: 900 }] }, reader(true).read);
+    expect(reply).toContain(it.email.unreadableImage);
+  });
+
+  test("files that aren't images are left alone", async () => {
+    const { sizes, read } = reader();
+    const { reply } = await checked({ text: "", images: [{ type: "application/pdf", size: 900 }] }, read);
+    expect(sizes).toEqual([]);
+    expect(reply).toContain(it.email.nothingFound);
   });
 });

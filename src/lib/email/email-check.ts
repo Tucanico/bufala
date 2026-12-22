@@ -1,9 +1,10 @@
 import PostalMime, { type Address, type Email } from "postal-mime";
 import { analyseMessage, type CheckOutcome } from "../check/analyse";
 import { MAX_EMAIL_TEXT_LENGTH } from "../check/limits";
+import { readScreenshot } from "../check/screenshot";
 import { emailReply, noticeReply, type EmailReply } from "./email-reply";
 import { findOriginal, forwardLanguage, originalBody, originalHead } from "./forwarded";
-import { personalReplacements, shownText, visibleLength } from "./read-email";
+import { anonymise, personalReplacements, shownText, visibleLength } from "./read-email";
 
 // A forwarded email, from the Worker in email-worker/, turned into the reply
 // the Worker sends back. The Worker counts the daily limits (it keeps the
@@ -22,11 +23,34 @@ export type EmailCheckAnswer =
 // Fewer visible characters than this is no message: an empty forward, a signature.
 const TOO_LITTLE = 20;
 
-type Dependencies = { analyse: (text: string) => Promise<CheckOutcome> };
+// Reading an image takes a second or two on the server; a few screenshots of
+// one conversation fit, a whole album wouldn't.
+const MAX_IMAGES = 3;
+
+type Dependencies = {
+  analyse: (text: string) => Promise<CheckOutcome>;
+  read: typeof readScreenshot;
+};
 
 const defaults: Dependencies = {
   analyse: (text) => analyseMessage(text, undefined, undefined, undefined, MAX_EMAIL_TEXT_LENGTH),
+  read: readScreenshot,
 };
+
+// The images attached to an email, the largest first (screenshots are bigger
+// than logos and signature icons), then back in the order they were attached.
+function images(email: Email): Blob[] {
+  return email.attachments
+    .flatMap((attachment, order) =>
+      attachment.mimeType.startsWith("image/") && typeof attachment.content !== "string"
+        ? [{ blob: new Blob([new Uint8Array(attachment.content)], { type: attachment.mimeType }), order }]
+        : [],
+    )
+    .sort((a, b) => b.blob.size - a.blob.size)
+    .slice(0, MAX_IMAGES)
+    .sort((a, b) => a.order - b.order)
+    .map(({ blob }) => blob);
+}
 
 function header(email: Email, key: string): string {
   return email.headers.find((h) => h.key === key)?.value.trim() ?? "";
@@ -54,7 +78,9 @@ function isAutomatic(email: Email): boolean {
   return /^(?:mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounces?)\b/.test(address) || address.endsWith("@bufala.app");
 }
 
-export async function answerEmail(raw: Uint8Array, limit: LimitState, deps: Dependencies = defaults): Promise<EmailCheckAnswer> {
+// `replace`: stand-ins for the model and the image reader, in tests.
+export async function answerEmail(raw: Uint8Array, limit: LimitState, replace: Partial<Dependencies> = {}): Promise<EmailCheckAnswer> {
+  const deps = { ...defaults, ...replace };
   // Too big to send here: the Worker sent no email, only the state, so the
   // language can't be known and the notice is in Italian.
   if (limit === "too_big") return { reply: noticeReply("tooBig", "it") };
@@ -74,7 +100,19 @@ export async function answerEmail(raw: Uint8Array, limit: LimitState, deps: Depe
 
   const original = await findOriginal(forward);
   const body = originalBody(original);
-  if (visibleLength(body.text) < TOO_LITTLE) return { reply: noticeReply("nothingFound", language) };
+  // Screenshots sent instead of a forward (an SMS, a WhatsApp chat) are read
+  // as on the site, by our own server, and never stored. A forwarded email's
+  // images belong to it (logos, banners) and aren't read.
+  const attached = original.kind === "whole" ? images(forward) : [];
+  const fromImages: string[] = [];
+  for (const image of attached) {
+    const read = await deps.read(image);
+    if (read.ok) fromImages.push(read.text);
+  }
+  const hasText = visibleLength(body.text) >= TOO_LITTLE;
+  if (!hasText && fromImages.length === 0) {
+    return { reply: noticeReply(attached.length > 0 ? "unreadableImage" : "nothingFound", language) };
+  }
 
   // The person who forwarded it is usually the one the original was sent to:
   // their address and name are replaced before anything else sees the text.
@@ -84,7 +122,12 @@ export async function answerEmail(raw: Uint8Array, limit: LimitState, deps: Depe
     ...(original.kind === "attached" ? personalReplacements(original.email, { me }) : []),
   ];
   const { text } = shownText(originalHead(original), body, replacements);
-  const outcome = await deps.analyse(text.slice(0, MAX_EMAIL_TEXT_LENGTH));
+  // The person's own words around the screenshots, such as "è vero?", are
+  // checked with them, as text typed next to a screenshot on the site is.
+  const checked = [body.text ? text : "", ...fromImages.map((image) => anonymise(image, replacements))]
+    .filter(Boolean)
+    .join("\n\n");
+  const outcome = await deps.analyse(checked.slice(0, MAX_EMAIL_TEXT_LENGTH));
   if (outcome.ok) return { reply: emailReply(outcome.result, language) };
   return { reply: noticeReply(outcome.error === "empty" ? "nothingFound" : "unavailable", language) };
 }

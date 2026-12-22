@@ -29,7 +29,7 @@ function translators(language: Language) {
 const TEXTS = { it: translators("it"), en: translators("en") };
 
 export type EmailReply = { text: string; html: string };
-export type Notice = "nothingFound" | "unavailable" | "tooBig" | "senderLimit" | "totalLimit";
+export type Notice = "nothingFound" | "unreadableImage" | "unavailable" | "tooBig" | "senderLimit" | "totalLimit";
 
 type Section = {
   title?: string;

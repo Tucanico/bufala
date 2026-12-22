@@ -3,7 +3,7 @@
 ## MVP
 - Check all 33 organisations again around 2027-05-20 (every six months, `docs/data-review.md`)
 - Google Cloud billing: the project runs on the $300 free trial, which ends around 2027-02-10 (90 days from 2026-11-12). Upgrade to a paid account before then (Billing > Overview > "Activate full account"), or Google turns billing off and Web Risk lookups stop. Lookups stay free under 100,000 a month; keep the €5 budget alert
-- Privacy notice and disclaimer (approved by the founder on 2026-11-20): confirm the Vercel and Mistral facts listed as unconfirmed in `docs/legal/privacy.md` and whether a postal address is needed, and have a lawyer check both texts (checklist in `docs/legal/privacy.md`)
+- Privacy notice and disclaimer (approved by the founder on 2026-11-20; providers' facts checked on 2026-12-22, see `docs/legal/privacy.md`): see which Google company the Google Cloud billing account is with, and have a lawyer check both texts, including that Vercel's Hobby plan comes with no data processing agreement and whether a postal address is needed (checklist in `docs/legal/privacy.md`)
 - Bufala's Mistral organisation: turn on pay-as-you-go (prepaid, €10 minimum), replace the development key in `.env.local` (it belongs to the other organisation), ask support for zero data retention, and check its rate limits: each check is 3 calls of about 2,000 tokens
 
 ## After launch
@@ -12,7 +12,6 @@
 
 ## Phase 2
 - Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with real Hotmail forwards, and with made-up Gmail and Apple Mail ones written from how they lay out a forward. Left: real forwards from Gmail and from Apple Mail on a phone
-- Checks by email, later: screenshots attached to an email
 - Forwarding by WhatsApp
 
 ## Later
