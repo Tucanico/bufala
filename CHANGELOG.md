@@ -4,6 +4,8 @@
 
 The founder approved the lines on emails forwarded to controlla@bufala.app, now that the Worker is deployed for the founder's own tests. Both notices now say that a forwarder's address is used only to reply; that the whole forwarded email is handled; how it is checked (Cloudflare passes it to our server, the forwarder's address and name are replaced, nothing is stored); that the per-sender limit rests on legitimate interest; that Cloudflare also receives and answers these emails; and that the daily counter lasts two days at Cloudflare under a code derived from the address. `docs/legal/privacy.md` lists what is unconfirmed (whether Cloudflare keeps the emails or replies, its activity log) and what the lawyer should look at. The date stays 22 December 2026. Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.
 
+e1eeb45
+
 ## 2026-12-22 11:43 — feat(email): checks by email at controlla@bufala.app, built and not yet live
 
 Phase 2's first part: people forward a suspicious email to controlla@bufala.app and get Bufala's answer back by email, which works on any phone and provider with nothing to install. Decided by the founder today: that address, replies in Italian only at first, at most 10 checks a day per sender and 300 a day in total, screenshots in emails later. A test Worker that only answered "ricevuto" showed that Cloudflare's free `message.reply()` reaches a Hotmail address (DMARC passed), so no paid email service is needed.
