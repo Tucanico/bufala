@@ -38,6 +38,7 @@ const SIGN_ICON: Record<Sign, IconName> = {
   link_to_act: "link",
   call_this_number: "phone",
   shows_code: "key",
+  code_from_unknown_service: "key",
   parcel_problem: "package",
   secrecy: "lock",
 };

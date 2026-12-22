@@ -9,7 +9,8 @@ import {
 } from "./schema";
 
 // Any one of these is enough for "very likely a scam": legitimate senders do
-// not ask for them by message, and a site posing as a known brand, a link
+// not ask for them by message, a code that names no company or service is no
+// one's genuine code, and a site posing as a known brand, a link
 // hiding its address, a short link its shortener switched off or a
 // premium-rate number is a fact our code checked.
 const HIGH_RISK_SIGNS = new Set<Sign>([
@@ -19,6 +20,7 @@ const HIGH_RISK_SIGNS = new Set<Sign>([
   "disabled_link",
   "mixed_alphabets",
   "asks_for_code",
+  "code_from_unknown_service",
   "asks_for_payment",
   "asks_for_personal_data",
   "install_app",

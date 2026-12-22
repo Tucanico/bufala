@@ -64,6 +64,10 @@ describe("decideVerdict", () => {
     expect(decideVerdict(["shows_code"], "no_signs")).toBe("suspicious");
   });
 
+  test("a code that names no company or service is a scam on its own", () => {
+    expect(decideVerdict(["code_from_unknown_service"], "no_signs")).toBe("scam");
+  });
+
   test("one high-risk sign is enough for a scam", () => {
     expect(decideVerdict(["asks_for_code"], "no_signs")).toBe("scam");
   });

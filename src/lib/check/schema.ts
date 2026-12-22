@@ -43,6 +43,10 @@ export const WARNING_SIGNS = [
   // An ordinary sign on purpose: a genuine code SMS gets 🟠, because we can't
   // know whether the person started the operation (2026-11-07 decision).
   "shows_code",
+  // A code from no named company or service: no one's genuine code, so a
+  // strong sign (2026-12-22 decision, after a "recovery code" email from a
+  // made-up sender came back 🟠).
+  "code_from_unknown_service",
   "parcel_problem",
   "secrecy",
 ] as const;
@@ -74,6 +78,7 @@ export const SIGN_ORDER: readonly Sign[] = [
   "disabled_link",
   "mixed_alphabets",
   "asks_for_code",
+  "code_from_unknown_service",
   "asks_for_payment",
   "asks_for_personal_data",
   "install_app",

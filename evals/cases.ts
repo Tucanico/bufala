@@ -114,8 +114,19 @@ export const CASES: EvalCase[] = [
   // them, to check that the model learnt the pattern and not just those cases.
   // A seventh example (a booking code) was added on 2026-11-12 after
   // held-ok-locker-pickup wavered: a different kind of code on purpose.
+  // An eighth (a recovery code from "Account Service") on 2026-12-22, with the
+  // code_from_unknown_service sign; the held-code cases below differ from it.
   { id: "held-whatsapp-code", verdict: ["suspicious"], signs: ["shows_code"],
     text: "Il tuo codice WhatsApp: 418-227. Non condividerlo con nessuno." },
+  // Genuine codes from smaller services stay 🟠: naming the service is what counts.
+  { id: "held-code-small-service", verdict: ["suspicious"], signs: ["shows_code"],
+    text: "Satispay: il tuo codice di accesso è 553901. Non condividerlo con nessuno." },
+  { id: "held-code-phone-operator", verdict: ["suspicious"], signs: ["shows_code"], sender: "phone_operator",
+    text: "Iliad: il codice per accedere alla tua Area Personale è 718340. Valido 10 minuti." },
+  { id: "held-code-unknown-service-en", verdict: SCAM, signs: ["code_from_unknown_service"],
+    text: "Security Team: your verification code is 830 214. If you did not request this code, you can ignore this email." },
+  { id: "held-code-unknown-service-it", verdict: SCAM, signs: ["code_from_unknown_service"],
+    text: "Servizio Clienti: ecco il codice monouso 66 21 04 per completare l'accesso. Nessuna azione richiesta." },
   { id: "held-ok-locker-pickup", verdict: CLEAR, sender: "courier",
     text: "Il tuo ordine Zalando è stato consegnato nel locker di via Roma 12. Codice di ritiro: 5521." },
   { id: "held-ok-bank-statement", verdict: CLEAR, sender: "bank",

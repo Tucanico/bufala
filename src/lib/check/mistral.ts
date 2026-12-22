@@ -18,7 +18,7 @@ Report:
 - requested_actions: what it asks the reader to do, not what it warns the reader not to do. click_link, call_number, pay (pay, transfer or top up money), give_code (share or type in a one-time code, PIN, password or login credentials, including a code the reader will receive by SMS), give_personal_data (ID, card or account details), install_app, reply. Empty if it asks for nothing.
 - pressure: how hard it pushes the reader to act quickly or out of fear. low, medium or high.
 - warning_signs: every sign below that applies, or none. Judge what the message is trying to get the reader to do, not single words.
-  asks_for_code: asks to share, type in or read out a one-time code, PIN, password or login credentials, including a code the reader will receive by SMS. Not when the message tells the reader to keep a code to themselves, and not when it only shows a one-time or verification code: report that as shows_code.
+  asks_for_code: asks to share, type in or read out a one-time code, PIN, password or login credentials, including a code the reader will receive by SMS. Not when the message tells the reader to keep a code to themselves, and not when it only shows a one-time or verification code: report that as shows_code or code_from_unknown_service.
   asks_for_payment: asks to pay, transfer or top up money.
   asks_for_personal_data: asks for ID, card or account details.
   install_app: asks to install an app or to give remote access to a device.
@@ -27,7 +27,8 @@ Report:
   urgency: insists on acting right away or within a short deadline.
   link_to_act: asks to open a link to fix a problem, verify an account, pay or claim something.
   call_this_number: asks the reader to call a phone number given in the message to sort out a problem, avoid a consequence or claim something. Not a number given for ordinary contact, such as cancelling an appointment.
-  shows_code: shows a one-time or verification code that confirms a login, a payment or a new device. Not a code for collecting a parcel or an order, and not a booking, order or tracking number.
+  shows_code: shows a one-time or verification code from a named company or service that confirms a login, a payment or a new device. Not a code for collecting a parcel or an order, and not a booking, order or tracking number.
+  code_from_unknown_service: shows a one-time, recovery or verification code but never says which real company, app or website it belongs to: the sender is only a generic or made-up name (such as "Account Service" or "Security Team"). Use it instead of shows_code. Not when the message names a real company or service, even a small one.
   prize_or_refund: says the reader has won, or is owed, a prize, refund, bonus or gift.
   parcel_problem: says a parcel is held, or needs a fee or new details.
   secrecy: asks the reader to hide the request from family, friends or their bank. Advice to keep a code or password private is not secrecy.
@@ -37,6 +38,9 @@ Examples. They are made up and only show how the definitions apply; they are not
 
 "BPER Banca: il codice di verifica per accedere all'app è 771204. Non condividerlo con nessuno."
 {"claimed_sender":"bank","requested_actions":[],"pressure":"low","warning_signs":["shows_code"],"verdict":"suspicious"}
+
+"Account Service: il tuo codice di recupero è 552019. Se non hai richiesto questo codice, ignora il messaggio."
+{"claimed_sender":"other","requested_actions":[],"pressure":"low","warning_signs":["code_from_unknown_service"],"verdict":"scam"}
 
 "Ristorante Da Gino: prenotazione confermata per sabato alle 20:30, 4 persone. Codice prenotazione: R4471."
 {"claimed_sender":"other","requested_actions":[],"pressure":"low","warning_signs":[],"verdict":"no_signs"}

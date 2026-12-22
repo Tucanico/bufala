@@ -1,8 +1,16 @@
 # Changelog
 
+## 2026-12-22 12:55 — feat(check): a code that names no company or service is a sign of a scam
+
+A forwarded "Recovery Code 706991043" from "CloudDev" came back 🟠: under the 2026-11-07 rule a shown code is one ordinary sign, because a genuine code SMS looks the same. The founder pointed out that this one plainly isn't from a real provider, and what gives it away is that it never says which service or account the code is for, while genuine code messages always name their service. A new model sign, `code_from_unknown_service` ("Contiene un codice, ma non dice per quale servizio: chi ti manda un codice vero dice sempre chi è."), counts as strong, so 🔴 on its own; codes from a named company stay 🟠. The prompt defines it (with "Account Service" and "Security Team" as generic names, not the real sender) and gains an eighth made-up example. The sender's domain is six years old, so a domain-age rule wouldn't have caught it, and a rule based on our organisation list would have turned genuine codes from unlisted services red.
+
+Paid runs (about €0.10): the real set, with the email rebuilt from the founder's forward as its 42nd case expecting 🔴, passed 42 of 42, that case 🔴 in all three runs, with no case changing colour between runs (5 did on 2026-12-10). The made-up set passed 57 of 59, all 55 earlier cases included. Two new held-out cases fail: "Servizio Clienti: ecco il codice monouso…" stays 🟠, because the model took the generic "Servizio Clienti" for a named sender, and a genuine Iliad code turned 🔴, because the model read "Valido 10 minuti" as urgency and two signs make 🔴, which the old rules would have done too.
+
 ## 2026-12-22 12:46 — fix(email): Hotmail forwards are read from the original down
 
 The first real forwards from Hotmail showed that Bufala didn't recognise Hotmail's forward block: its HTML puts a line break after each `<br>`, which leaves blank lines between "Da:", "Inviato:", "A:" and "Oggetto:", and the check only looked four lines down for "Oggetto:". It then fell back to the whole email, so a note or signature above the forward would have been checked too, and the subject appeared twice. Now only lines with text count. A test built like a real Hotmail forward (made-up names, a note and a signature above it) fails without the fix; the founder's real Hotmail forward now reads from "Da:" down. The founder's forwards and Bufala's replies are kept in `evals/real/forwarded/`, which git ignores.
+
+122c057
 
 ## 2026-12-22 11:56 — docs(privacy): the notice covers checks by email
 

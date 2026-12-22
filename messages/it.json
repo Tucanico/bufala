@@ -238,6 +238,7 @@
       "link_to_act": "Ti chiede di aprire un link per risolvere un problema.",
       "call_this_number": "Ti chiede di chiamare un numero scritto nel messaggio.",
       "shows_code": "Contiene un codice di sicurezza. Se non hai avviato tu l'operazione, qualcuno potrebbe provare a usare il tuo conto: non dare il codice a nessuno.",
+      "code_from_unknown_service": "Contiene un codice, ma non dice per quale servizio: chi ti manda un codice vero dice sempre chi è.",
       "prize_or_refund": "Promette un premio, un rimborso o un bonus che non aspettavi.",
       "parcel_problem": "Parla di un pacco bloccato o di una consegna da pagare.",
       "secrecy": "Ti chiede di non dirlo a nessuno."
