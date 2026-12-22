@@ -103,7 +103,7 @@ function escapeHtml(text: string): string {
 
 // Escaped, with each web address made a link.
 function inline(text: string): string {
-  return escapeHtml(text).replace(/https:\/\/[^\s<]+[^\s<.,;:)]/g, (url) => `<a href="${url}" style="color:#a8431f">${url}</a>`);
+  return escapeHtml(text).replace(/https:\/\/[^\s<]+[^\s<.,;:)]/g, (url) => `<a href="${url}">${url}</a>`);
 }
 
 function asHtml(sections: Section[]): string {
