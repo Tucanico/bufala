@@ -70,6 +70,22 @@ function isBareLink(groups: Record<string, string | undefined>): boolean {
   return groups.path !== undefined || BARE_TLDS.has(groups.tld!.toLowerCase());
 }
 
+// For a message passed on to someone else (ask-family.tsx): each link loses
+// its "https://" and the dots in its site name become "[.]", so the chat app
+// shows plain text, with nothing to tap and no preview fetched from the scam's
+// site. Email addresses are left as they are.
+export function defangLinks(text: string): string {
+  return text.replace(PATTERN, (match: string, ...args: unknown[]) => {
+    const groups = args.at(-1) as Record<string, string | undefined>;
+    const link = groups.url ?? (groups.domain && isBareLink(groups) ? groups.domain : undefined);
+    if (!link) return match;
+    // A link ending a sentence takes its full stop or comma: not part of it.
+    const end = link.match(/[.,;:!?)\]»"']+$/)?.[0] ?? "";
+    const bare = link.slice(0, link.length - end.length).replace(/^https?:\/\//i, "");
+    return bare.replace(/^[^/?#]*/, (host) => host.replaceAll(".", "[.]")) + end;
+  });
+}
+
 // The same matching as redact(), so "what counts as a link" lives in one place.
 // Hosts come back lower case, with look-alike letters as xn-- punycode.
 export function findHosts(text: string): { links: string[]; emailDomains: string[] } {

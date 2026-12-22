@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { redact } from "../src/lib/check/redact";
+import { defangLinks, redact } from "../src/lib/check/redact";
 
 test("full links keep only the site name", () => {
   expect(redact("Verifica qui: https://intesa-verifica.com/login?id=88231 subito")).toBe(
@@ -43,4 +43,14 @@ test("phone numbers stay, so the model can spot 'call this number'", () => {
   expect(redact("Chiami il +39 333 123 4567 o lo 899 123 456")).toBe(
     "Chiami il +39 333 123 4567 o lo 899 123 456",
   );
+});
+
+test("links passed on to a family member can't be tapped, and the rest is left as it is", () => {
+  expect(defangLinks("Accedi su https://poste-verifica.top/login?id=1 entro oggi.")).toBe(
+    "Accedi su poste-verifica[.]top/login?id=1 entro oggi.",
+  );
+  expect(defangLinks("Vai su www.banca-esempio.xyz, poi su conto.bancaesempio.it.")).toBe(
+    "Vai su www[.]banca-esempio[.]xyz, poi su conto[.]bancaesempio[.]it.",
+  );
+  expect(defangLinks("Scrivi a assistenza@poste.it, ok.grazie, 3,50 euro")).toBe("Scrivi a assistenza@poste.it, ok.grazie, 3,50 euro");
 });

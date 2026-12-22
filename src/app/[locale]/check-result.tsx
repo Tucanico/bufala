@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import type { CheckResult } from "@/lib/check/analyse";
 import { genuinePaymentText, reasonText, safeStepText, verifyAddressText } from "@/lib/check/answer-text";
@@ -83,7 +84,9 @@ export function VerdictLegend({ className = "mt-5" }: { className?: string }) {
   );
 }
 
-export function CheckResultCard({ result }: { result: CheckResult }) {
+// `askFamily`: the "Ask a family member" button, which needs the message
+// itself, known only to the form.
+export function CheckResultCard({ result, askFamily }: { result: CheckResult; askFamily?: ReactNode }) {
   const t = useTranslations("result");
   const style = VERDICT_STYLE[result.verdict];
   const warning = result.verdict !== "no_signs";
@@ -116,7 +119,10 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
             {t(`verdict.${result.verdict}.title`)}
           </h2>
           <p className="mt-2 text-[0.95rem] lg:text-[1.05rem]">{t(`verdict.${result.verdict}.body`)}</p>
-          <ReadAloud />
+          <div className="mt-4 grid gap-2.5">
+            <ReadAloud />
+            {askFamily}
+          </div>
         </div>
       </div>
 

@@ -275,6 +275,12 @@
       "stop": "Stop reading"
     },
     "reminder": "Remember: if they ask for money or codes, contact the company or the person yourself, on a number you already know.",
+    "askFamily": {
+      "button": "Ask a family member",
+      "text": "I got this message and Bufala (bufala.app) says: “{verdict}”. Can you help me work out what to do?",
+      "quoted": "“{message}”",
+      "photoApart": "I'll send you the photo of the message separately."
+    },
     "byEmail": "Next time, you can also forward a suspicious email to <b>{address}</b> (the reply is in Italian for now).",
     "disclaimerLine": "Bufala helps you spot the signs of a scam, but it can't guarantee that a message is safe. <link>Read the disclaimer</link>"
   },

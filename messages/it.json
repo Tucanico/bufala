@@ -275,6 +275,12 @@
       "stop": "Ferma la lettura"
     },
     "reminder": "Ricorda: se ti chiedono soldi o codici, contatta tu l'azienda o la persona, con un numero che conosci già.",
+    "askFamily": {
+      "button": "Chiedi a un familiare",
+      "text": "Mi è arrivato questo messaggio e Bufala (bufala.app) dice: «{verdict}». Mi aiuti a capire cosa fare?",
+      "quoted": "«{message}»",
+      "photoApart": "La foto del messaggio te la mando a parte."
+    },
     "byEmail": "La prossima volta, un'email sospetta puoi anche inoltrarla a <b>{address}</b>.",
     "disclaimerLine": "Bufala ti aiuta a riconoscere i segnali di truffa, ma non può garantire che un messaggio sia sicuro. <link>Leggi le avvertenze</link>"
   },

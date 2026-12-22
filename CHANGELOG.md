@@ -1,8 +1,18 @@
 # Changelog
 
+## 2026-12-22 15:41 — feat(check): "Chiedi a un familiare" sends the message and the answer to someone you trust
+
+An "Ask a family member" button was on the TODO for phase 2: older people often check with a son or daughter before acting, and an answer from Bufala is easier to pass on than to retell. Every answer card now has "Chiedi a un familiare" under the verdict, next to "Ascolta la risposta". It opens the phone's share menu (WhatsApp, SMS, email…) with "Mi è arrivato questo messaggio e Bufala (bufala.app) dice: «…». Mi aiuti a capire cosa fare?" and the message; a screenshot goes along as a photo. Where the browser has no share menu (Firefox, Chrome on Linux) WhatsApp opens with the same text, which then says the photo comes separately. Links in the message are defanged (no "https://", "[.]" for each dot in the site name) so the chat app shows no link to tap and fetches no preview from the scam's site. Everything happens on the person's phone: nothing passes through Bufala, so the privacy notice is unchanged. Checked at 1280, 390 and 320 px, light and dark, on all three verdicts.
+
+## 2026-12-22 15:32 — fix(email): a signature below a Gmail or Apple Mail forward isn't checked
+
+The TODO left Gmail and Apple Mail forwards untested, so tests now carry made-up forwards laid out as Gmail on the web and in its app, and Apple Mail on an iPhone and on a Mac write them (Gmail's marker stays "Forwarded message" on the web and is "Messaggio inoltrato" in the app). All of them were already read from the original's sender down, links and the person's name and address included, but the person's signature below the forward, where Gmail puts it by default, was checked with the original: their street and phone number went to Mistral, and a phone number could look like the scam's. Gmail keeps a forward inside a `gmail_quote` block and Apple Mail inside `<blockquote type="cite">`, so what follows the last of them is left out. When a forward line comes before the first such block, the block is a quote inside the original (an Outlook forward of a reply) and nothing is cut; a test shows that cutting there would lose the scam's link. The founder's real Hotmail forward is read exactly as before. Real forwards from Gmail and Apple Mail are still the proof.
+
 ## 2026-12-22 15:04 — chore(deps): cross-spawn and Vite updated for npm audit
 
 `npm audit` reported two critical findings, both in development tools: cross-spawn 7.0.6 (command injection on Windows, used by eslint) and Vite 8.3.6 (remote code execution when its development server is open to the network, used by Vitest). `npm audit fix` moved them to 7.1.2 and 8.4.5 within the ranges already allowed, with the packages they depend on; only the lock file changed and `npm audit` now finds nothing. Neither reached the site: Next builds without Vite, and cross-spawn runs only inside eslint.
+
+61d03d2
 
 ## 2026-12-22 14:53 — feat(alerts): the founder hears by email when checks fail
 
