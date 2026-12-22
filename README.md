@@ -65,6 +65,16 @@ Emails forwarded to controlla@bufala.app reach the Cloudflare Worker in `email-w
 
 Limits (in `email-worker/src/limits.js`): 10 checks a day per sender, then one notice, then silence; 300 a day in total. Each check also costs three Mistral calls, under the same spending cap. The Worker's logs (Cloudflare dashboard > Workers > bufala-email > Logs) hold only error codes, never addresses or text.
 
+### Alerts
+
+The Worker emails the founder when email checks fail (counters, the app refusing or unreachable, a reply refused), and every hour it asks the app's `/api/health` (same secret) whether Mistral and Web Risk still answer. At most one email a day for each problem. How it works: [docs/how-it-works.md](docs/how-it-works.md#alerts).
+
+1. `npx wrangler@4.176.2 secret put ALERT_TO -c email-worker/wrangler.jsonc`, with the inbox info@bufala.app forwards to. On Cloudflare's free plan the Worker can only send to verified addresses (Email > Email Routing > Destination addresses), and that one already is.
+2. Push the app (for `/api/health`), then deploy the Worker (step 5 above).
+3. At the next full hour, "Bufala alerts are working" arrives, once ever. If not, look in spam, then in the Worker's logs.
+
+Alerts come from avvisi@bufala.app; replies to it go nowhere. Each hourly check costs one Mistral call of a few tokens.
+
 ## Translations
 
 Every user-visible string lives in `messages/it.json` and `messages/en.json`. Both files must have the same keys; `npm test` and `npm run typecheck` fail otherwise.

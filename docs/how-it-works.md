@@ -135,3 +135,14 @@ People forward a suspicious email to controlla@bufala.app and get the answer bac
 5. **Hiding the person** ([read-email.ts](../src/lib/email/read-email.ts)). The forwarder's address, and any name written next to it in the forward or the attached original, are replaced with made-up ones before the model sees the text; then the usual redaction (above) runs too. Another address of theirs (an original sent to their work address, forwarded from a personal one) is not replaced: replacing every recipient would also hide a scam's own address when it is sent "to" itself. Each link is written out with its real address, as in the real test set ([evals/email-case.ts](../evals/email-case.ts) uses the same code).
 6. **The check.** The same as a pasted message (`analyseMessage`), but up to 20,000 characters, because emails are longer than chat messages and the model only reads the text. Fewer than 20 visible characters gets "nothing to check".
 7. **The reply** ([email-reply.ts](../src/lib/email/email-reply.ts)). The answer card's wording ([answer-text.ts](../src/lib/check/answer-text.ts) is shared with [check-result.tsx](../src/app/[locale]/check-result.tsx)), as plain text and simple HTML, with links written out, since an email can't show the card's icons and buttons. Text from the checked message is escaped in the HTML.
+
+## Alerts
+
+The Worker emails the founder at `ALERT_TO`, a Worker secret, so the address stays out of the repository ([alerts.js](../email-worker/src/alerts.js)). On Cloudflare's free plan it can only send to verified addresses, which the inbox info@bufala.app forwards to already is.
+
+- **Email checks:** the Worker alerts when its counters fail, when the app refuses or can't be reached (as when the two copies of `EMAIL_CHECK_SECRET` differed on 2026-12-22, and every forward went unanswered), and when Cloudflare refuses a reply.
+- **Every hour** (a cron trigger, on the hour UTC) it posts to `/api/health` ([route.ts](../src/app/api/health/route.ts), [health.ts](../src/lib/health.ts)). That probes Mistral with a one-token request and Web Risk with a lookup of bufala.app, so a revoked key, credit running out or Google billing switched off shows within the hour, not when someone's check fails.
+- **At most one email a day per problem**, each failing service counting as its own: a KV key `a:<day>:<kind>` is written after the email is sent, so a failed send is tried again. The first hourly run sends "Bufala alerts are working" once ever.
+- **Nothing personal:** an alert names what failed and its error code, never an address or a message.
+
+Not covered: a bug in our own code that breaks checks while the services answer. The tests are there for that.

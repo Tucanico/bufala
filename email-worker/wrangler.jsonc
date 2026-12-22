@@ -6,12 +6,18 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "vars": {
-    "CHECK_URL": "https://bufala.app/api/email-check"
+    "CHECK_URL": "https://bufala.app/api/email-check",
+    "HEALTH_URL": "https://bufala.app/api/health"
   },
   // The daily counters (src/limits.js). The id comes from
   // `npx wrangler@4.176.2 kv namespace create LIMITS`.
   "kv_namespaces": [
     { "binding": "LIMITS", "id": "9d6653b97e4342a3abd9f16d48f9a7c5" }
-  ]
-  // EMAIL_CHECK_SECRET is a secret, set with `wrangler secret put`, never here.
+  ],
+  // Alerts to the founder (src/alerts.js). On the free plan Cloudflare sends
+  // only to verified addresses: ALERT_TO, a secret, is the inbox info@ forwards to.
+  "send_email": [{ "name": "ALERTS" }],
+  // The hourly check of the app (UTC).
+  "triggers": { "crons": ["0 * * * *"] }
+  // EMAIL_CHECK_SECRET and ALERT_TO are secrets, set with `wrangler secret put`, never here.
 }

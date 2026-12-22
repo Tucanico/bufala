@@ -1,0 +1,75 @@
+import { sendRaw } from "./mail.js";
+
+// Emails to the founder when checks fail. On the free plan Cloudflare sends
+// only to verified addresses, so ALERT_TO (a Worker secret, kept out of the
+// repository) is the inbox info@bufala.app already forwards to. Nothing here
+// carries an address or a message: only what failed and its error code.
+const FROM = "avvisi@bufala.app";
+const KEEP_SECONDS = 2 * 24 * 60 * 60;
+
+const HINTS =
+  "What the codes usually mean: mistral http_401 = the key is wrong or revoked; mistral http_402 or http_429 = no credit left or a rate limit; " +
+  "web_risk http_403 = Google billing is off (the free trial ended) or the key is restricted; " +
+  "app http_401 = EMAIL_CHECK_SECRET differs between the Worker and Vercel; app http_503 = it is missing on Vercel; " +
+  "unreachable or timeout = the service is down.";
+
+const TEXTS = {
+  setup: {
+    subject: "Bufala alerts are working",
+    body: () => "This is the one-time test email: from now on, this inbox hears when Bufala's checks fail.",
+  },
+  limits: {
+    subject: "Bufala: email checks have stopped",
+    body: (detail) => `The daily counters in Cloudflare KV failed (${detail}), so no forwarded email is checked until they work again.`,
+  },
+  check: {
+    subject: "Bufala: email checks are failing",
+    body: (detail) => `The Worker couldn't get an answer from the app for a forwarded email (app ${detail}), so that person got no reply. ${HINTS}`,
+  },
+  reply: {
+    subject: "Bufala: email replies are failing",
+    body: (detail) => `Cloudflare refused to send a reply to a forwarded email (${detail}).`,
+  },
+  health: {
+    subject: "Bufala: checks are failing",
+    body: (detail) => `The hourly check found a failing service: ${detail}. While it fails, checks on the site and by email fail too. ${HINTS}`,
+  },
+};
+
+export function alertMessage(to, subject, body, now) {
+  return [
+    `From: Bufala <${FROM}>`,
+    `To: <${to}>`,
+    `Subject: ${subject}`,
+    `Date: ${now.toUTCString()}`,
+    `Message-ID: <${now.getTime()}.${crypto.randomUUID()}@bufala.app>`,
+    "Auto-Submitted: auto-generated",
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+    "Content-Transfer-Encoding: 8bit",
+    "",
+    body,
+    "",
+    "At most one email a day for each problem. Logs: Vercel > bufala > Logs.",
+    "",
+  ].join("\r\n");
+}
+
+// kind is a key of TEXTS, or "health:<part>" so each failing service gets its
+// own daily email. "setup" is sent once ever. Never throws: an alert must not
+// break the check it reports on.
+export async function sendAlert(env, kind, detail = "", now = new Date()) {
+  if (!env.ALERTS || !env.ALERT_TO) return "not_set_up";
+  try {
+    const key = kind === "setup" ? "a:setup" : `a:${now.toISOString().slice(0, 10)}:${kind}`;
+    if (await env.LIMITS.get(key)) return "already_sent";
+    const text = TEXTS[kind.split(":")[0]];
+    await sendRaw(env.ALERTS, FROM, env.ALERT_TO, alertMessage(env.ALERT_TO, text.subject, text.body(detail), now));
+    // Written after sending, so a failed send is tried again next time.
+    await env.LIMITS.put(key, "1", kind === "setup" ? {} : { expirationTtl: KEEP_SECONDS });
+    return "sent";
+  } catch (error) {
+    console.error("alert failed:", error?.code ?? error?.message ?? error);
+    return "failed";
+  }
+}

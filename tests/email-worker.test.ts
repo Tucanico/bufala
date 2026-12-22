@@ -1,6 +1,11 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { alertMessage, sendAlert } from "../email-worker/src/alerts.js";
 import worker from "../email-worker/src/index.js";
+// Cloudflare's email sender only exists in its runtime: a stand-in records what would be sent.
+import { sendRaw } from "../email-worker/src/mail.js";
 import { decideLimit, MAX_RAW_BYTES, PER_DAY, PER_SENDER } from "../email-worker/src/limits.js";
+
+vi.mock("../email-worker/src/mail.js", () => ({ sendRaw: vi.fn(async () => {}) }));
 
 // Cloudflare KV as a plain map; get(key, "json") parses, as KV does.
 function fakeKv() {
@@ -66,8 +71,8 @@ describe("daily limits", () => {
 describe("the worker", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  function message(subject = "I: Il suo conto è sospeso") {
-    const headers = new Map([["subject", subject], ["message-id", "<abc@example.org>"]]);
+  function message(subject = "I: Il suo conto è sospeso", id = "<abc@example.org>") {
+    const headers = new Map([["subject", subject], ["message-id", id]]);
     return {
       from: "giulia@example.org",
       to: "controlla@bufala.app",
@@ -112,5 +117,87 @@ describe("the worker", () => {
     await worker.email(message(), shared);
     await worker.email(message(), shared);
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("alerts to the founder", () => {
+  const FOUNDER = "founder@example.org";
+  const alertEnv = () => ({
+    LIMITS: fakeKv(),
+    EMAIL_CHECK_SECRET: SECRET,
+    CHECK_URL: "https://bufala.app/api/email-check",
+    HEALTH_URL: "https://bufala.app/api/health",
+    ALERTS: {},
+    ALERT_TO: FOUNDER,
+  });
+  const sent = () => vi.mocked(sendRaw).mock.calls.map(([, from, to, raw]) => ({ from, to, raw }));
+  const subjects = () => sent().map(({ raw }) => /^Subject: (.*)$/m.exec(raw)?.[1]);
+
+  beforeEach(() => vi.mocked(sendRaw).mockClear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  function message(id: string) {
+    const headers = new Map([["subject", "I: test"], ["message-id", id]]);
+    return {
+      from: "giulia@example.org",
+      to: "controlla@bufala.app",
+      rawSize: 1000,
+      raw: new Blob(["raw email"]).stream(),
+      headers: { get: (key: string) => headers.get(key) ?? null },
+      reply: vi.fn(async () => {}),
+    };
+  }
+
+  test("a refused check emails the founder once a day, with the code and no one's address", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 401 })));
+    const env = alertEnv();
+    await worker.email(message("<one@example.org>"), env);
+    await worker.email(message("<two@example.org>"), env);
+    expect(subjects()).toEqual(["Bufala: email checks are failing"]);
+    const [{ from, to, raw }] = sent();
+    expect([from, to]).toEqual(["avvisi@bufala.app", FOUNDER]);
+    expect(raw).toContain("app http_401");
+    expect(raw).not.toContain("giulia");
+  });
+
+  test("nothing is sent until ALERT_TO is set", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
+    await worker.email(message("<one@example.org>"), { ...alertEnv(), ALERT_TO: undefined });
+    expect(sent()).toEqual([]);
+  });
+
+  test("the hourly check: one setup email ever, then one email a day per failing service", async () => {
+    const env = alertEnv();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ failing: [] })));
+    await worker.scheduled({}, env);
+    await worker.scheduled({}, env);
+    expect(subjects()).toEqual(["Bufala alerts are working"]);
+
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ failing: [{ part: "web_risk", error: "http_403" }] })));
+    await worker.scheduled({}, env);
+    await worker.scheduled({}, env);
+    expect(subjects()).toEqual(["Bufala alerts are working", "Bufala: checks are failing"]);
+    expect(sent()[1].raw).toContain("web_risk http_403");
+  });
+
+  test("the hourly check reports an app it can't reach or that refuses it", async () => {
+    const env = alertEnv();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    await worker.scheduled({}, env);
+    expect(sent().at(-1)?.raw).toContain("app http_503");
+  });
+
+  test("a failed send is tried again, not marked as sent", async () => {
+    const env = alertEnv();
+    vi.mocked(sendRaw).mockRejectedValueOnce(Object.assign(new Error("down"), { code: "E_INTERNAL" }));
+    expect(await sendAlert(env, "check", "http_500")).toBe("failed");
+    expect(await sendAlert(env, "check", "http_500")).toBe("sent");
+  });
+
+  test("the alert email has the headers Cloudflare requires", () => {
+    const raw = alertMessage(FOUNDER, "Subject line", "Body", new Date("2026-12-22T10:00:00Z"));
+    expect(raw).toMatch(/^From: Bufala <avvisi@bufala\.app>\r\n/);
+    expect(raw).toMatch(/\r\nMessage-ID: <\d+\.[0-9a-f-]+@bufala\.app>\r\n/);
+    expect(raw).toContain("\r\nDate: Tue, 22 Dec 2026 10:00:00 GMT\r\n");
   });
 });

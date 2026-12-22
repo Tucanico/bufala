@@ -4,7 +4,7 @@ import { MODEL_OUTPUT_SCHEMA } from "./schema";
 // the answers only changes when we change it.
 export const MISTRAL_MODEL = "mistral-small-2603";
 
-const ENDPOINT = "https://api.mistral.ai/v1/chat/completions";
+export const ENDPOINT = "https://api.mistral.ai/v1/chat/completions";
 const TIMEOUT_MS = 20_000;
 
 export const SYSTEM_PROMPT = `You help older people in Italy spot scams in messages they received (SMS, email or chat).

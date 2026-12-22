@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { answerEmail, LIMIT_STATES, type LimitState } from "../../../lib/email/email-check";
+import { refuseWithoutSecret } from "../../../lib/worker-secret";
 
 // Called only by the Cloudflare Worker in email-worker/, with the forwarded
 // email as its body and the secret both sides share (EMAIL_CHECK_SECRET).
@@ -11,18 +11,9 @@ export const maxDuration = 60;
 // Vercel takes request bodies up to 4.5 MB; the Worker sends nothing bigger.
 const MAX_EMAIL_BYTES = 4 * 1024 * 1024;
 
-function sameSecret(given: string, expected: string): boolean {
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 export async function POST(request: Request): Promise<Response> {
-  const secret = process.env.EMAIL_CHECK_SECRET;
-  if (!secret) return Response.json({ error: "not_configured" }, { status: 503 });
-  if (!sameSecret(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
-  }
+  const refused = refuseWithoutSecret(request);
+  if (refused) return refused;
 
   const asked = request.headers.get("x-bufala-limit") ?? "ok";
   if (!LIMIT_STATES.includes(asked as LimitState)) return Response.json({ error: "bad_limit" }, { status: 400 });

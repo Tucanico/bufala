@@ -9,7 +9,6 @@
 ## After launch
 - "Was this answer right?" feedback, so mistakes can improve the data. Needs storage (Supabase) and a line in the privacy notice
 - Usage numbers for grant reports: how many checks and which colours, with no message content and no cookies
-- An alert when checks start failing: today errors only sit in Vercel's logs
 - A full script policy (CSP `script-src`): with Next.js it needs a per-request nonce, which turns off static rendering; decide whether it's worth it. It must also allow the inline script in the page head that keeps Chrome's install offer (`src/app/[locale]/install-offer.ts`), by nonce or hash
 
 ## Phase 2
@@ -25,7 +24,6 @@ Both after email forwarding (phase 2), which works on any phone and provider wit
 
 ## Maintenance
 - tesseract.js 7.0.0 breaks languages passed as data (it uses `l.data` as the language name). Once fixed, `ocr-data/` could come from the `@tesseract.js-data` packages again
-- Remove the `minimatch` override from package.json once typescript-eslint itself depends on minimatch 11.0.1 or later (check with `npm view @typescript-eslint/typescript-estree@latest dependencies.minimatch`)
 
 ## Outside the code
 - Name: trademark check (UIBM, EUIPO) and the overlap with Bufale.net

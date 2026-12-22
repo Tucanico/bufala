@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 14:53 — feat(alerts): the founder hears by email when checks fail
+
+Errors only sat in Vercel's logs, and email checks now run with no one watching: this morning mismatched copies of `EMAIL_CHECK_SECRET` silently left every forward unanswered, and only the founder's own tests showed it. The email Worker now emails the founder (`ALERT_TO`, a Worker secret, the inbox info@ forwards to, which Cloudflare's free plan allows as a verified address) when its counters fail, when the app refuses or can't be reached, and when a reply is refused. Every hour a cron trigger posts to a new private endpoint, `/api/health` (same secret, the check now shared in `src/lib/worker-secret.ts`), which probes Mistral with a one-token request and Web Risk with a lookup of bufala.app: a revoked key, credit running out or Google's free trial ending shows within the hour. At most one email a day per problem; the first run sends "Bufala alerts are working" once. Alerts carry only what failed and its code. Cloudflare's docs were read for the rules (verified destinations on the free plan, From and Message-ID required, 5 cron triggers, 10 ms CPU). Tested with a stand-in for Cloudflare's email sender; not yet run on Cloudflare.
+
+## 2026-12-22 14:53 — chore(deps): typescript-eslint 8.77.0, without the minimatch override
+
+typescript-eslint 8.77.0 asks for minimatch 11 itself, which the override in package.json forced until now; eslint-config-next accepts it (^8.56.0), so only the lock file changed and the override is gone. `npm audit` still reports cross-spawn (Windows only) and Vite's development server; neither came with this update.
+
 ## 2026-12-22 14:19 — feat(email): the site and the answer card give the address for checks by email
 
 Checks by email work since today, but nothing on the site said so; the founder asked for the address on the site and in the answer card. The home page now has a line under the form ("Ti è arrivata un'email sospetta? Puoi anche inoltrarla a controlla@bufala.app: ti rispondiamo per email."), "Come funziona" one under the steps for checking a message, and the answer card one after the reminder ("La prossima volta, un'email sospetta puoi anche inoltrarla a controlla@bufala.app."). The address is bold and selected whole with one tap, to copy it. The English texts say the reply is in Italian for now. The card's line is not read aloud, like the disclaimer: an address is no use heard, and the read-aloud test wants the reminder to be the last thing said. Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.

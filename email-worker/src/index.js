@@ -1,3 +1,4 @@
+import { sendAlert } from "./alerts.js";
 import { decideLimit } from "./limits.js";
 
 // Receives the emails people forward to controlla@bufala.app, sends each one
@@ -6,7 +7,8 @@ import { decideLimit } from "./limits.js";
 // the daily limits, whose counters live here.
 //
 // The free plan allows 10 ms of CPU per email, so this only counts and passes
-// the email on: reading it happens on Vercel.
+// the email on: reading it happens on Vercel. Failures email the founder
+// (alerts.js), and so does the hourly check of the app (scheduled, below).
 const worker = {
   async email(message, env) {
     let limit;
@@ -19,6 +21,7 @@ const worker = {
     } catch (error) {
       // Without the counters there is no limit, so nothing is checked.
       console.error("limits failed:", error?.message ?? error);
+      await sendAlert(env, "limits", error?.message ?? "error");
       return;
     }
     if (limit === "repeat" || limit === "silent") return;
@@ -36,11 +39,13 @@ const worker = {
       });
       if (!response.ok) {
         console.error("check failed:", response.status);
+        await sendAlert(env, "check", `http_${response.status}`);
         return;
       }
       answer = await response.json();
     } catch (error) {
       console.error("check failed:", error?.message ?? error);
+      await sendAlert(env, "check", "unreachable");
       return;
     }
     if (!answer.reply) return;
@@ -57,7 +62,26 @@ const worker = {
       });
     } catch (error) {
       console.error("reply failed:", error?.code ?? error?.message ?? error);
+      await sendAlert(env, "reply", error?.code ?? "error");
     }
+  },
+
+  // Every hour (wrangler.jsonc): asks the app whether the services a check
+  // needs still answer, and emails the founder about any that don't.
+  async scheduled(controller, env) {
+    // Once ever, so the setup proves the alerts reach the inbox.
+    await sendAlert(env, "setup");
+    let failing;
+    try {
+      const response = await fetch(env.HEALTH_URL, {
+        method: "POST",
+        headers: { authorization: `Bearer ${env.EMAIL_CHECK_SECRET}` },
+      });
+      failing = response.ok ? ((await response.json()).failing ?? []) : [{ part: "app", error: `http_${response.status}` }];
+    } catch {
+      failing = [{ part: "app", error: "unreachable" }];
+    }
+    for (const { part, error } of failing) await sendAlert(env, `health:${part}`, `${part} ${error}`);
   },
 };
 

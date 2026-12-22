@@ -21,7 +21,7 @@ export const WEB_RISK_LEARN_MORE: Record<WebRiskThreat, string> = {
   UNWANTED_SOFTWARE: "https://www.google.com/about/unwanted-software-policy.html",
 };
 
-const LOOKUP_URL = "https://webrisk.googleapis.com/v1/uris:search";
+export const LOOKUP_URL = "https://webrisk.googleapis.com/v1/uris:search";
 const TIMEOUT_MS = 2500;
 const MAX_LINKS = 3;
 
