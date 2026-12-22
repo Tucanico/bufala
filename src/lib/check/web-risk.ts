@@ -11,6 +11,16 @@ import type { Fetcher } from "./domain-age";
 export const WEB_RISK_THREATS = ["SOCIAL_ENGINEERING", "MALWARE", "UNWANTED_SOFTWARE"] as const;
 export type WebRiskThreat = (typeof WEB_RISK_THREATS)[number];
 
+// Google's conditions for showing Web Risk results, on the page and in an email reply: credit it, linking to its
+// advisory, and link a page about each kind of threat found
+// (https://docs.cloud.google.com/web-risk/docs/user-warnings).
+export const WEB_RISK_ADVISORY = "https://docs.cloud.google.com/web-risk/docs/advisory";
+export const WEB_RISK_LEARN_MORE: Record<WebRiskThreat, string> = {
+  SOCIAL_ENGINEERING: "https://www.antiphishing.org/",
+  MALWARE: "https://developers.google.com/search/docs/monitor-debug/security/malware",
+  UNWANTED_SOFTWARE: "https://www.google.com/about/unwanted-software-policy.html",
+};
+
 const LOOKUP_URL = "https://webrisk.googleapis.com/v1/uris:search";
 const TIMEOUT_MS = 2500;
 const MAX_LINKS = 3;

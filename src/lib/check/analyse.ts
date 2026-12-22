@@ -121,10 +121,13 @@ export async function analyseMessage(
   callModel: (redactedText: string) => Promise<unknown> = callMistral,
   findMessageFacts: (text: string) => MessageFacts = findFacts,
   outside: OutsideChecks = OUTSIDE_CHECKS,
+  // An email's text also holds the address behind each link (email-check.ts),
+  // which the model only sees as "[link: site]", so it may be longer.
+  maxLength: number = MAX_MESSAGE_LENGTH,
 ): Promise<CheckOutcome> {
   const trimmed = text.trim();
   if (!trimmed) return { ok: false, error: "empty" };
-  if (trimmed.length > MAX_MESSAGE_LENGTH) return { ok: false, error: "too_long" };
+  if (trimmed.length > maxLength) return { ok: false, error: "too_long" };
 
   const redacted = redact(trimmed);
   // Our own checks that ask outside services run at the same time as the

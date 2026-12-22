@@ -50,3 +50,6 @@ next-env.d.ts
 
 # open threads of the work in progress, local only (CLAUDE.md imports it)
 /SESSION.md
+
+# cloudflare worker (wrangler local state)
+/email-worker/.wrangler/

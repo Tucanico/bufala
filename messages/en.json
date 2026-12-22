@@ -273,5 +273,14 @@
     },
     "reminder": "Remember: if they ask for money or codes, contact the company or the person yourself, on a number you already know.",
     "disclaimerLine": "Bufala helps you spot the signs of a scam, but it can't guarantee that a message is safe. <link>Read the disclaimer</link>"
+  },
+  "email": {
+    "intro": "Here is what Bufala found in the message you forwarded to us.",
+    "footer": "To check another message, forward it to {address} or paste it at bufala.app.",
+    "nothingFound": "We couldn't find a message to check. Forward the suspicious email as it is, without retyping it, or paste the text at bufala.app.",
+    "unavailable": "We can't check the message right now. Try again in a few minutes, or paste it at bufala.app.",
+    "tooBig": "The message is too big to check by email. Forward it without attachments, or paste the text at bufala.app.",
+    "senderLimit": "You've already asked for the most checks by email allowed in a day. Try again tomorrow, or paste the message at bufala.app.",
+    "totalLimit": "Bufala has received too many messages to check by email today. Try again tomorrow, or paste the message at bufala.app."
   }
 }

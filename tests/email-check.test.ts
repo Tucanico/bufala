@@ -1,0 +1,220 @@
+import PostalMime from "postal-mime";
+import { describe, expect, test } from "vitest";
+import type { CheckOutcome } from "../src/lib/check/analyse";
+import { answerEmail } from "../src/lib/email/email-check";
+import { emailReply } from "../src/lib/email/email-reply";
+import { findOriginal, originalHead } from "../src/lib/email/forwarded";
+
+// Made-up forwards in the shapes Gmail, Outlook and Apple Mail write, from a
+// made-up person (Giulia Bianchi) who forwards a made-up scam.
+const PERSON = "giulia.bianchi@example.org";
+const PASSED = "mx.cloudflare.net; dkim=pass header.d=example.org; dmarc=pass header.from=example.org; spf=pass";
+
+function eml({
+  html,
+  text,
+  subject = "I: Il suo conto è sospeso",
+  auth = PASSED,
+  extraHeaders = [],
+  attachment,
+}: {
+  html?: string;
+  text?: string;
+  subject?: string;
+  auth?: string | null;
+  extraHeaders?: string[];
+  attachment?: string;
+}): Uint8Array {
+  const head = [
+    ...(auth ? [`Authentication-Results: ${auth}`] : []),
+    `From: "Giulia Bianchi" <${PERSON}>`,
+    "To: controlla@bufala.app",
+    `Subject: =?utf-8?B?${Buffer.from(subject).toString("base64")}?=`,
+    "Message-ID: <abc@example.org>",
+    ...extraHeaders,
+    "MIME-Version: 1.0",
+  ];
+  const part = html
+    ? ["Content-Type: text/html; charset=utf-8", "Content-Transfer-Encoding: base64", "", Buffer.from(html).toString("base64")]
+    : ["Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64", "", Buffer.from(text ?? "").toString("base64")];
+  if (!attachment) return new TextEncoder().encode([...head, ...part, ""].join("\r\n"));
+  return new TextEncoder().encode(
+    [
+      ...head,
+      'Content-Type: multipart/mixed; boundary="b1"',
+      "",
+      "--b1",
+      ...part,
+      "--b1",
+      "Content-Type: message/rfc822",
+      'Content-Disposition: attachment; filename="originale.eml"',
+      "",
+      attachment,
+      "--b1--",
+      "",
+    ].join("\r\n"),
+  );
+}
+
+const SCAM_HTML = `<p>Gentile cliente, il suo conto è sospeso. <a href="https://poste-verifica.top/login?u=giulia.bianchi%40example.org">Accedi qui</a> entro 24 ore.</p>`;
+
+const GMAIL = `<div>È vero? Grazie<br>Giulia Bianchi, via Roma 1</div>
+<div>---------- Messaggio inoltrato ---------<br>Da: Poste Italiane &lt;no-reply@poste-verifica.top&gt;<br>Date: lun 22 dic 2026 alle ore 10:00<br>Subject: Il suo conto è sospeso<br>To: &lt;${PERSON}&gt;<br></div>${SCAM_HTML}`;
+
+const OUTLOOK = `<div>guarda questa</div><hr style="display:inline-block;width:98%">
+<div><b>Da:</b> Poste Italiane &lt;no-reply@poste-verifica.top&gt;<br><b>Inviato:</b> lunedì 22 dicembre 2026 10:00<br><b>A:</b> Giulia Bianchi &lt;${PERSON}&gt;<br><b>Oggetto:</b> Il suo conto è sospeso</div>${SCAM_HTML}`;
+
+const APPLE = `Questa è una truffa?\n\nInizio messaggio inoltrato:\n\nDa: Poste Italiane <no-reply@poste-verifica.top>\nOggetto: Il suo conto è sospeso\n\nGentile cliente, il suo conto è sospeso. Accedi su https://poste-verifica.top/login entro 24 ore.`;
+
+const QUOTED = `Cos'è?\n\nIl giorno lun 22 dic 2026 alle 10:00 Poste Italiane <no-reply@poste-verifica.top> ha scritto:\n> Gentile cliente, il suo conto è sospeso.\n> Accedi su https://poste-verifica.top/login entro 24 ore.`;
+
+const ATTACHED = [
+  "From: Poste Italiane <no-reply@poste-verifica.top>",
+  `To: Giulia Bianchi <${PERSON}>`,
+  "Subject: Il suo conto è sospeso",
+  "MIME-Version: 1.0",
+  "Content-Type: text/html; charset=utf-8",
+  "",
+  SCAM_HTML,
+].join("\r\n");
+
+async function parse(raw: Uint8Array) {
+  return PostalMime.parse(raw, { forceRfc822Attachments: true });
+}
+
+// The text the check receives, with a fake model that sees nothing.
+async function checkedText(raw: Uint8Array): Promise<string> {
+  let seen = "";
+  await answerEmail(raw, "ok", {
+    analyse: async (text) => {
+      seen = text;
+      return { ok: true, result: { verdict: "no_signs", reasons: [], sender: "other" } };
+    },
+  });
+  return seen;
+}
+
+describe("finding the original inside a forward", () => {
+  test.each([
+    ["Gmail", { html: GMAIL }],
+    ["Outlook", { html: OUTLOOK }],
+    ["Apple Mail", { text: APPLE }],
+    ["a quoted reply", { text: QUOTED }],
+  ])("%s: the original's sender and text, without the person's note or signature", async (_, body) => {
+    const text = await checkedText(eml(body));
+    expect(text).toContain("Gentile cliente, il suo conto è sospeso.");
+    expect(text).toContain("poste-verifica.top");
+    for (const note of ["È vero?", "guarda questa", "Questa è una truffa?", "Cos'è?", "via Roma"]) {
+      expect(text).not.toContain(note);
+    }
+  });
+
+  test("Gmail and Outlook keep the original's sender line and each link's real address", async () => {
+    for (const html of [GMAIL, OUTLOOK]) {
+      const text = await checkedText(eml({ html }));
+      expect(text).toMatch(/^Da: Poste Italiane <no-reply@poste-verifica\.top>/);
+      expect(text).toContain("Accedi qui (https://poste-verifica.top/login?u=");
+    }
+  });
+
+  test("a quoted reply loses its > marks", async () => {
+    expect(await checkedText(eml({ text: QUOTED }))).not.toMatch(/^>/m);
+  });
+
+  test("an email forwarded as an attachment is read as itself, sender and subject first", async () => {
+    const forward = await parse(eml({ text: "Ti giro questa", attachment: ATTACHED }));
+    const original = await findOriginal(forward);
+    expect(original.kind).toBe("attached");
+    expect(originalHead(original)).toEqual(["Da: Poste Italiane <no-reply@poste-verifica.top>", "Oggetto: Il suo conto è sospeso"]);
+    const text = await checkedText(eml({ text: "Ti giro questa", attachment: ATTACHED }));
+    expect(text).toContain("Accedi qui (https://poste-verifica.top/login?u=");
+    expect(text).not.toContain("Ti giro questa");
+  });
+
+  test("without a forward, the whole email is checked under its subject without the prefix", async () => {
+    const text = await checkedText(eml({ text: "Il suo conto è sospeso, accedi su https://poste-verifica.top/login", subject: "Fwd: I: Avviso" }));
+    expect(text.startsWith("Oggetto: Avviso\n\n")).toBe(true);
+  });
+
+  test("the person's own name and address are replaced before the check", async () => {
+    for (const body of [{ html: GMAIL }, { html: OUTLOOK }, { text: "x", attachment: ATTACHED }]) {
+      const text = (await checkedText(eml(body))).toLowerCase();
+      expect(text).not.toContain("giulia");
+      expect(text).not.toContain("bianchi");
+      expect(text).not.toContain("example.org");
+    }
+  });
+});
+
+describe("what gets a reply", () => {
+  const neverCalled = { analyse: async (): Promise<CheckOutcome> => { throw new Error("the model must not be asked"); } };
+
+  test("no reply when Cloudflare couldn't vouch for the sender, or the first result isn't Cloudflare's", async () => {
+    for (const auth of [null, "mx.cloudflare.net; dmarc=fail header.from=example.org", "evil.example; dmarc=pass"]) {
+      expect(await answerEmail(eml({ html: GMAIL, auth }), "ok", neverCalled)).toEqual({ skip: "not_authenticated" });
+    }
+  });
+
+  test("no reply to auto-replies, bounces and mailing lists", async () => {
+    for (const extraHeaders of [["Auto-Submitted: auto-replied"], ["Precedence: bulk"], ["List-Id: <news.example.org>"]]) {
+      expect(await answerEmail(eml({ html: GMAIL, extraHeaders }), "ok", neverCalled)).toEqual({ skip: "automatic" });
+    }
+  });
+
+  test("a reached limit or a too-big email gets a short notice, without asking the model", async () => {
+    for (const [limit, words] of [
+      ["sender", "numero massimo di controlli"],
+      ["total", "troppi messaggi"],
+      ["too_big", "troppo grande"],
+    ] as const) {
+      const answer = await answerEmail(limit === "too_big" ? new Uint8Array() : eml({ html: GMAIL }), limit, neverCalled);
+      expect("reply" in answer && answer.reply.text).toContain(words);
+      // After a limit, no invitation to forward another one.
+      if (limit !== "too_big") expect("reply" in answer && answer.reply.text).not.toContain("inoltralo a");
+    }
+  });
+
+  test("an empty forward says there was nothing to check", async () => {
+    const answer = await answerEmail(eml({ text: "Ciao" }), "ok", neverCalled);
+    expect("reply" in answer && answer.reply.text).toContain("Non abbiamo trovato un messaggio da controllare");
+  });
+
+  test("a failed check says to try again", async () => {
+    const answer = await answerEmail(eml({ html: GMAIL }), "ok", { analyse: async () => ({ ok: false, error: "unavailable" }) });
+    expect("reply" in answer && answer.reply.text).toContain("Riprova tra qualche minuto");
+  });
+});
+
+describe("the reply", () => {
+  test("a scam: verdict, reasons with Google's credit, what to do, and the steps for who already acted", () => {
+    const { text, html } = emailReply({
+      verdict: "scam",
+      reasons: ["dangerous_link", "lookalike_link"],
+      sender: "poste",
+      imitatedName: "Poste Italiane",
+      webRiskThreats: ["SOCIAL_ENGINEERING"],
+    });
+    expect(text).toContain("🔴 Molto probabilmente è una truffa");
+    expect(text).toContain("- Il link porta a un sito che imita Poste Italiane");
+    expect(text).toContain("Advisory provided by Google: https://docs.cloud.google.com/web-risk/docs/advisory");
+    expect(text).toContain("Cosa fare\n- Apri tu l'app di Poste Italiane");
+    expect(text).toContain("Hai già cliccato, pagato o dato un codice?\n1. ");
+    expect(text).toContain("Leggi le avvertenze: https://bufala.app/avvertenze");
+    expect(text).toContain("inoltralo a controlla@bufala.app");
+    expect(html).toContain('<a href="https://bufala.app/avvertenze"');
+    expect(html).toContain("<ol");
+  });
+
+  test("no warning signs: no steps written for a scam", () => {
+    const { text } = emailReply({ verdict: "no_signs", reasons: [], sender: "other" });
+    expect(text).toContain("⚪ Nessun segnale di truffa trovato");
+    expect(text).not.toContain("Cosa fare");
+    expect(text).not.toContain("Hai già cliccato");
+  });
+
+  test("text from the message can't become HTML", () => {
+    const { html } = emailReply({ verdict: "suspicious", reasons: [], sender: "other", organisationName: "<b>X</b>", verifyAddress: { organisationId: "x", address: "a@b.it" } });
+    expect(html).not.toContain("<b>X</b>");
+    expect(html).toContain("&lt;b&gt;X&lt;/b&gt;");
+  });
+});

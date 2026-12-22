@@ -16,7 +16,9 @@
 - Redis queue for link checks: proposed to skip until forwarding arrives
 
 ## Phase 2
-- Forwarding by WhatsApp and by email
+- Checks by email (controlla@bufala.app), built 2026-12-22, not live. Before it goes live: the privacy notice's lines on forwarded emails, the setup in the README, and a test with real forwards saved in `evals/real/forwarded/` (Gmail, Outlook, Apple Mail on a phone). Then tell people the address exists (on the site, and in the answer card?)
+- Checks by email, later: replies in English; screenshots attached to an email
+- Forwarding by WhatsApp
 - "Ask a family member" button
 
 ## Later

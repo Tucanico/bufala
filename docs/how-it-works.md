@@ -1,6 +1,6 @@
 # How a check works
 
-For developers. Last updated 2026-11-13. The product reasons behind these choices are in [plan.md](plan.md).
+For developers. Last updated 2026-12-22. The product reasons behind these choices are in [plan.md](plan.md).
 
 ## The path of a message
 
@@ -121,3 +121,15 @@ No test calls Mistral. The model's own answers are measured separately by `npm r
 ## Installing, and sharing a message to Bufala
 
 [manifest.ts](../src/app/manifest.ts) makes the site installable ("Aggiungi a schermata Home"): its own icon (`public/icons/`, `src/app/apple-icon.png`), full screen, no app store. On Android an installed Bufala also appears in the share menu: sharing a message opens `/?text=…` (with `title` and `url` when the app sends them), and [check-form.tsx](../src/app/[locale]/check-form.tsx) fills the box with it, checks it at once, and removes it from the address so a reload doesn't check it again. iPhone doesn't let websites into the share menu. Under the form, [install-hint.tsx](../src/app/[locale]/install-hint.tsx) shows "Aggiungi Bufala alla schermata Home" when Chrome offers installing on a touch screen, and on iPhone Safari a line explaining its Share button.
+
+## Checks by email
+
+People forward a suspicious email to controlla@bufala.app and get the answer back by email, in Italian. The setup is in the README.
+
+1. **Counting** ([email-worker/src/limits.js](../email-worker/src/limits.js)). Cloudflare Email Routing hands the email to the Worker `bufala-email`. It keeps the day's counters in Cloudflare KV: 10 checks per sender (the 11th gets one notice, later ones nothing) and 300 in total. Senders are stored only as an HMAC of their address with `EMAIL_CHECK_SECRET`, and counters expire after two days. The Message-ID's hash is kept too: Cloudflare delivers an email again when a Worker runs too long, and a repeat gets no second check. Emails over 4 MB (Vercel's body limit is 4.5 MB) are not sent on; the person gets a notice. The free plan gives a Worker 10 ms of CPU per email, so it only counts and passes the email on.
+2. **The private endpoint** ([route.ts](../src/app/api/email-check/route.ts)). The Worker posts the raw email to `/api/email-check` with the shared secret and the limit state. Without the secret on Vercel the endpoint answers 503; with a wrong one, 401. Only the outcome is logged, never the email.
+3. **Who gets a reply** ([email-check.ts](../src/lib/email/email-check.ts)). None when Cloudflare's own result, the first `Authentication-Results` header, doesn't say `dmarc=pass`: the sender could be faked, and the reply would reach someone else. Cloudflare's `reply()` also refuses those. None to auto-replies, bounces, mailing lists or our own addresses, so two robots can't answer each other forever.
+4. **Finding the original** ([forwarded.ts](../src/lib/email/forwarded.ts)). An email forwarded as an attachment is read as itself. Otherwise the text from the forward line on ("---------- Messaggio inoltrato ---------", Outlook's "Da: … Oggetto:" block, Apple's "Inizio messaggio inoltrato:", or a quoted reply's "Il giorno … ha scritto:"), with the original's sender and subject lines kept and `>` marks removed. With none of those, the whole email under its subject without "I:" or "Fwd:".
+5. **Hiding the person** ([read-email.ts](../src/lib/email/read-email.ts)). The forwarder's address, and any name written next to it in the forward or the attached original, are replaced with made-up ones before the model sees the text; then the usual redaction (above) runs too. Another address of theirs (an original sent to their work address, forwarded from a personal one) is not replaced: replacing every recipient would also hide a scam's own address when it is sent "to" itself. Each link is written out with its real address, as in the real test set ([evals/email-case.ts](../evals/email-case.ts) uses the same code).
+6. **The check.** The same as a pasted message (`analyseMessage`), but up to 20,000 characters, because emails are longer than chat messages and the model only reads the text. Fewer than 20 visible characters gets "nothing to check".
+7. **The reply** ([email-reply.ts](../src/lib/email/email-reply.ts)). The answer card's wording ([answer-text.ts](../src/lib/check/answer-text.ts) is shared with [check-result.tsx](../src/app/[locale]/check-result.tsx)), as plain text and simple HTML, with links written out, since an email can't show the card's icons and buttons. Text from the checked message is escaped in the HTML.

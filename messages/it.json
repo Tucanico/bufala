@@ -273,5 +273,14 @@
     },
     "reminder": "Ricorda: se ti chiedono soldi o codici, contatta tu l'azienda o la persona, con un numero che conosci già.",
     "disclaimerLine": "Bufala ti aiuta a riconoscere i segnali di truffa, ma non può garantire che un messaggio sia sicuro. <link>Leggi le avvertenze</link>"
+  },
+  "email": {
+    "intro": "Ecco cosa ha trovato Bufala nel messaggio che ci hai inoltrato.",
+    "footer": "Per controllare un altro messaggio, inoltralo a {address} oppure incollalo su bufala.app.",
+    "nothingFound": "Non abbiamo trovato un messaggio da controllare. Inoltra l'email sospetta così com'è, senza riscriverla, oppure incolla il testo su bufala.app.",
+    "unavailable": "In questo momento non riusciamo a controllare il messaggio. Riprova tra qualche minuto, oppure incollalo su bufala.app.",
+    "tooBig": "Il messaggio è troppo grande per controllarlo via email. Inoltralo senza allegati, oppure incolla il testo su bufala.app.",
+    "senderLimit": "Oggi hai già chiesto il numero massimo di controlli via email. Riprova domani, oppure incolla il messaggio su bufala.app.",
+    "totalLimit": "Oggi Bufala ha ricevuto troppi messaggi da controllare via email. Riprova domani, oppure incolla il messaggio su bufala.app."
   }
 }

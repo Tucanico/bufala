@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { CheckResult } from "@/lib/check/analyse";
+import { genuinePaymentText, reasonText, safeStepText, verifyAddressText } from "@/lib/check/answer-text";
 import type { Sign, Verdict } from "@/lib/check/schema";
-import type { WebRiskThreat } from "@/lib/check/web-risk";
+import { WEB_RISK_ADVISORY, WEB_RISK_LEARN_MORE } from "@/lib/check/web-risk";
 import { Icon, type IconName } from "./icons";
 import { ReadAloud } from "./read-aloud";
 
@@ -41,15 +42,6 @@ const SIGN_ICON: Record<Sign, IconName> = {
   secrecy: "lock",
 };
 
-// Google's conditions for showing Web Risk results: credit it, linking to its
-// advisory, and link a page about each kind of threat found
-// (https://docs.cloud.google.com/web-risk/docs/user-warnings).
-const WEB_RISK_ADVISORY = "https://docs.cloud.google.com/web-risk/docs/advisory";
-const WEB_RISK_LEARN_MORE: Record<WebRiskThreat, string> = {
-  SOCIAL_ENGINEERING: "https://www.antiphishing.org/",
-  MALWARE: "https://developers.google.com/search/docs/monitor-debug/security/malware",
-  UNWANTED_SOFTWARE: "https://www.google.com/about/unwanted-software-policy.html",
-};
 const EXTERNAL = "font-bold text-brand underline underline-offset-4";
 
 const DONTS = [
@@ -95,11 +87,9 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
   const warning = result.verdict !== "no_signs";
   const showGenericReason = warning && result.reasons.length === 0;
   const hasReasons = result.reasons.length > 0 || showGenericReason;
-  const genuinePayment = result.genuinePaymentFrom && (
-    <p className="text-[0.9rem] leading-[1.4]">
-      {t("genuinePayment", { name: result.genuinePaymentFrom })}
-    </p>
-  );
+  const genuinePaymentLine = genuinePaymentText(result, t);
+  const genuinePayment = genuinePaymentLine && <p className="text-[0.9rem] leading-[1.4]">{genuinePaymentLine}</p>;
+  const verifyAddressLine = verifyAddressText(result, t);
 
   return (
     <section data-read-aloud-root className="reveal mt-8 grid gap-3.5 lg:mt-5">
@@ -153,11 +143,7 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
                     <span className={`${DOT} ${style.soft} ${style.text}`}>
                       <Icon name={SIGN_ICON[reason]} className="size-[1.1rem]" />
                     </span>
-                    <span>
-                      {reason === "lookalike_link" && result.imitatedName
-                        ? t("lookalikeOf", { name: result.imitatedName })
-                        : t(`signs.${reason}`)}
-                    </span>
+                    <span>{reasonText(reason, result, t)}</span>
                   </li>
                 ))}
                 {showGenericReason && (
@@ -198,32 +184,14 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
                 <span className={`${DOT} bg-ok/12 text-ok`}>
                   <Icon name="phone" className="size-[1.1rem]" />
                 </span>
-                <p>
-                  {result.organisationName && result.officialPhones
-                    ? t("safeStepOfficial", {
-                        name: result.organisationName,
-                        count: result.officialPhones.length,
-                        phones: result.officialPhones
-                          .map(({ number, label }) =>
-                            label === "plain" ? number : `${number} (${t(`phoneLabel.${label}`)})`,
-                          )
-                          .join(` ${t("phoneOr")} `),
-                      })
-                    : t(`safeStep.${result.sender}`)}
-                </p>
+                <p>{safeStepText(result, t)}</p>
               </div>
-              {result.organisationName && result.verifyAddress && (
+              {verifyAddressLine && (
                 <div className={`mt-3 ${ROW} [overflow-wrap:anywhere]`}>
                   <span className={`${DOT} bg-ok/12 text-ok`}>
                     <Icon name="mail" className="size-[1.1rem]" />
                   </span>
-                  <p>
-                    {t("verifyAddress", {
-                      id: result.verifyAddress.organisationId,
-                      name: result.organisationName,
-                      address: result.verifyAddress.address,
-                    })}
-                  </p>
+                  <p>{verifyAddressLine}</p>
                 </div>
               )}
             </section>

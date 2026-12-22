@@ -52,6 +52,19 @@ Open http://localhost:3000. Italian is served at `/` and English at `/en`. A bro
 
 On this machine there is no Vercel Firewall: every check logs "Rate limit check failed" and goes ahead.
 
+## Checks by email
+
+Emails forwarded to controlla@bufala.app reach the Cloudflare Worker in `email-worker/`, which counts them, sends each to the app's private endpoint `/api/email-check` and replies with the answer (how it works: [docs/how-it-works.md](docs/how-it-works.md#checks-by-email)). Wrangler, Cloudflare's command line tool, runs with `npx`; nothing to install. In this order, so nothing runs half set up:
+
+1. **A shared secret:** make one with `openssl rand -hex 32`. Keep it out of the repository.
+2. **Vercel:** add `EMAIL_CHECK_SECRET` with that value (Production), then redeploy. Without it the endpoint answers 503 and no email is checked.
+3. **The counters:** `npx wrangler@4.176.2 kv namespace create LIMITS`, and put the id it prints in `email-worker/wrangler.jsonc` in place of `PASTE_THE_KV_ID_HERE`. The id is not a secret.
+4. **The Worker's secret:** `npx wrangler@4.176.2 secret put EMAIL_CHECK_SECRET -c email-worker/wrangler.jsonc`, with the same value.
+5. **Deploy the Worker:** `npx wrangler@4.176.2 deploy -c email-worker/wrangler.jsonc`.
+6. **The address:** Cloudflare dashboard > bufala.app > Email > Email Routing > Routing rules: controlla@bufala.app, action "Send to a Worker", `bufala-email`.
+
+Limits (in `email-worker/src/limits.js`): 10 checks a day per sender, then one notice, then silence; 300 a day in total. Each check also costs three Mistral calls, under the same spending cap. The Worker's logs (Cloudflare dashboard > Workers > bufala-email > Logs) hold only error codes, never addresses or text.
+
 ## Translations
 
 Every user-visible string lives in `messages/it.json` and `messages/en.json`. Both files must have the same keys; `npm test` and `npm run typecheck` fail otherwise.
