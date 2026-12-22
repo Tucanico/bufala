@@ -1,12 +1,20 @@
 # Changelog
 
+## 2026-12-22 15:04 — chore(deps): cross-spawn and Vite updated for npm audit
+
+`npm audit` reported two critical findings, both in development tools: cross-spawn 7.0.6 (command injection on Windows, used by eslint) and Vite 8.3.6 (remote code execution when its development server is open to the network, used by Vitest). `npm audit fix` moved them to 7.1.2 and 8.4.5 within the ranges already allowed, with the packages they depend on; only the lock file changed and `npm audit` now finds nothing. Neither reached the site: Next builds without Vite, and cross-spawn runs only inside eslint.
+
 ## 2026-12-22 14:53 — feat(alerts): the founder hears by email when checks fail
 
 Errors only sat in Vercel's logs, and email checks now run with no one watching: this morning mismatched copies of `EMAIL_CHECK_SECRET` silently left every forward unanswered, and only the founder's own tests showed it. The email Worker now emails the founder (`ALERT_TO`, a Worker secret, the inbox info@ forwards to, which Cloudflare's free plan allows as a verified address) when its counters fail, when the app refuses or can't be reached, and when a reply is refused. Every hour a cron trigger posts to a new private endpoint, `/api/health` (same secret, the check now shared in `src/lib/worker-secret.ts`), which probes Mistral with a one-token request and Web Risk with a lookup of bufala.app: a revoked key, credit running out or Google's free trial ending shows within the hour. At most one email a day per problem; the first run sends "Bufala alerts are working" once. Alerts carry only what failed and its code. Cloudflare's docs were read for the rules (verified destinations on the free plan, From and Message-ID required, 5 cron triggers, 10 ms CPU). Tested with a stand-in for Cloudflare's email sender; not yet run on Cloudflare.
 
+254174a
+
 ## 2026-12-22 14:53 — chore(deps): typescript-eslint 8.77.0, without the minimatch override
 
 typescript-eslint 8.77.0 asks for minimatch 11 itself, which the override in package.json forced until now; eslint-config-next accepts it (^8.56.0), so only the lock file changed and the override is gone. `npm audit` still reports cross-spawn (Windows only) and Vite's development server; neither came with this update.
+
+254174a
 
 ## 2026-12-22 14:19 — feat(email): the site and the answer card give the address for checks by email
 
