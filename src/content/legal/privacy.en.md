@@ -7,6 +7,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 ## In short
 
 - We don't ask you to create an account, or for your name, email or phone number.
+- If you forward an email to controlla@bufala.app, we use your address only to reply to you.
 - The message you check **is not stored**: we only use it to give you the answer.
 - Before sending it to the artificial-intelligence service, we remove bank account numbers (IBANs), card numbers and the personal part of email addresses.
 - We use no advertising, no analytics and no tracking cookies.
@@ -16,10 +17,12 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 1. **The message you check:** the text you paste and, if you upload one, the screenshot. It may contain personal data about you or other people, such as names, phone numbers or codes. Tip: if the message contains your PIN, a password or a code, remove them before pasting it.
 2. **Technical data:** when you visit the site, the company that hosts it receives your IP address and browser type, as with any website. The IP address is also used to limit how many checks can be made in a short time, to prevent abuse.
 3. **A technical cookie** that remembers the language you chose.
+4. **The emails you forward** to controlla@bufala.app: the whole email, with your address, your name and the message it contains.
 
 ## How we use the message
 
 - **Screenshots.** The image is shrunk on your device, then read on our server to extract its text. It is only held in memory while it is read: it is not stored and not sent to anyone else.
+- **Forwarded emails.** Cloudflare receives the email and passes it to our server, which finds the original message, replaces your address and name with made-up ones and checks it like a pasted message. The answer reaches you by email from controlla@bufala.app. We store neither the email nor the answer.
 - **Cleaning the text.** Before the analysis, IBANs and card numbers are hidden, email addresses keep only their domain (for example "@poste.it") and links keep only the site name. Names, phone numbers and codes stay, because they help recognise a scam.
 - **Checks on links and numbers.** Our server compares the message's links and numbers with a list of official sites and numbers and of fake sites already reported. For a site we don't know, it also asks the domain registry when the site was created, because a site only days old is a sign of a scam: the registry receives only the site name (for example "esempio.xyz"), never the message or the full link. For sites ending in .it this check isn't possible yet. If the message contains a bit.ly or is.gd short link, we ask that service where it leads, without opening the destination site: bit.ly or is.gd receives only the short link. For links to sites we don't know, we also ask Google (its Web Risk service) whether the site is reported as dangerous: Google receives the link without the part after the "?", where personal codes usually sit, never the message.
 - **Analysis by artificial intelligence.** The cleaned text is sent to **Mistral AI** (Paris, France), which returns an analysis. For each check we send it three times, to make the answer more reliable.
@@ -29,7 +32,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 ## Why we handle it (legal basis)
 
 - To give you the check you asked for: performing a service you requested (Art. 6(1)(b) GDPR).
-- To protect the service from abuse, with a limit on checks per IP address: legitimate interest (Art. 6(1)(f) GDPR).
+- To protect the service from abuse, with a limit on checks per IP address and per email address: legitimate interest (Art. 6(1)(f) GDPR).
 
 ## Who we entrust it to
 
@@ -38,7 +41,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 - **Domain registries** (for example Verisign for .com sites), which receive only the name of a site mentioned in the message and tell us when it was created.
 - **Bitly and is.gd**, the link-shortening services, which receive only one of their own short links found in the message and tell us where it leads.
 - **Google** (the Web Risk service of Google Cloud), which receives links to sites we don't know, without the part after the "?", and tells us whether they are reported as dangerous.
-- **Cloudflare Inc.** (United States), which receives emails written to info@bufala.app and forwards them to the controller's inbox.
+- **Cloudflare Inc.** (United States), which receives emails written to info@bufala.app and forwards them to the controller's inbox; it also receives emails forwarded to controlla@bufala.app, passes them to our server and sends you the answer.
 
 We don't sell or pass your data to anyone else.
 
@@ -47,6 +50,7 @@ We don't sell or pass your data to anyone else.
 - **Message and screenshot:** only for the duration of the check, a few seconds.
 - **At Mistral:** up to 30 days, for abuse monitoring.
 - **Check limit:** at most 10 checks every ten minutes per IP address. The counters are kept by Vercel and last ten minutes. We neither see nor store your IP address.
+- **Email check limit:** at most 10 a day per address. The counter lasts two days at Cloudflare and is tied to an encrypted code derived from your address, not to the address itself.
 - **Hosting logs:** Vercel keeps technical logs of requests to the site for a limited period, under its own rules.
 - **Language cookie:** until you close the browser.
 

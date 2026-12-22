@@ -7,6 +7,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 ## In breve
 
 - Non ti chiediamo di creare un account, né nome, email o numero di telefono.
+- Se ci inoltri un'email a controlla@bufala.app, usiamo il tuo indirizzo solo per risponderti.
 - Il messaggio che controlli **non viene salvato**: lo usiamo solo per darti la risposta.
 - Prima di inviarlo al servizio di intelligenza artificiale, togliamo IBAN, numeri di carta e la parte personale degli indirizzi email.
 - Non usiamo pubblicità, statistiche o cookie di profilazione.
@@ -16,10 +17,12 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 1. **Il messaggio che controlli**: il testo che incolli e, se lo carichi, lo screenshot. Può contenere dati personali tuoi o di altre persone, come nomi, numeri di telefono o codici. Consiglio: se il messaggio contiene il tuo PIN, una password o un codice, toglili prima di incollarlo.
 2. **Dati tecnici**: quando visiti il sito, il fornitore che lo ospita riceve il tuo indirizzo IP e il tipo di browser, come avviene per qualsiasi sito. L'indirizzo IP serve anche a limitare il numero di controlli che si possono fare in poco tempo, per evitare abusi.
 3. **Un cookie tecnico** che ricorda la lingua che hai scelto.
+4. **Le email che ci inoltri** a controlla@bufala.app: l'email intera, con il tuo indirizzo, il tuo nome e il messaggio che contiene.
 
 ## Come usiamo il messaggio
 
 - **Screenshot.** L'immagine viene rimpicciolita sul tuo dispositivo e poi letta sul nostro server per estrarne il testo. Resta in memoria solo per il tempo della lettura: non viene salvata e non viene inviata a nessun altro.
+- **Email inoltrate.** Cloudflare riceve l'email e la passa al nostro server, che trova il messaggio originale, sostituisce il tuo indirizzo e il tuo nome con altri inventati e lo controlla come un messaggio incollato. La risposta ti arriva per email da controlla@bufala.app. Non salviamo né l'email né la risposta.
 - **Pulizia del testo.** Prima dell'analisi, IBAN e numeri di carta vengono nascosti, degli indirizzi email resta solo il dominio (per esempio "@poste.it") e dei link resta solo il nome del sito. Nomi, numeri di telefono e codici restano, perché servono a riconoscere la truffa.
 - **Controlli sui link e sui numeri.** Il nostro server confronta i link e i numeri del messaggio con un elenco di siti e numeri ufficiali e di siti falsi già segnalati. Per un sito che non conosciamo chiede anche al registro dei domini quando è stato creato, perché un sito nato da pochi giorni è un segnale di truffa: al registro arriva solo il nome del sito (per esempio "esempio.xyz"), mai il messaggio né il link completo. Per i siti che finiscono in .it questa verifica non è ancora possibile. Se il messaggio contiene un link accorciato di bit.ly o is.gd, chiediamo al servizio stesso dove porta, senza aprire il sito di destinazione: a bit.ly o is.gd arriva solo il link accorciato. Per i link a siti che non conosciamo chiediamo anche a Google (servizio Web Risk) se il sito è segnalato come pericoloso: a Google arriva il link senza la parte che segue il «?», dove di solito ci sono i codici personali, mai il messaggio.
 - **Analisi con l'intelligenza artificiale.** Il testo ripulito viene inviato a **Mistral AI** (Parigi, Francia), che restituisce un'analisi. Per ogni controllo lo inviamo tre volte, perché la risposta sia più affidabile.
@@ -29,7 +32,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 ## Perché li trattiamo (base giuridica)
 
 - Per darti il controllo che hai chiesto: esecuzione di un servizio richiesto da te (art. 6, par. 1, lett. b, GDPR).
-- Per proteggere il servizio da abusi, con il limite di controlli per indirizzo IP: legittimo interesse (art. 6, par. 1, lett. f, GDPR).
+- Per proteggere il servizio da abusi, con il limite di controlli per indirizzo IP e per indirizzo email: legittimo interesse (art. 6, par. 1, lett. f, GDPR).
 
 ## A chi li affidiamo
 
@@ -38,7 +41,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 - **I registri dei domini** (per esempio Verisign per i siti .com), che ricevono solo il nome di un sito citato nel messaggio e ci dicono quando è stato creato.
 - **Bitly e is.gd**, i servizi che accorciano i link, che ricevono solo un loro link accorciato presente nel messaggio e ci dicono dove porta.
 - **Google** (servizio Web Risk di Google Cloud), che riceve i link a siti che non conosciamo, senza la parte dopo il «?», e ci dice se sono segnalati come pericolosi.
-- **Cloudflare Inc.** (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra alla casella di posta del titolare.
+- **Cloudflare Inc.** (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra alla casella di posta del titolare; riceve anche le email inoltrate a controlla@bufala.app, le passa al nostro server e ti invia la risposta.
 
 Non vendiamo né cediamo i tuoi dati a nessun altro.
 
@@ -47,6 +50,7 @@ Non vendiamo né cediamo i tuoi dati a nessun altro.
 - **Messaggio e screenshot:** solo per il tempo del controllo, pochi secondi.
 - **Presso Mistral:** fino a 30 giorni, per il controllo degli abusi.
 - **Limite di controlli:** al massimo 10 controlli ogni dieci minuti per indirizzo IP. I contatori sono tenuti da Vercel e durano dieci minuti. Noi non vediamo né salviamo il tuo indirizzo IP.
+- **Limite di controlli via email:** al massimo 10 al giorno per indirizzo. Il contatore dura due giorni presso Cloudflare ed è legato a un codice cifrato ricavato dal tuo indirizzo, non all'indirizzo stesso.
 - **Registri del fornitore di hosting:** Vercel conserva per un periodo limitato i registri tecnici delle richieste al sito, secondo le proprie regole.
 - **Cookie della lingua:** fino alla chiusura del browser.
 

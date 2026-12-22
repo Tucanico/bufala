@@ -1,10 +1,16 @@
 # Changelog
 
+## 2026-12-22 11:56 — docs(privacy): the notice covers checks by email
+
+The founder approved the lines on emails forwarded to controlla@bufala.app, now that the Worker is deployed for the founder's own tests. Both notices now say that a forwarder's address is used only to reply; that the whole forwarded email is handled; how it is checked (Cloudflare passes it to our server, the forwarder's address and name are replaced, nothing is stored); that the per-sender limit rests on legitimate interest; that Cloudflare also receives and answers these emails; and that the daily counter lasts two days at Cloudflare under a code derived from the address. `docs/legal/privacy.md` lists what is unconfirmed (whether Cloudflare keeps the emails or replies, its activity log) and what the lawyer should look at. The date stays 22 December 2026. Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
 ## 2026-12-22 11:43 — feat(email): checks by email at controlla@bufala.app, built and not yet live
 
 Phase 2's first part: people forward a suspicious email to controlla@bufala.app and get Bufala's answer back by email, which works on any phone and provider with nothing to install. Decided by the founder today: that address, replies in Italian only at first, at most 10 checks a day per sender and 300 a day in total, screenshots in emails later. A test Worker that only answered "ricevuto" showed that Cloudflare's free `message.reply()` reaches a Hotmail address (DMARC passed), so no paid email service is needed.
 
 A Cloudflare Email Worker (`email-worker/`) keeps the daily counters in Cloudflare KV, under a keyed hash of the sender's address that expires after two days, skips a repeated delivery of the same email, and posts the raw email to a private endpoint, `/api/email-check`, guarded by a secret shared with Vercel (`EMAIL_CHECK_SECRET`). The app answers only senders Cloudflare vouches for (DMARC), never auto-replies or bounces, finds the original inside a Gmail, Outlook, Apple Mail or attached forward, replaces the forwarder's address and name, checks it like a pasted message up to 20,000 characters, and writes the answer card's wording as plain text and HTML. The email reader moved from `evals/email-case.ts` into `src/lib/email/read-email.ts` (same output on all 41 real cases), and the card's wording helpers into `src/lib/check/answer-text.ts`, shared by card and email. postal-mime is now a runtime dependency. Nothing is live: the privacy notice's lines on forwarded emails wait for the founder's OK, and the setup is in the README. Tested with made-up forwards in four formats (unit), the endpoint's guards and the Worker's limits with a fake KV; the card looks unchanged at 1280, 390 and 320 px.
+
+1e3bd18
 
 ## 2026-12-22 11:20 — chore(data): Amazon's verify@amazon.it confirmed on its own page
 
