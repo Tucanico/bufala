@@ -20,7 +20,7 @@ Unreviewed data can add warnings but never remove one.
    - **officialDomains:** the site really belongs to the organisation, and every domain it uses for login or emails is listed.
    - **phones:** each number exactly as printed, meant for ordinary customers. **The ones with `shownAs` (at most two) are shown to people**, with a label such as "gratis da telefono fisso" or "a pagamento" (the wording is in `messages/*.json` under `result.phoneLabel`). Check the label is true for that number.
    - **requestsPaymentByMessage:** only if the page really says the organisation asks for payment by SMS or email, and for what.
-   - **verifyAddress:** **shown to people**, so the address must be exactly as printed, and the page must say the organisation replies to say whether a forwarded email is its own. Amazon's was not read on its page (see its `reviewNotes`): check it first.
+   - **verifyAddress:** **shown to people**, so the address must be exactly as printed, and the page must say the organisation replies to say whether a forwarded email is its own.
    - **smsSenders** and **rules:** as stated on the page.
 2. Fix or delete anything that doesn't match. If a fact isn't on the page, delete it: a missing fact is safe, a wrong one isn't.
 3. Check `names` and `brandWords`. These are our choices, not facts. They must not match ordinary words: a name like "poste" alone would also match "vai alle poste". Brand words of 5 letters or more match anywhere in a site name (`postesicurezza.com`); if one is also the start of an ordinary word, set `brandWholeOnly` (as for Iliad, whose name begins "iliade").

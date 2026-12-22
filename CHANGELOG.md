@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-22 11:20 — chore(data): Amazon's verify@amazon.it confirmed on its own page
+
+The founder opened Amazon's "Identifying a scam" page in a browser (amazon.it refuses automated reading) and confirmed verify@amazon.it, the address "Cosa fare" has shown since 10:27, which until now rested only on news reports. Amazon's review note says so, and the hand-check item is gone from TODO.md.
+
 ## 2026-12-22 11:13 — docs(privacy): the notice names Cloudflare, which forwards info@bufala.app
 
 Emails written to info@bufala.app now pass through Cloudflare Email Routing, and the notice's own rule is that every outside service is listed. Both notices now list "Cloudflare Inc. (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra alla casella di posta del titolare", asked for by the founder; the date stays 22 December 2026. Whether Cloudflare keeps anything along the way is unchecked, so the text doesn't say. For the lawyer, `docs/legal/privacy.md` now lists Cloudflare's data processing agreement and US transfer basis, and what the notice must say about people who write in (what the founder's inbox keeps, how long, on what basis). Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
+0b59843
 
 ## 2026-12-22 11:08 — chore(contact): info@bufala.app is the contact address
 
