@@ -22,7 +22,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 ## How we use the message
 
 - **Screenshots.** The image is shrunk on your device, then read on our server to extract its text. It is only held in memory while it is read: it is not stored and not sent to anyone else.
-- **Forwarded emails.** Cloudflare receives the email and passes it to our server, which finds the original message, replaces your address and name with made-up ones and checks it like a pasted message. The answer reaches you by email from controlla@bufala.app. We store neither the email nor the answer.
+- **Forwarded emails.** Cloudflare receives the email and passes it to our server, which finds the original message, replaces your address and name with made-up ones and checks it like a pasted message. If you send screenshots instead of forwarding an email, our server reads them like those uploaded on the site, without storing them. The answer reaches you by email from controlla@bufala.app. We store neither the email nor the answer.
 - **Cleaning the text.** Before the analysis, IBANs and card numbers are hidden, email addresses keep only their domain (for example "@poste.it") and links keep only the site name. Names, phone numbers and codes stay, because they help recognise a scam.
 - **Checks on links and numbers.** Our server compares the message's links and numbers with a list of official sites and numbers and of fake sites already reported. For a site we don't know, it also asks the domain registry when the site was created, because a site only days old is a sign of a scam: the registry receives only the site name (for example "esempio.xyz"), never the message or the full link. For sites ending in .it this check isn't possible yet. If the message contains a bit.ly or is.gd short link, we ask that service where it leads, without opening the destination site: bit.ly or is.gd receives only the short link. For links to sites we don't know, we also ask Google (its Web Risk service) whether the site is reported as dangerous: Google receives the link without the part after the "?", where personal codes usually sit, never the message.
 - **Analysis by artificial intelligence.** The cleaned text is sent to **Mistral AI** (Paris, France), which returns an analysis. For each check we send it three times, to make the answer more reliable.
@@ -37,7 +37,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 ## Who we entrust it to
 
 - **Vercel Inc.** (United States), which hosts the site. Messages are checked on its servers in Frankfurt, Germany.
-- **Mistral AI SAS** (France), which analyses the cleaned text. Mistral may keep it for up to 30 days for abuse monitoring.
+- **Mistral AI SAS** (France), which analyses the cleaned text. Mistral may keep it for a limited period for abuse monitoring.
 - **Domain registries** (for example Verisign for .com sites), which receive only the name of a site mentioned in the message and tell us when it was created.
 - **Bitly and is.gd**, the link-shortening services, which receive only one of their own short links found in the message and tell us where it leads.
 - **Google** (the Web Risk service of Google Cloud), which receives links to sites we don't know, without the part after the "?", and tells us whether they are reported as dangerous.
@@ -48,10 +48,10 @@ We don't sell or pass your data to anyone else.
 ## How long
 
 - **Message and screenshot:** only for the duration of the check, a few seconds.
-- **At Mistral:** up to 30 days, for abuse monitoring.
+- **At Mistral:** for a limited period, for abuse monitoring.
 - **Check limit:** at most 10 checks every ten minutes per IP address. The counters are kept by Vercel and last ten minutes. We neither see nor store your IP address.
 - **Email check limit:** at most 10 a day per address. The counter lasts two days at Cloudflare and is tied to an encrypted code derived from your address, not to the address itself.
-- **Hosting logs:** Vercel keeps technical logs of requests to the site for a limited period, under its own rules.
+- **Hosting logs:** Vercel keeps technical logs of requests to the site for one hour.
 - **Language cookie:** until you close the browser.
 
 ## Cookies

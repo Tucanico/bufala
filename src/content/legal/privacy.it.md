@@ -22,7 +22,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 ## Come usiamo il messaggio
 
 - **Screenshot.** L'immagine viene rimpicciolita sul tuo dispositivo e poi letta sul nostro server per estrarne il testo. Resta in memoria solo per il tempo della lettura: non viene salvata e non viene inviata a nessun altro.
-- **Email inoltrate.** Cloudflare riceve l'email e la passa al nostro server, che trova il messaggio originale, sostituisce il tuo indirizzo e il tuo nome con altri inventati e lo controlla come un messaggio incollato. La risposta ti arriva per email da controlla@bufala.app. Non salviamo né l'email né la risposta.
+- **Email inoltrate.** Cloudflare riceve l'email e la passa al nostro server, che trova il messaggio originale, sostituisce il tuo indirizzo e il tuo nome con altri inventati e lo controlla come un messaggio incollato. Se al posto di un'email inoltrata ci mandi degli screenshot, li leggiamo sul nostro server come quelli caricati sul sito, senza salvarli. La risposta ti arriva per email da controlla@bufala.app. Non salviamo né l'email né la risposta.
 - **Pulizia del testo.** Prima dell'analisi, IBAN e numeri di carta vengono nascosti, degli indirizzi email resta solo il dominio (per esempio "@poste.it") e dei link resta solo il nome del sito. Nomi, numeri di telefono e codici restano, perché servono a riconoscere la truffa.
 - **Controlli sui link e sui numeri.** Il nostro server confronta i link e i numeri del messaggio con un elenco di siti e numeri ufficiali e di siti falsi già segnalati. Per un sito che non conosciamo chiede anche al registro dei domini quando è stato creato, perché un sito nato da pochi giorni è un segnale di truffa: al registro arriva solo il nome del sito (per esempio "esempio.xyz"), mai il messaggio né il link completo. Per i siti che finiscono in .it questa verifica non è ancora possibile. Se il messaggio contiene un link accorciato di bit.ly o is.gd, chiediamo al servizio stesso dove porta, senza aprire il sito di destinazione: a bit.ly o is.gd arriva solo il link accorciato. Per i link a siti che non conosciamo chiediamo anche a Google (servizio Web Risk) se il sito è segnalato come pericoloso: a Google arriva il link senza la parte che segue il «?», dove di solito ci sono i codici personali, mai il messaggio.
 - **Analisi con l'intelligenza artificiale.** Il testo ripulito viene inviato a **Mistral AI** (Parigi, Francia), che restituisce un'analisi. Per ogni controllo lo inviamo tre volte, perché la risposta sia più affidabile.
@@ -37,7 +37,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 ## A chi li affidiamo
 
 - **Vercel Inc.** (Stati Uniti), che ospita il sito. Il controllo dei messaggi avviene sui suoi server di Francoforte, in Germania.
-- **Mistral AI SAS** (Francia), che analizza il testo ripulito. Mistral può conservarlo fino a 30 giorni per controllare gli abusi.
+- **Mistral AI SAS** (Francia), che analizza il testo ripulito. Mistral può conservarlo per un periodo limitato per controllare gli abusi.
 - **I registri dei domini** (per esempio Verisign per i siti .com), che ricevono solo il nome di un sito citato nel messaggio e ci dicono quando è stato creato.
 - **Bitly e is.gd**, i servizi che accorciano i link, che ricevono solo un loro link accorciato presente nel messaggio e ci dicono dove porta.
 - **Google** (servizio Web Risk di Google Cloud), che riceve i link a siti che non conosciamo, senza la parte dopo il «?», e ci dice se sono segnalati come pericolosi.
@@ -48,10 +48,10 @@ Non vendiamo né cediamo i tuoi dati a nessun altro.
 ## Per quanto tempo
 
 - **Messaggio e screenshot:** solo per il tempo del controllo, pochi secondi.
-- **Presso Mistral:** fino a 30 giorni, per il controllo degli abusi.
+- **Presso Mistral:** per un periodo limitato, per il controllo degli abusi.
 - **Limite di controlli:** al massimo 10 controlli ogni dieci minuti per indirizzo IP. I contatori sono tenuti da Vercel e durano dieci minuti. Noi non vediamo né salviamo il tuo indirizzo IP.
 - **Limite di controlli via email:** al massimo 10 al giorno per indirizzo. Il contatore dura due giorni presso Cloudflare ed è legato a un codice cifrato ricavato dal tuo indirizzo, non all'indirizzo stesso.
-- **Registri del fornitore di hosting:** Vercel conserva per un periodo limitato i registri tecnici delle richieste al sito, secondo le proprie regole.
+- **Registri del fornitore di hosting:** Vercel conserva per un'ora i registri tecnici delle richieste al sito.
 - **Cookie della lingua:** fino alla chiusura del browser.
 
 ## Cookie
