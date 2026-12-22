@@ -4,9 +4,13 @@
 
 The privacy notice had sentences unconfirmed since November, so the providers' public pages were checked and the findings, with sources, written into `docs/legal/privacy.md`. Frankfurt is confirmed on the live site. Mistral's own pages give no period for keeping data for abuse monitoring ("30 days" appears only elsewhere), so the notice now says "per un periodo limitato". Bufala is on Vercel's Hobby plan, where request logs are kept one hour, which the notice now says. A sentence covers screenshots sent by email (read on our server like those uploaded on the site, never stored). Approved by the founder. Two findings are for the lawyer and in the TODO: Vercel's data processing agreement covers only Pro and Enterprise, so Hobby has none, and the Google company behind the Cloud billing account is to be checked. Mistral may train on data from free use, which makes moving Bufala's own Mistral organisation to pay-as-you-go with training off (TODO) more pressing.
 
+3d796c4
+
 ## 2026-12-22 16:08 — feat(email): screenshots sent by email are read and checked
 
 Scams often arrive as SMS or WhatsApp messages, which can't be forwarded as an email, so checks by email answered "nothing to check" to a screenshot. Now an email with no forwarded original but with images gets them read by the same server-side reader as the site's screenshots: JPEG, PNG or WebP up to 3 MB, at most the three largest (screenshots are bigger than logos and signature icons), in the order they were attached, held in memory only. Their text is checked with the person's own words ("è vero?"), as typed text next to a screenshot is on the site, and the person's address and name are replaced in it too. A forwarded email's own images (logos, banners) are not read. Images with no readable text and nothing else get a new notice, in both languages: "Non riusciamo a leggere il testo nell'immagine. Prova con uno screenshot più nitido (JPG o PNG), oppure incolla il testo su bufala.app." Tests use a stand-in reader, and one runs the real reader on a made-up SMS screenshot sent as an attachment. An email over 4 MB still gets the "too big" notice before reaching the app, which a large photo can exceed.
+
+e40d3c9
 
 ## 2026-12-22 15:51 — feat(email): replies in English for people whose mail program is in English
 
