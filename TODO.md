@@ -12,9 +12,6 @@
 - An alert when checks start failing: today errors only sit in Vercel's logs
 - A full script policy (CSP `script-src`): with Next.js it needs a per-request nonce, which turns off static rendering; decide whether it's worth it. It must also allow the inline script in the page head that keeps Chrome's install offer (`src/app/[locale]/install-offer.ts`), by nonce or hash
 
-## Undecided
-- Redis queue for link checks: proposed to skip until forwarding arrives
-
 ## Phase 2
 - Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with Hotmail forwards only. Left: test forwards from Gmail and from Apple Mail on a phone
 - Checks by email, later: replies in English; screenshots attached to an email

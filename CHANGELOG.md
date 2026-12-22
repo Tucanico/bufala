@@ -4,6 +4,8 @@
 
 Checks by email work since today, but nothing on the site said so; the founder asked for the address on the site and in the answer card. The home page now has a line under the form ("Ti è arrivata un'email sospetta? Puoi anche inoltrarla a controlla@bufala.app: ti rispondiamo per email."), "Come funziona" one under the steps for checking a message, and the answer card one after the reminder ("La prossima volta, un'email sospetta puoi anche inoltrarla a controlla@bufala.app."). The address is bold and selected whole with one tap, to copy it. The English texts say the reply is in Italian for now. The card's line is not read aloud, like the disclaimer: an address is no use heard, and the read-aloud test wants the reminder to be the last thing said. Checked at 1280, 390 and 320 px in Italian and English; no sideways scroll.
 
+4b64a68
+
 ## 2026-12-22 13:27 — fix(check): a genuine code that says how long it stays valid stays 🟠
 
 The 12:55 run left two made-up cases failing, and the founder asked to fix both. Telling the model that a code's validity ("valid for a few minutes") isn't urgency and that a role or department isn't a company name fixed the first for the made-up codes but not the second, and two borderline real emails (a Verisure ad and a dating spam) then came back ⚪ in 2 of 3 runs. Both prompt lines were dropped, so the model reads messages exactly as in 0d505e8. Instead `decideVerdict` keeps a code plus urgency at 🟠 when the message asks for nothing; asking for anything, or a third sign, still gives 🔴. Codes from Italian generic senders ("Servizio Clienti", "Area Riservata") stay 🟠 for now, as the founder decided: those two cases now accept 🟠 or 🔴, and still fail at ⚪.
