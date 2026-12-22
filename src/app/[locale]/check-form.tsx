@@ -12,7 +12,6 @@ import {
 import { Link } from "@/i18n/navigation";
 import { MAX_MESSAGE_LENGTH } from "@/lib/check/limits";
 import { checkMessageAction } from "./actions";
-import { AskFamily } from "./ask-family";
 import { CheckResultCard, VerdictLegend } from "./check-result";
 import { forwardAddress } from "./forward-address";
 import { Icon } from "./icons";
@@ -238,14 +237,7 @@ function CheckRound({
 
       <div>
         <div aria-live="polite" ref={answerRef} className="scroll-mt-4">
-          {result ? (
-            <CheckResultCard
-              result={result}
-              askFamily={<AskFamily verdict={result.verdict} message={message} screenshot={screenshot?.blob ?? null} />}
-            />
-          ) : (
-            <VerdictLegend />
-          )}
+          {result ? <CheckResultCard result={result} /> : <VerdictLegend />}
         </div>
         {result && checkAnother}
       </div>
