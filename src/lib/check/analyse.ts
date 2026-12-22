@@ -32,6 +32,9 @@ export type CheckResult = {
   officialPhones?: { number: string; label: PhoneLabel }[];
   // The organisation a look-alike site imitates.
   imitatedName?: string;
+  // Only from a reviewed entry: the address that tells whether a forwarded
+  // email is the organisation's own, shown in "What to do".
+  verifyAddress?: { organisationId: string; address: string };
   // Set when a payment request may be genuine (see facts.ts): the answer says
   // this organisation really can ask, and to check on its site first.
   genuinePaymentFrom?: string;
@@ -187,10 +190,16 @@ export async function analyseMessage(
       organisationName: organisation?.name,
       officialPhones: shownPhones(organisation),
       imitatedName: facts.imitated?.name,
+      verifyAddress: shownVerifyAddress(organisation),
       genuinePaymentFrom: facts.paymentMayBeGenuine ? organisation?.name : undefined,
       webRiskThreats: facts.webRiskThreats?.length ? facts.webRiskThreats : undefined,
     },
   };
+}
+
+function shownVerifyAddress(organisation: Organisation | null) {
+  if (!organisation?.reviewed || !organisation.verifyAddress) return undefined;
+  return { organisationId: organisation.id, address: organisation.verifyAddress.address };
 }
 
 // Never from an unreviewed entry: a wrong number here could send someone to a scammer.

@@ -15,6 +15,7 @@ test("every fact's source is on the organisation's own site", () => {
       ...organisation.smsSenders,
       ...organisation.rules,
       ...(organisation.requestsPaymentByMessage ? [organisation.requestsPaymentByMessage] : []),
+      ...(organisation.verifyAddress ? [organisation.verifyAddress] : []),
     ];
     for (const fact of facts) {
       const host = new URL(fact.source).hostname;

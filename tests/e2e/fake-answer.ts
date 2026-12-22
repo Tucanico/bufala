@@ -36,4 +36,14 @@ export const ANSWERS = {
     ok: true,
     result: { verdict: "no_signs", reasons: [], sender: "family" },
   },
+  amazon: {
+    ok: true,
+    result: {
+      verdict: "suspicious",
+      reasons: ["link_to_act"],
+      sender: "courier",
+      organisationName: "Amazon",
+      verifyAddress: { organisationId: "amazon", address: "verify@amazon.it" },
+    },
+  },
 } satisfies Record<string, CheckOutcome>;

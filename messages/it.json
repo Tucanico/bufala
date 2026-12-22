@@ -201,6 +201,7 @@
     "lookalikeOf": "Il link porta a un sito che imita {name}, ma non è il suo sito ufficiale.",
     "safeStepOfficial": "Chiama {name} {count, plural, one {al numero ufficiale} other {ai numeri ufficiali}} {phones}, oppure apri tu la sua app o il suo sito. Non usare link o numeri del messaggio.",
     "phoneOr": "o",
+    "verifyAddress": "{id, select, amazon {Se è un'email, puoi inoltrarla a {address}: Amazon ti risponde se l'ha mandata davvero. Oppure apri tu l'app Amazon e guarda nel Centro messaggi: se il messaggio non c'è, non è di Amazon.} other {Se è un'email, puoi inoltrarla a {address}: {name} ti risponde se l'ha mandata davvero.}}",
     "phoneLabel": {
       "free": "gratis",
       "card_block": "per bloccare la carta",

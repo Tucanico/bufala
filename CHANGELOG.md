@@ -1,10 +1,18 @@
 # Changelog
 
+## 2026-12-22 10:27 — feat(check): a message about Amazon says where to forward an email
+
+Amazon replies to a forwarded email to say whether it really sent it. "Cosa fare" for a message about Amazon now adds, under the usual advice: "Se è un'email, puoi inoltrarla a verify@amazon.it: Amazon ti risponde se l'ha mandata davvero. Oppure apri tu l'app Amazon e guarda nel Centro messaggi: se il messaggio non c'è, non è di Amazon." The address is a new fact on the organisation (`verifyAddress`), shown only from a reviewed entry, like the phone numbers: a wrong address would send someone's email to a stranger. Other organisations can get one later with a shorter, general sentence.
+
+The address was not read on Amazon's own page, which refuses automated reading. Italian news reports from early December give verify@amazon.it, while Amazon's US news gives verify@amazon.com; the founder decided to use the Italian one today, and a TODO item asks for a hand check of the amazon.it page. The Centro messaggi sentence rests on Amazon's rule already reviewed on 2026-11-24 ("Se l'email non appare nel Centro Messaggi, significa che non è stata inviata da Amazon"). Seen at 1280, 390 and 320 px in Italian and English; no sideways scroll.
+
 ## 2026-12-10 16:35 — test(eval): real-email case names hide your details too
 
 Each case's name was made from the email's file name, which is usually the subject and can hold your address or name ("{you@…}, congratulazioni!"). The texts were already cleaned, but the names weren't, so a name could carry them into `cases.json` and `last-run.txt`. The converter now makes the name itself, after the same replacements as the text (`email-case.ts`). A name that held nothing personal stays the same, so verdicts edited by hand are kept.
 
 The paid run of all 41 real emails, the same day: 41 of 41 as expected. The one genuine email is ⚪ on all three answers, and the three with a disguised link are 🔴 with the new sign. 5 cases gave different colours across their three answers; 4 of them were also split in the first check of these emails earlier today.
+
+7f1fb22
 
 ## 2026-12-10 16:27 — feat(check): a link that hides its address gives 🔴
 

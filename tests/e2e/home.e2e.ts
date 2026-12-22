@@ -143,3 +143,15 @@ test("a warning from Google credits it and links a page about the threat; ours d
   await check(page, "scam");
   await expect(page.getByRole("link", { name: "Advisory provided by Google" })).toHaveCount(0);
 });
+
+test("a message about Amazon says where to forward an email and to look in Centro messaggi", async ({ page }) => {
+  await check(page, "amazon");
+  await expect(
+    page.getByText("Se è un'email, puoi inoltrarla a verify@amazon.it: Amazon ti risponde se l'ha mandata davvero. Oppure apri tu l'app Amazon e guarda nel Centro messaggi"),
+  ).toBeVisible();
+  expect(await pageWidth(page)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  await page.unrouteAll();
+  await check(page, "suspicious");
+  await expect(page.getByText("puoi inoltrarla a")).toHaveCount(0);
+});

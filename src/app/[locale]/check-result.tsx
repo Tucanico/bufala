@@ -212,6 +212,20 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
                     : t(`safeStep.${result.sender}`)}
                 </p>
               </div>
+              {result.organisationName && result.verifyAddress && (
+                <div className={`mt-3 ${ROW} [overflow-wrap:anywhere]`}>
+                  <span className={`${DOT} bg-ok/12 text-ok`}>
+                    <Icon name="mail" className="size-[1.1rem]" />
+                  </span>
+                  <p>
+                    {t("verifyAddress", {
+                      id: result.verifyAddress.organisationId,
+                      name: result.organisationName,
+                      address: result.verifyAddress.address,
+                    })}
+                  </p>
+                </div>
+              )}
             </section>
           )}
         </div>

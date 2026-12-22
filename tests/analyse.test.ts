@@ -97,6 +97,15 @@ test("an unreviewed organisation's number is never shown", async () => {
   expect(outcome.ok && outcome.result.officialPhones).toBeUndefined();
 });
 
+test("a reviewed organisation's address for checking an email is shown, an unreviewed one's never", async () => {
+  const check = (text: string) => analyseMessage(text, async () => scamReply, (t) => findFacts(t, ORGANISATIONS, PREMIUM));
+  const reviewed = await check("ParcelCo: il tuo pacco è fermo, conferma l'indirizzo");
+  expect(reviewed.ok && reviewed.result.verifyAddress).toEqual({ organisationId: "parcels", address: "verifica@parcelco.test" });
+  const unreviewed = await check("Amazon: il tuo ordine è stato sospeso");
+  expect(unreviewed.ok && unreviewed.result.organisationName).toBe("Amazon");
+  expect(unreviewed.ok && unreviewed.result.verifyAddress).toBeUndefined();
+});
+
 test("a payment request on the organisation's own site is a warning, not a scam", async () => {
   const payReply = { ...scamReply, claimed_sender: "courier", requested_actions: ["pay", "click_link"], pressure: "high", warning_signs: ["asks_for_payment", "urgency", "link_to_act"], verdict: "scam" };
   const outcome = await analyseMessage(

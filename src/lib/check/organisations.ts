@@ -50,6 +50,10 @@ export type Organisation = {
   // (DHL for customs duties). Only set when its site says so.
   requestsPaymentByMessage?: Sourced<{ quote: string }>;
   smsSenders: Sourced<{ name: string }>[];
+  // An address the organisation answers: forward it a doubtful email and it
+  // replies whether it sent it. Shown in "What to do" only from a reviewed
+  // entry, since a wrong address would send someone's email to a stranger.
+  verifyAddress?: Sourced<{ address: string }>;
   rules: Sourced<{ quote: string }>[];
   // What whoever collected the facts wasn't sure about, for the reviewer.
   reviewNotes: string[];

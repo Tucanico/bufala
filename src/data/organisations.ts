@@ -10,6 +10,7 @@ const ON_24 = "2026-11-24";
 const REVIEWED_24 = { by: "Jacopo Lombardo", on: ON_24 };
 const ON_DEC_3 = "2026-12-03";
 const REVIEWED_DEC_3 = { by: "Jacopo Lombardo", on: ON_DEC_3 };
+const ON_DEC_22 = "2026-12-22";
 const REVIEWED = { by: "Jacopo Lombardo", on: ON_20 };
 
 const POSTE_CALL = "https://www.poste.it/assistenza/chiamaci";
@@ -64,6 +65,7 @@ const AMAZON_FAKE_EMAIL = "https://www.amazon.it/gp/help/customer/display.html?n
 const AMAZON_SCAMS = "https://www.amazon.it/gp/help/customer/display.html?nodeId=TapjnwRvIRtlgyLPSl";
 const AMAZON_SMS = "https://www.amazon.it/gp/help/customer/display.html?nodeId=T2W6VB0DExBF3oyVvx";
 const AMAZON_PHONE = "https://www.amazon.it/gp/help/customer/display.html?nodeId=T3rnIphp327SSKYl8e";
+const AMAZON_IDENTIFY_SCAM = "https://www.amazon.it/gp/help/customer/display.html?nodeId=G4YFYCCNUSENA23B";
 
 const ON_11 = "2026-11-11";
 const GLS_SECURITY = "https://gls-group.com/IT/it/gls-informa/sicurezza/";
@@ -566,6 +568,7 @@ export const ORGANISATIONS: Organisation[] = [
     ],
     phones: [],
     smsSenders: [],
+    verifyAddress: { address: "verify@amazon.it", source: AMAZON_IDENTIFY_SCAM, checked: ON_DEC_22 },
     rules: [
       { quote: "Amazon non ti chiederà mai tramite messaggio di testo di fornire informazioni personali, dettagli di pagamento, codici di buoni regalo […]", source: AMAZON_SMS, checked: ON },
       { quote: "Amazon non ti chiederà mai tramite messaggio di testo […] di chiamare un numero di telefono.", source: AMAZON_SMS, checked: ON },
@@ -575,7 +578,7 @@ export const ORGANISATIONS: Organisation[] = [
     reviewNotes: [
       "Amazon prints no customer-service phone number; it is reached through the Servizio clienti hub on amazon.it. So \"What to do\" keeps the general advice.",
       "Typed as \"courier\", because Amazon messages are about orders and deliveries and that advice (check on the shop's site yourself) fits.",
-      "Amazon offers a check of its own: \"Verifica una chiamata o un messaggio\" on account-status.amazon.it, and forwarding to verify@amazon.it. Could be added to the advice later.",
+      "verify@amazon.it (forward a doubtful email; Amazon replies whether it sent it) was NOT read on Amazon's page: amazon.it refuses automated reading. On 2026-12-22 it was confirmed only by Italian news reports (SmartWorld, early December 2026) and a search summary of the \"Identifying a scam\" page; Amazon's US news names verify@amazon.com instead. Added to \"What to do\" at the founder's decision the same day. Read that page by hand at the next check. The line's second sentence (look in Centro messaggi) rests on the Message Center rule below. Amazon also offers Alexa per lo Shopping in its app, and in November a \"Verifica una chiamata o un messaggio\" page on account-status.amazon.it; neither is in the advice.",
       "Automated reading gets HTTP 503, so the four help pages were read by hand in a browser on 2026-11-24, where Amazon showed them in English. Confirmed: the three domains (\"Legitimate Amazon websites contain 'Amazon.it'\", a link example on www.amazon.com, \"All official Amazon job postings can be found at Amazon.jobs\"), that no page prints a phone number, and the meaning of the four rules (\"Amazon will never ask you via text message to provide personal information, payment details, gift card codes, or call a phone number.\"; \"legitimate Amazon representatives will never ask for OTP codes over the phone\"; \"If the email doesn't appear in Message Center, then it wasn't sent by Amazon\"). Their Italian wording is as read on 2026-11-07.",
     ],
     reviewed: REVIEWED_24,
