@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-24 09:11 — feat(how-it-works): Come funziona puts forwarding an email first, as the home page does
+
+The founder asked for Come funziona in the same order as the new home page. It now opens with the same card (`ForwardByEmail`, shared, so the two pages can't drift apart): the address and the three steps for forwarding an email. The four steps for pasting follow, retitled "Come controllare un SMS o un messaggio WhatsApp" ("How to check a text or a WhatsApp message"). The email line that closed those steps is gone with its texts, since the card says it first. Checked at 1280, 390 and 320 px.
+
 ## 2026-12-24 09:08 — feat(home): forwarding an email comes first on the home page
 
 The founder sees checks by email as Bufala's main feature: a forwarded email carries the real address behind each link and the sender's address, which pasting the text loses. The home page now opens, under its title, with a card: "È un'email? Inoltrala a:", controlla@bufala.app in large type (one tap selects it all, and on a narrow phone it breaks after the "@", not inside "bufala.app"), three steps (open the email and tap «Inoltra», put this address as the recipient and send, the reply arrives by email a few seconds later) and a line saying screenshots of an SMS or a chat work too. The paste form follows, unchanged, under "È un SMS o un messaggio WhatsApp?", since those can't be forwarded as an email and pasting them loses nothing. The small email line under the trust chips, which the card repeats, is gone with its texts. On a phone the form now starts below the first screen. Checked at 1280, 390 and 320 px, light and dark, in Italian and English. Come funziona still lists pasting first; its order is a separate decision.
+
+dfdc85a
 
 ## 2026-12-22 16:14 — docs(privacy): the notice says what the providers confirm, and covers screenshots by email
 

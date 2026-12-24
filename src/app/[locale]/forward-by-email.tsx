@@ -6,12 +6,13 @@ import { Icon } from "./icons";
 // 2026-12-24): a forwarded email carries the real address behind each link and
 // the sender's address, which pasting the text loses. SMS and WhatsApp
 // messages, which can't be forwarded as an email, go in the form below it.
-export function ForwardByEmail() {
+// Come funziona shows the same card first, so the two pages say the same.
+export function ForwardByEmail({ className = "mt-6" }: { className?: string }) {
   const t = useTranslations("home.email");
   const [local, domain] = CHECK_EMAIL.split("@");
 
   return (
-    <section className="card mt-6 p-5 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-8 lg:p-6">
+    <section className={`card p-5 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-8 lg:p-6 ${className}`}>
       <div>
         <h2 className="flex items-center gap-2 font-display text-[1.25rem] font-extrabold leading-tight">
           <Icon name="mail" className="size-[1.3rem] shrink-0 text-brand" />

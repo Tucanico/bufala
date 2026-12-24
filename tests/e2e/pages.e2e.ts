@@ -13,12 +13,12 @@ test("the disclaimer has its English address", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "When in doubt" })).toBeVisible();
 });
 
-test("the how-it-works page explains checking, the three answers and installing", async ({ page }) => {
+test("the how-it-works page explains forwarding, checking, the three answers and installing", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Come funziona" }).click();
   await expect(page).toHaveURL(/\/come-funziona$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Come funziona");
-  for (const name of ["Come controllare un messaggio", "Le tre risposte possibili", "Metti Bufala sul telefono"]) {
+  for (const name of [/Inoltrala a/, "Come controllare un SMS o un messaggio WhatsApp", "Le tre risposte possibili", "Metti Bufala sul telefono"]) {
     await expect(page.getByRole("heading", { name })).toBeVisible();
   }
   await page.getByRole("main").getByRole("link", { name: "Controlla un messaggio" }).click();

@@ -20,14 +20,13 @@
     "title": "How it works",
     "intro": "Bufala checks a message in a few seconds. Here is how to use it, what it checks and how to put it on your phone.",
     "use": {
-      "title": "How to check a message",
+      "title": "How to check a text or a WhatsApp message",
       "steps": {
         "copy": "Copy the message you received: press and hold it, then choose “Copy”. Don't open any link in it.",
         "paste": "Open Bufala and press “Paste”. If you can't copy the message, upload a screenshot, which is a picture of your screen.",
         "check": "Press “Check the message” and wait a few seconds.",
         "read": "Read the answer: it tells you what we noticed and what to do. If you'd rather hear it, press “Listen to the answer”."
-      },
-      "byEmail": "You can also forward an email to <b>{address}</b>: the answer reaches you by email a few seconds later, with the same checks."
+      }
     },
     "checks": {
       "title": "What Bufala checks",
