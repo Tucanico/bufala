@@ -3,6 +3,7 @@ import { POST } from "../src/app/api/health/route";
 import { findFailures } from "../src/lib/health";
 
 const SECRET = "test-secret";
+const USAGE = { USAGE_D1_ACCOUNT_ID: "acc", USAGE_D1_DATABASE_ID: "db", USAGE_D1_TOKEN: "tok" };
 const call = (authorization: string) =>
   POST(new Request("https://bufala.app/api/health", { method: "POST", headers: { authorization } }));
 
@@ -23,7 +24,13 @@ describe("the health endpoint", () => {
     vi.stubEnv("EMAIL_CHECK_SECRET", SECRET);
     vi.stubEnv("MISTRAL_API_KEY", "m");
     vi.stubEnv("WEB_RISK_API_KEY", "w");
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response("{}", { status: url.includes("mistral") ? 200 : 403 })));
+    for (const [key, value] of Object.entries(USAGE)) vi.stubEnv(key, value);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.includes("webrisk") ? new Response("{}", { status: 403 }) : Response.json({ success: true }),
+      ),
+    );
     expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ failing: [{ part: "web_risk", error: "http_403" }] });
   });
 });
@@ -35,21 +42,40 @@ describe("the probes", () => {
       if (String(url).includes("mistral")) throw timeout;
       throw new TypeError("fetch failed");
     }) as unknown as typeof fetch;
-    expect(await findFailures(fetcher, { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w" })).toEqual([
+    expect(await findFailures(fetcher, { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w", ...USAGE })).toEqual([
       { part: "mistral", error: "timeout" },
       { part: "web_risk", error: "unreachable" },
+      { part: "usage", error: "unreachable" },
     ]);
     expect(await findFailures(fetcher, {})).toEqual([
       { part: "mistral", error: "missing_api_key" },
       { part: "web_risk", error: "missing_api_key" },
+      { part: "usage", error: "not_set_up" },
     ]);
   });
 
   test("Mistral is asked for one token, and Web Risk only about bufala.app", async () => {
-    const fetcher = vi.fn(async () => new Response("{}")) as unknown as typeof fetch;
-    expect(await findFailures(fetcher, { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w" })).toEqual([]);
-    const [[, mistral], [webRisk]] = vi.mocked(fetcher).mock.calls as unknown as [[string, RequestInit], [string]];
+    const fetcher = vi.fn(async () => Response.json({ success: true })) as unknown as typeof fetch;
+    expect(await findFailures(fetcher, { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w", ...USAGE })).toEqual([]);
+    const [[, mistral], [webRisk], [usageUrl, usage]] = vi.mocked(fetcher).mock.calls as unknown as [
+      [string, RequestInit],
+      [string],
+      [string, RequestInit],
+    ];
     expect(JSON.parse(String(mistral.body))).toMatchObject({ max_tokens: 1, messages: [{ role: "user", content: "ok" }] });
     expect(new URL(webRisk).searchParams.get("uri")).toBe("https://bufala.app/");
+    expect(usageUrl).toBe("https://api.cloudflare.com/client/v4/accounts/acc/d1/database/db/query");
+    // Reads, and never writes, the counts.
+    expect(JSON.parse(String(usage.body))).toEqual({ sql: "SELECT 1 FROM checks LIMIT 1" });
+  });
+
+  test("the usage database fails on a refused token, and on a query that fails inside a 200 answer", async () => {
+    const env = { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w", ...USAGE };
+    const answer = (usage: Response) =>
+      vi.fn(async (url: RequestInfo | URL) => (String(url).includes("cloudflare") ? usage : new Response("{}"))) as unknown as typeof fetch;
+    expect(await findFailures(answer(Response.json({ success: false }, { status: 403 })), env)).toEqual([{ part: "usage", error: "http_403" }]);
+    expect(await findFailures(answer(Response.json({ success: false, errors: [{ message: "no such table: checks" }] })), env)).toEqual([
+      { part: "usage", error: "query_failed" },
+    ]);
   });
 });

@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-24 09:54 — feat(alerts): the hourly check covers the usage database
+
+Counting fails silently by design, so a revoked token or a wrong ID would lose counts for grant reports without anyone noticing; the founder agreed to an alert. The hourly check behind `/api/health` now also reads one row of the counts (`SELECT 1 FROM checks LIMIT 1`, never a write), and reports `http_<status>`, `query_failed` (D1 reports a failed query inside a 200 answer), `timeout`, `unreachable` or `not_set_up`. Its alert has its own subject, "Bufala: checks aren't being counted", and says that checks still work, since the general text says they fail too; it lists what each code usually means. The query was run on the real database first (read-only). The new text lives in the Worker, so it needs a redeploy; until then a counting failure would arrive with the general text.
+
 ## 2026-12-24 09:37 — feat(usage): checks are counted per day, channel and colour, for grant reports
 
 Grant reports need to say how many people Bufala helped, and nothing was counted. The founder chose usage numbers now and the "Was this answer right?" feedback later. Each check with an answer now adds one to a row for its day (Italian time), channel (site or email) and colour, in a Cloudflare D1 database created with the EU jurisdiction: Cloudflare already handles Bufala's email, D1 is free up to 100,000 writes a day, and it keeps rows until they're deleted, which a report covering a year needs. Vercel's own analytics has no custom events on Hobby, Cloudflare's analytics store keeps 3 months of sampled data, KV allows 1,000 writes a day, Plausible costs about $19 a month to split by colour, and Supabase would be a new provider whose free projects pause after a quiet week. No message, address, IP or time finer than the day is stored, and there are no cookies. Site checks are counted after the answer is sent, email checks before the reply goes back; a failed count never costs an answer. Nothing is counted until the founder creates the database and a D1-only token and sets three variables on Vercel (README). `npm run usage` reads the totals by month or by day. The queries were run against SQLite (D1's engine) before wiring them in; the report script itself runs only once the database exists. The privacy notice, approved by the founder, now says what is counted instead of "Non usiamo pubblicità, statistiche…": a line in the summary, an item in the data list, the Cloudflare line and a retention line ("finché serve per i resoconti a chi finanzia Bufala"), dated 24 December 2026.
+
+01a1a63
 
 ## 2026-12-24 09:11 — feat(how-it-works): Come funziona puts forwarding an email first, as the home page does
 

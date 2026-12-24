@@ -67,7 +67,7 @@ Limits (in `email-worker/src/limits.js`): 10 checks a day per sender, then one n
 
 ### Alerts
 
-The Worker emails the founder when email checks fail (counters, the app refusing or unreachable, a reply refused), and every hour it asks the app's `/api/health` (same secret) whether Mistral and Web Risk still answer. At most one email a day for each problem. How it works: [docs/how-it-works.md](docs/how-it-works.md#alerts).
+The Worker emails the founder when email checks fail (counters, the app refusing or unreachable, a reply refused), and every hour it asks the app's `/api/health` (same secret) whether Mistral, Web Risk and the usage database still answer. At most one email a day for each problem. How it works: [docs/how-it-works.md](docs/how-it-works.md#alerts).
 
 1. `npx wrangler@4.176.2 secret put ALERT_TO -c email-worker/wrangler.jsonc`, with the inbox info@bufala.app forwards to. On Cloudflare's free plan the Worker can only send to verified addresses (Email > Email Routing > Destination addresses), and that one already is.
 2. Push the app (for `/api/health`), then deploy the Worker (step 5 above).

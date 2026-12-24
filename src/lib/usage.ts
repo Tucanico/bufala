@@ -18,7 +18,16 @@ export function italianDay(now: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-type Options = { fetcher?: typeof fetch; env?: Record<string, string | undefined>; now?: Date };
+type Env = Record<string, string | undefined>;
+type Options = { fetcher?: typeof fetch; env?: Env; now?: Date };
+
+// Where the queries go and the token that may make them, or null while the
+// three variables aren't all set. Shared with the hourly check (health.ts).
+export function usageDatabase(env: Env): { url: string; token: string } | null {
+  const { USAGE_D1_ACCOUNT_ID: account, USAGE_D1_DATABASE_ID: database, USAGE_D1_TOKEN: token } = env;
+  if (!account || !database || !token) return null;
+  return { url: `https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database}/query`, token };
+}
 
 // Never throws: a lost count must not cost anyone their answer.
 export async function countCheck(
@@ -26,12 +35,12 @@ export async function countCheck(
   verdict: Verdict,
   { fetcher = fetch, env = process.env, now = new Date() }: Options = {},
 ): Promise<"counted" | "not_set_up" | "failed"> {
-  const { USAGE_D1_ACCOUNT_ID: account, USAGE_D1_DATABASE_ID: database, USAGE_D1_TOKEN: token } = env;
-  if (!account || !database || !token) return "not_set_up";
+  const db = usageDatabase(env);
+  if (!db) return "not_set_up";
   try {
-    const response = await fetcher(`https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database}/query`, {
+    const response = await fetcher(db.url, {
       method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${db.token}`, "content-type": "application/json" },
       body: JSON.stringify({ sql: ADD_ONE, params: [italianDay(now), channel, verdict] }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

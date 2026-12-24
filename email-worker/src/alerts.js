@@ -30,6 +30,14 @@ const TEXTS = {
     subject: "Bufala: email replies are failing",
     body: (detail) => `Cloudflare refused to send a reply to a forwarded email (${detail}).`,
   },
+  // Counting is the one part whose failure doesn't stop checks.
+  "health:usage": {
+    subject: "Bufala: checks aren't being counted",
+    body: (detail) =>
+      `The hourly check couldn't read the usage database (${detail}). Checks still work, but they aren't counted for the grant reports. ` +
+      "usage http_401 or http_403 = USAGE_D1_TOKEN on Vercel is wrong, revoked or lacks D1 Edit; http_404 = USAGE_D1_ACCOUNT_ID or USAGE_D1_DATABASE_ID is wrong; " +
+      "query_failed = the checks table is missing (README, Usage numbers, step 2); not_set_up = a USAGE_D1_ variable is missing on Vercel.",
+  },
   health: {
     subject: "Bufala: checks are failing",
     body: (detail) => `The hourly check found a failing service: ${detail}. While it fails, checks on the site and by email fail too. ${HINTS}`,
@@ -56,14 +64,14 @@ export function alertMessage(to, subject, body, now) {
 }
 
 // kind is a key of TEXTS, or "health:<part>" so each failing service gets its
-// own daily email. "setup" is sent once ever. Never throws: an alert must not
+// own daily email, with that part's own text where it has one. "setup" is sent once ever. Never throws: an alert must not
 // break the check it reports on.
 export async function sendAlert(env, kind, detail = "", now = new Date()) {
   if (!env.ALERTS || !env.ALERT_TO) return "not_set_up";
   try {
     const key = kind === "setup" ? "a:setup" : `a:${now.toISOString().slice(0, 10)}:${kind}`;
     if (await env.LIMITS.get(key)) return "already_sent";
-    const text = TEXTS[kind.split(":")[0]];
+    const text = TEXTS[kind] ?? TEXTS[kind.split(":")[0]];
     await sendRaw(env.ALERTS, FROM, env.ALERT_TO, alertMessage(env.ALERT_TO, text.subject, text.body(detail), now));
     // Written after sending, so a failed send is tried again next time.
     await env.LIMITS.put(key, "1", kind === "setup" ? {} : { expirationTtl: KEEP_SECONDS });

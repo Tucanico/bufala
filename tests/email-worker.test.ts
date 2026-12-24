@@ -180,6 +180,15 @@ describe("alerts to the founder", () => {
     expect(sent()[1].raw).toContain("web_risk http_403");
   });
 
+  test("a usage database that fails gets its own email, which says checks still work", async () => {
+    const env = alertEnv();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ failing: [{ part: "usage", error: "http_403" }] })));
+    await worker.scheduled({}, env);
+    expect(subjects().at(-1)).toBe("Bufala: checks aren't being counted");
+    expect(sent().at(-1)?.raw).toContain("usage http_403");
+    expect(sent().at(-1)?.raw).toContain("Checks still work");
+  });
+
   test("the hourly check reports an app it can't reach or that refuses it", async () => {
     const env = alertEnv();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
