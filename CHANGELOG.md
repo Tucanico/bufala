@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-24 15:14 — feat(brand): the icon is black and white
+
+The founder chose black for the icon, after seeing it beside today's terracotta and five other colours in a browser tab, at 16 to 64 px and on a phone home screen (green and red were left out: on Bufala they mean "safe" and "scam"). The same B with horns is now white on #111111 in the favicon (`icon.svg` and `favicon.ico`), the iPhone icon, the three installed-app icons, the header logo and the manifest's `theme_color`, which colours the installed app's bar. The PNG and ICO files were recoloured pixel by pixel, keeping each edge pixel's blend, so every icon keeps its exact shape and framing. The rest of the site keeps its colours, the share image (`opengraph-image.tsx`) and the brand token included. Checked at 1280, 390 and 320 px, light and dark.
+
 ## 2026-12-24 09:54 — feat(alerts): the hourly check covers the usage database
 
 Counting fails silently by design, so a revoked token or a wrong ID would lose counts for grant reports without anyone noticing; the founder agreed to an alert. The hourly check behind `/api/health` now also reads one row of the counts (`SELECT 1 FROM checks LIMIT 1`, never a write), and reports `http_<status>`, `query_failed` (D1 reports a failed query inside a 200 answer), `timeout`, `unreachable` or `not_set_up`. Its alert has its own subject, "Bufala: checks aren't being counted", and says that checks still work, since the general text says they fail too; it lists what each code usually means. The query was run on the real database first (read-only). The new text lives in the Worker, so it needs a redeploy; until then a counting failure would arrive with the general text.
+
+f262a2c
 
 ## 2026-12-24 09:37 — feat(usage): checks are counted per day, channel and colour, for grant reports
 
