@@ -50,7 +50,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         {(["free", "noAccount"] as const).map((key) => (
           <div
             key={key}
-            style={{ display: "flex", padding: "10px 26px", borderRadius: 999, background: "#ffffff", color: "#b4441d" }}
+            style={{ display: "flex", padding: "10px 26px", borderRadius: 999, background: "#ffffff", color: "#111111" }}
           >
             {trust(key)}
           </div>

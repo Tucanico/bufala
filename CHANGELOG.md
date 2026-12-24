@@ -2,7 +2,9 @@
 
 ## 2026-12-24 15:14 — feat(brand): the icon is black and white
 
-The founder chose black for the icon, after seeing it beside today's terracotta and five other colours in a browser tab, at 16 to 64 px and on a phone home screen (green and red were left out: on Bufala they mean "safe" and "scam"). The same B with horns is now white on #111111 in the favicon (`icon.svg` and `favicon.ico`), the iPhone icon, the three installed-app icons, the header logo and the manifest's `theme_color`, which colours the installed app's bar. The PNG and ICO files were recoloured pixel by pixel, keeping each edge pixel's blend, so every icon keeps its exact shape and framing. The rest of the site keeps its colours, the share image (`opengraph-image.tsx`) and the brand token included. Checked at 1280, 390 and 320 px, light and dark.
+The founder chose black for the icon, after seeing it beside today's terracotta and five other colours in a browser tab, at 16 to 64 px and on a phone home screen (green and red were left out: on Bufala they mean "safe" and "scam"). The same B with horns is now white on #111111 in the favicon (`icon.svg` and `favicon.ico`), the iPhone icon, the three installed-app icons, the header logo, the manifest's `theme_color`, which colours the installed app's bar, and the share image shown under a link (its logo comes from `icon.svg`; its two chips now have black text). The PNG and ICO files were recoloured pixel by pixel, keeping each edge pixel's blend, so every icon keeps its exact shape and framing. The rest of the site keeps its colours, the brand token included. Checked at 1280, 390 and 320 px, light and dark, and the share image in Italian and English.
+
+0e30376
 
 ## 2026-12-24 09:54 — feat(alerts): the hourly check covers the usage database
 
