@@ -1,6 +1,6 @@
 # Privacy notice: status
 
-**Status:** on the site since 2026-11-12 (open points taken out of the text). Approved by the founder on 2026-11-20; the "Ascolta la risposta" paragraph was added and approved on 2026-11-24, and info@bufala.app with a line on its Cloudflare forwarding was added at the founder's request on 2026-12-22 (dated 22 December 2026), and the lines on checks by email (controlla@bufala.app) were approved by the founder the same day. Also on 2026-12-22, after the providers' pages were checked, the founder approved: no period for Mistral, one hour for Vercel's logs (Hobby plan), and a sentence on screenshots sent by email. Still to be checked by a lawyer, and the sentences below are still unconfirmed.
+**Status:** on the site since 2026-11-12 (open points taken out of the text). Approved by the founder on 2026-11-20; the "Ascolta la risposta" paragraph was added and approved on 2026-11-24, and info@bufala.app with a line on its Cloudflare forwarding was added at the founder's request on 2026-12-22 (dated 22 December 2026), and the lines on checks by email (controlla@bufala.app) were approved by the founder the same day. Also on 2026-12-22, after the providers' pages were checked, the founder approved: no period for Mistral, one hour for Vercel's logs (Hobby plan), and a sentence on screenshots sent by email. On 2026-12-24 the founder approved the lines on the daily count of checks (by day, channel and colour, in a Cloudflare D1 database in the EU; no message, no personal data), with the date set to 24 December 2026. Still to be checked by a lawyer, and the sentences below are still unconfirmed.
 
 The text itself is in `src/content/legal/privacy.it.md` and `privacy.en.md`, shown on the site at `/privacy` and `/en/privacy`. Nothing is highlighted any more: the points below are what the text now states, or leaves out, without having been confirmed. Statements about what Bufala itself does come from the code as of 2026-11-11.
 
@@ -35,4 +35,4 @@ From the providers' own pages, read on 2026-12-22, and one look at the live site
 4. The check limit: decided (10 checks per 10 minutes per IP, counted by Vercel); confirm the published Vercel Firewall rule matches. By email: 10 a day per sender and 300 a day in total, counted by the Worker in Cloudflare KV (decided 2026-12-22).
 5. With a lawyer: the legal basis (including third parties' data in a message), and that a technical cookie alone needs no banner.
 6. Any change to the code that adds an outside service (blocklists, domain-age lookups) must update this notice first.
-7. The date of the last update, in both files (set to 22 December 2026; change it with every edit).
+7. The date of the last update, in both files (set to 24 December 2026; change it with every edit).

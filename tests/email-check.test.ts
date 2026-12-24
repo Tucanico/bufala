@@ -355,6 +355,15 @@ describe("screenshots sent by email", () => {
     return { seen, reply: "reply" in answer ? answer.reply.text : "" };
   }
 
+  test("a checked email gives its colour for the daily count, a notice gives none", async () => {
+    const checkedAnswer = await answerEmail(eml({ html: GMAIL }), "ok", {
+      analyse: async () => ({ ok: true, result: { verdict: "suspicious", reasons: [], sender: "other" } }),
+    });
+    expect("reply" in checkedAnswer && checkedAnswer.verdict).toBe("suspicious");
+    const notice = await answerEmail(eml({ html: GMAIL }), "sender");
+    expect("reply" in notice && notice.verdict).toBeUndefined();
+  });
+
   test("a screenshot alone is read and checked like one uploaded on the site", async () => {
     const { seen, reply } = await checked({ text: "", subject: "IMG_2041.PNG", images: [{ type: PNG, size: 900 }] });
     expect(seen).toContain("banca-esempio.xyz");

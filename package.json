@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "eval": "vitest run --config vitest.eval.config.mts",
     "eval:import": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/import-eml.ts",
-    "eval:real": "EVAL_SET=real vitest run --config vitest.eval.config.mts"
+    "eval:real": "EVAL_SET=real vitest run --config vitest.eval.config.mts",
+    "usage": "node usage/report.mjs"
   },
   "dependencies": {
     "@vercel/firewall": "^1.2.6",

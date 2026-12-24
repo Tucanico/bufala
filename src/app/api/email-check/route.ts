@@ -1,4 +1,5 @@
 import { answerEmail, LIMIT_STATES, type LimitState } from "../../../lib/email/email-check";
+import { countCheck } from "../../../lib/usage";
 import { refuseWithoutSecret } from "../../../lib/worker-secret";
 
 // Called only by the Cloudflare Worker in email-worker/, with the forwarded
@@ -23,5 +24,7 @@ export async function POST(request: Request): Promise<Response> {
   // Only the outcome is logged: the email's text must never reach the logs.
   const answer = await answerEmail(raw, limit);
   if ("skip" in answer) console.info(`Email check: no reply (${answer.skip})`);
+  // Waited for: the Worker waits for the answer anyway, and it takes a moment.
+  else if (answer.verdict) await countCheck("email", answer.verdict);
   return Response.json(answer);
 }

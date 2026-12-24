@@ -1,4 +1,4 @@
-*Ultimo aggiornamento: 22 dicembre 2026*
+*Ultimo aggiornamento: 24 dicembre 2026*
 
 ## Chi tratta i tuoi dati
 
@@ -10,7 +10,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 - Se ci inoltri un'email a controlla@bufala.app, usiamo il tuo indirizzo solo per risponderti.
 - Il messaggio che controlli **non viene salvato**: lo usiamo solo per darti la risposta.
 - Prima di inviarlo al servizio di intelligenza artificiale, togliamo IBAN, numeri di carta e la parte personale degli indirizzi email.
-- Non usiamo pubblicità, statistiche o cookie di profilazione.
+- Non usiamo pubblicità né cookie di profilazione. Contiamo solo quanti controlli facciamo ogni giorno e di che colore è la risposta, senza il messaggio e senza sapere chi sei.
 
 ## Quali dati trattiamo
 
@@ -18,6 +18,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 2. **Dati tecnici**: quando visiti il sito, il fornitore che lo ospita riceve il tuo indirizzo IP e il tipo di browser, come avviene per qualsiasi sito. L'indirizzo IP serve anche a limitare il numero di controlli che si possono fare in poco tempo, per evitare abusi.
 3. **Un cookie tecnico** che ricorda la lingua che hai scelto.
 4. **Le email che ci inoltri** a controlla@bufala.app: l'email intera, con il tuo indirizzo, il tuo nome e il messaggio che contiene.
+5. **Un conteggio dei controlli**: per ogni giorno, quanti controlli sono arrivati dal sito e quanti via email, divisi per colore della risposta. Non contiene il messaggio né alcun dato su di te.
 
 ## Come usiamo il messaggio
 
@@ -41,7 +42,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 - **I registri dei domini** (per esempio Verisign per i siti .com), che ricevono solo il nome di un sito citato nel messaggio e ci dicono quando è stato creato.
 - **Bitly e is.gd**, i servizi che accorciano i link, che ricevono solo un loro link accorciato presente nel messaggio e ci dicono dove porta.
 - **Google** (servizio Web Risk di Google Cloud), che riceve i link a siti che non conosciamo, senza la parte dopo il «?», e ci dice se sono segnalati come pericolosi.
-- **Cloudflare Inc.** (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra alla casella di posta del titolare; riceve anche le email inoltrate a controlla@bufala.app, le passa al nostro server e ti invia la risposta.
+- **Cloudflare Inc.** (Stati Uniti), che riceve le email scritte a info@bufala.app e le inoltra alla casella di posta del titolare; riceve anche le email inoltrate a controlla@bufala.app, le passa al nostro server e ti invia la risposta; conserva anche, nell'Unione europea, il conteggio giornaliero dei controlli.
 
 Non vendiamo né cediamo i tuoi dati a nessun altro.
 
@@ -52,6 +53,7 @@ Non vendiamo né cediamo i tuoi dati a nessun altro.
 - **Limite di controlli:** al massimo 10 controlli ogni dieci minuti per indirizzo IP. I contatori sono tenuti da Vercel e durano dieci minuti. Noi non vediamo né salviamo il tuo indirizzo IP.
 - **Limite di controlli via email:** al massimo 10 al giorno per indirizzo. Il contatore dura due giorni presso Cloudflare ed è legato a un codice cifrato ricavato dal tuo indirizzo, non all'indirizzo stesso.
 - **Registri del fornitore di hosting:** Vercel conserva per un'ora i registri tecnici delle richieste al sito.
+- **Conteggio dei controlli:** finché serve per i resoconti a chi finanzia Bufala.
 - **Cookie della lingua:** fino alla chiusura del browser.
 
 ## Cookie

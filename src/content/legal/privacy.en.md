@@ -1,4 +1,4 @@
-*Last updated: 22 December 2026*
+*Last updated: 24 December 2026*
 
 ## Who handles your data
 
@@ -10,7 +10,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 - If you forward an email to controlla@bufala.app, we use your address only to reply to you.
 - The message you check **is not stored**: we only use it to give you the answer.
 - Before sending it to the artificial-intelligence service, we remove bank account numbers (IBANs), card numbers and the personal part of email addresses.
-- We use no advertising, no analytics and no tracking cookies.
+- We use no advertising and no tracking cookies. We only count how many checks we do each day and the colour of each answer, without the message and without knowing who you are.
 
 ## What data we handle
 
@@ -18,6 +18,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 2. **Technical data:** when you visit the site, the company that hosts it receives your IP address and browser type, as with any website. The IP address is also used to limit how many checks can be made in a short time, to prevent abuse.
 3. **A technical cookie** that remembers the language you chose.
 4. **The emails you forward** to controlla@bufala.app: the whole email, with your address, your name and the message it contains.
+5. **A count of checks**: for each day, how many checks came from the site and how many by email, split by the colour of the answer. It contains neither the message nor anything about you.
 
 ## How we use the message
 
@@ -41,7 +42,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 - **Domain registries** (for example Verisign for .com sites), which receive only the name of a site mentioned in the message and tell us when it was created.
 - **Bitly and is.gd**, the link-shortening services, which receive only one of their own short links found in the message and tell us where it leads.
 - **Google** (the Web Risk service of Google Cloud), which receives links to sites we don't know, without the part after the "?", and tells us whether they are reported as dangerous.
-- **Cloudflare Inc.** (United States), which receives emails written to info@bufala.app and forwards them to the controller's inbox; it also receives emails forwarded to controlla@bufala.app, passes them to our server and sends you the answer.
+- **Cloudflare Inc.** (United States), which receives emails written to info@bufala.app and forwards them to the controller's inbox; it also receives emails forwarded to controlla@bufala.app, passes them to our server and sends you the answer; it also stores, in the European Union, the daily count of checks.
 
 We don't sell or pass your data to anyone else.
 
@@ -52,6 +53,7 @@ We don't sell or pass your data to anyone else.
 - **Check limit:** at most 10 checks every ten minutes per IP address. The counters are kept by Vercel and last ten minutes. We neither see nor store your IP address.
 - **Email check limit:** at most 10 a day per address. The counter lasts two days at Cloudflare and is tied to an encrypted code derived from your address, not to the address itself.
 - **Hosting logs:** Vercel keeps technical logs of requests to the site for one hour.
+- **Count of checks:** as long as we need it for reports to Bufala's funders.
 - **Language cookie:** until you close the browser.
 
 ## Cookies

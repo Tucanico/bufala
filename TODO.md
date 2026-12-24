@@ -8,11 +8,11 @@
 
 ## After launch
 - "Was this answer right?" feedback, so mistakes can improve the data. Needs storage (Supabase) and a line in the privacy notice
-- Usage numbers for grant reports: how many checks and which colours, with no message content and no cookies
+- Usage numbers for grant reports: built (2026-12-24). To start counting, create the database and the token and set the three variables on Vercel (README, Usage numbers)
 
 ## Phase 2
 - Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with real Hotmail forwards, and with made-up Gmail and Apple Mail ones written from how they lay out a forward. Left: real forwards from Gmail and from Apple Mail on a phone
-- Forwarding by WhatsApp
+- Forwarding by WhatsApp: researched on 2026-12-24, go for a pilot on a dedicated number through Meta's Cloud API (people's messages free, 1,000 free replies a month per number, then about €0.025 each; forwarded texts arrive marked as forwarded, screenshots can be downloaded). Waiting on the founder: a new number not on WhatsApp, a Meta business portfolio and app, storage in Germany switched on before the number is registered, and Meta's written answer on its AI-provider rule (Italian numbers allowed as of 2026-12-15). Then the webhook, which can reuse the email check, a way to reach a person in every reply (info@bufala.app), and a privacy section on Meta (processor, keeps messages up to 30 days) and phone numbers
 
 ## Later
 Both after email forwarding (phase 2), which works on any phone and provider with nothing to install.

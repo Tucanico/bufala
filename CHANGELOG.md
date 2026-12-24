@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-24 09:37 — feat(usage): checks are counted per day, channel and colour, for grant reports
+
+Grant reports need to say how many people Bufala helped, and nothing was counted. The founder chose usage numbers now and the "Was this answer right?" feedback later. Each check with an answer now adds one to a row for its day (Italian time), channel (site or email) and colour, in a Cloudflare D1 database created with the EU jurisdiction: Cloudflare already handles Bufala's email, D1 is free up to 100,000 writes a day, and it keeps rows until they're deleted, which a report covering a year needs. Vercel's own analytics has no custom events on Hobby, Cloudflare's analytics store keeps 3 months of sampled data, KV allows 1,000 writes a day, Plausible costs about $19 a month to split by colour, and Supabase would be a new provider whose free projects pause after a quiet week. No message, address, IP or time finer than the day is stored, and there are no cookies. Site checks are counted after the answer is sent, email checks before the reply goes back; a failed count never costs an answer. Nothing is counted until the founder creates the database and a D1-only token and sets three variables on Vercel (README). `npm run usage` reads the totals by month or by day. The queries were run against SQLite (D1's engine) before wiring them in; the report script itself runs only once the database exists. The privacy notice, approved by the founder, now says what is counted instead of "Non usiamo pubblicità, statistiche…": a line in the summary, an item in the data list, the Cloudflare line and a retention line ("finché serve per i resoconti a chi finanzia Bufala"), dated 24 December 2026.
+
 ## 2026-12-24 09:11 — feat(how-it-works): Come funziona puts forwarding an email first, as the home page does
 
 The founder asked for Come funziona in the same order as the new home page. It now opens with the same card (`ForwardByEmail`, shared, so the two pages can't drift apart): the address and the three steps for forwarding an email. The four steps for pasting follow, retitled "Come controllare un SMS o un messaggio WhatsApp" ("How to check a text or a WhatsApp message"). The email line that closed those steps is gone with its texts, since the card says it first. Checked at 1280, 390 and 320 px.
+
+357132f
 
 ## 2026-12-24 09:08 — feat(home): forwarding an email comes first on the home page
 

@@ -75,6 +75,16 @@ The Worker emails the founder when email checks fail (counters, the app refusing
 
 Alerts come from avvisi@bufala.app; replies to it go nowhere. Each hourly check costs one Mistral call of a few tokens.
 
+## Usage numbers
+
+For grant reports, the app counts checks per day, by channel (site or email) and by colour, in a Cloudflare D1 database kept in the EU: no message, no address, no IP. Until the three variables below are set on Vercel, nothing is counted. How it works: [docs/how-it-works.md](docs/how-it-works.md#usage-numbers).
+
+1. `npx wrangler@4.176.2 d1 create bufala-usage --jurisdiction eu`, and note the `database_id` it prints.
+2. `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`, which creates the table.
+3. In Cloudflare: My Profile > API Tokens > Create Token > Create Custom Token, with the permission Account > D1 > Edit for Bufala's account only.
+4. On Vercel (Settings > Environment Variables, Production): `USAGE_D1_ACCOUNT_ID` (the account ID, shown by `npx wrangler@4.176.2 whoami`), `USAGE_D1_DATABASE_ID` (from step 1) and `USAGE_D1_TOKEN` (from step 3, marked Sensitive). Then redeploy, since variables only reach new deployments.
+5. Read the numbers with your own Cloudflare login: `npm run usage` gives each month, `npm run usage -- 2026-12` each day of a month.
+
 ## Translations
 
 Every user-visible string lives in `messages/it.json` and `messages/en.json`. Both files must have the same keys; `npm test` and `npm run typecheck` fail otherwise.

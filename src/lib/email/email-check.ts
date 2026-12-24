@@ -1,6 +1,7 @@
 import PostalMime, { type Address, type Email } from "postal-mime";
 import { analyseMessage, type CheckOutcome } from "../check/analyse";
 import { MAX_EMAIL_TEXT_LENGTH } from "../check/limits";
+import type { Verdict } from "../check/schema";
 import { readScreenshot } from "../check/screenshot";
 import { emailReply, noticeReply, type EmailReply } from "./email-reply";
 import { findOriginal, forwardLanguage, originalBody, originalHead } from "./forwarded";
@@ -14,7 +15,8 @@ export const LIMIT_STATES = ["ok", "sender", "total", "too_big"] as const;
 export type LimitState = (typeof LIMIT_STATES)[number];
 
 export type EmailCheckAnswer =
-  | { reply: EmailReply }
+  // `verdict`: when the message was checked, for the daily count (usage.ts).
+  | { reply: EmailReply; verdict?: Verdict }
   // No reply at all: Cloudflare couldn't vouch for the sender, so the reply
   // could reach someone whose address was faked; or the email was sent by a
   // machine (an auto-reply, a bounce), and answering could start a loop.
@@ -128,6 +130,6 @@ export async function answerEmail(raw: Uint8Array, limit: LimitState, replace: P
     .filter(Boolean)
     .join("\n\n");
   const outcome = await deps.analyse(checked.slice(0, MAX_EMAIL_TEXT_LENGTH));
-  if (outcome.ok) return { reply: emailReply(outcome.result, language) };
+  if (outcome.ok) return { reply: emailReply(outcome.result, language), verdict: outcome.result.verdict };
   return { reply: noticeReply(outcome.error === "empty" ? "nothingFound" : "unavailable", language) };
 }
