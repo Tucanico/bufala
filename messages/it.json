@@ -135,7 +135,17 @@
   },
   "home": {
     "title": "Ti è arrivato un messaggio strano?",
-    "subtitle": "Controlliamolo insieme."
+    "subtitle": "Controlliamolo insieme.",
+    "pasteTitle": "È un SMS o un messaggio WhatsApp?",
+    "email": {
+      "title": "È un'email? Inoltrala a:",
+      "steps": {
+        "open": "Apri l'email sospetta e tocca «Inoltra».",
+        "address": "Come destinatario scrivi questo indirizzo e invia.",
+        "reply": "Dopo pochi secondi ti rispondiamo per email, con gli stessi controlli."
+      },
+      "screenshots": "Puoi mandare anche gli screenshot di un SMS o di una chat."
+    }
   },
   "check": {
     "label": "Incolla qui il messaggio che hai ricevuto",
@@ -152,7 +162,6 @@
       "notStored": "Non salviamo il messaggio"
     },
     "howItWorks": "Come funziona Bufala",
-    "byEmail": "Ti è arrivata un'email sospetta? Puoi anche inoltrarla a <b>{address}</b>: ti rispondiamo per email.",
     "install": {
       "button": "Aggiungi Bufala alla schermata Home",
       "iphone": "Per ritrovare Bufala con un tocco: premi il tasto Condividi di Safari, poi «Aggiungi alla schermata Home»."

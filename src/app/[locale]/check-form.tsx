@@ -13,7 +13,6 @@ import { Link } from "@/i18n/navigation";
 import { MAX_MESSAGE_LENGTH } from "@/lib/check/limits";
 import { checkMessageAction } from "./actions";
 import { CheckResultCard, VerdictLegend } from "./check-result";
-import { forwardAddress } from "./forward-address";
 import { Icon } from "./icons";
 import { InstallHint } from "./install-hint";
 import { ScreenshotPicker, type Screenshot } from "./screenshot-picker";
@@ -220,10 +219,6 @@ function CheckRound({
             </li>
           ))}
         </ul>
-        <p className="mt-4 flex gap-2 px-1 text-[0.9rem] leading-[1.4]">
-          <Icon name="mail" className="mt-[0.1rem] size-[1.1rem] shrink-0 text-brand" />
-          <span>{t.rich("byEmail", forwardAddress)}</span>
-        </p>
         {/* The footer has the same link, but a first-time visitor rarely
             scrolls that far before checking a message. */}
         <Link

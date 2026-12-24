@@ -135,7 +135,17 @@
   },
   "home": {
     "title": "Got a strange message?",
-    "subtitle": "Let's check it together."
+    "subtitle": "Let's check it together.",
+    "pasteTitle": "Is it a text or a WhatsApp message?",
+    "email": {
+      "title": "Is it an email? Forward it to:",
+      "steps": {
+        "open": "Open the suspicious email and tap “Forward”.",
+        "address": "Put this address as the recipient and send.",
+        "reply": "A few seconds later we reply by email, with the same checks."
+      },
+      "screenshots": "You can also send screenshots of a text or a chat."
+    }
   },
   "check": {
     "label": "Paste the message you received here",
@@ -152,7 +162,6 @@
       "notStored": "We don't store the message"
     },
     "howItWorks": "How Bufala works",
-    "byEmail": "Got a suspicious email? You can also forward it to <b>{address}</b>: we reply by email.",
     "install": {
       "button": "Add Bufala to your home screen",
       "iphone": "To find Bufala with one tap: press Safari's Share button, then Add to Home Screen."
