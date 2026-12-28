@@ -18,7 +18,7 @@ MISTRAL_API_KEY=your-key-here
 WEB_RISK_API_KEY=your-key-here
 ```
 
-The Mistral key comes from the Bufala organisation in the Mistral console (Admin Panel > API > API Keys). The Web Risk key (Google's list of dangerous sites) comes from the Google Cloud project, restricted to the Web Risk API, on a project with billing enabled (steps in `docs/link-checks.md`). Without it that check is skipped.
+The Mistral key comes from the Tucanico organisation in the Mistral console (Admin Panel > API > API Keys). The Web Risk key (Google's list of dangerous sites) comes from the Google Cloud project, restricted to the Web Risk API, on a project with billing enabled (steps in `docs/link-checks.md`). Without it that check is skipped.
 
 Open http://localhost:3000. Italian is served at `/` and English at `/en`. A browser that prefers another language is redirected to `/en`.
 
@@ -40,7 +40,7 @@ Open http://localhost:3000. Italian is served at `/` and English at `/en`. A bro
 ## Deploying on Vercel
 
 
-1. **Environment variables:** set `MISTRAL_API_KEY` (the Bufala organisation's key) and `WEB_RISK_API_KEY` in the Vercel project (Settings > Environment Variables).
+1. **Environment variables:** set `MISTRAL_API_KEY` (the Tucanico organisation's key) and `WEB_RISK_API_KEY` in the Vercel project (Settings > Environment Variables).
 2. **Region:** the functions run in Frankfurt (`fra1` in `vercel.json`), which the privacy notice states. Pages and images are still served from Vercel's nearest location, as on any site.
 3. **Limit on checks per visitor:** there are no accounts, so the Vercel Firewall counts checks per IP address. The code asks it with the rate limit ID `bufala-check` (`src/lib/check/rate-limit.ts`); the rule itself is set in the dashboard:
    - Project > **Firewall** > **Configure** > **+ New Rule**, named for example "Bufala checks".
@@ -48,7 +48,7 @@ Open http://localhost:3000. Italian is served at `/` and English at `/en`. A bro
    - **Rate Limit:** **10 requests per 600 seconds** (10 minutes), fixed window, counted by IP (decided 2026-11-11: at most 60 checks an hour per IP, so families or care homes sharing one connection are rarely blocked). On Hobby and Pro the window can be at most 10 minutes. Then: **Too Many Requests (429)**.
    - **Save Rule**, then **Review Changes** and **Publish**: the rule does nothing until it is published.
    - Preview deployments also need "Protection Bypass for Automation" turned on.
-4. **Hard ceiling on cost:** set a monthly spending cap in the Bufala organisation in Mistral (Admin Panel > Subscriptions > Billing). If the firewall rule is missing or unreachable, checks still go through (and the problem is logged), so this cap is what bounds the cost.
+4. **Hard ceiling on cost:** set a monthly spending limit for the API in the Tucanico organisation in Mistral (Admin Panel > Billing > Limits; it can cover the whole organisation or only Bufala's key). If the firewall rule is missing or unreachable, checks still go through (and the problem is logged), so this limit is what bounds the cost.
 
 On this machine there is no Vercel Firewall: every check logs "Rate limit check failed" and goes ahead.
 

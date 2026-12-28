@@ -49,13 +49,14 @@ All made on 2026-11-07.
 | A message that shows a security code gets 🟠 with its own reason | We can't know whether the person started the operation. An unexpected code means someone may be using their account, or a scammer is about to phone and ask for it. |
 | A list of the most imitated organisations, every fact taken from their own site, checked by a person before it can lift a warning or show a number | Our own code can then prove things the AI can only guess: a link to `poste-consegne.info` imitates Poste, `poste.it` is Poste's own. A wrong number on the answer screen could send someone straight to a scammer, so unreviewed data can only add warnings. |
 | Screenshots are read on our server (OCR), not by the AI | The image never leaves our server, so other notifications and contact names on the screen go nowhere. Only the text, with personal details hidden, reaches Mistral. Tested on made-up screenshots: 93 to 100% of words read. |
-| A separate Mistral organisation for Bufala | Zero data retention and invoices are set per organisation, and grant reporting needs Bufala's costs on their own invoices. |
+| A separate Mistral organisation for Bufala (replaced on 2026-12-28: Bufala uses the Tucanico organisation, see below) | Zero data retention and invoices are set per organisation, and grant reporting needs Bufala's costs on their own invoices. |
 
 ## Mistral account status
 
-- Bufala's own Mistral organisation exists but is on the Free plan. Since about October 2026 the Free plan allows API keys 0 chat requests, and pay-as-you-go is prepaid (at least €10 of credit).
-- Development currently uses a key from another of our organisations, with made-up messages only.
-- Before real users: pay-as-you-go on the Bufala organisation with its own key, "use API calls to train" off, Labs models off, and zero data retention requested from Mistral support.
+- Since 2026-12-28 Bufala uses the Tucanico organisation, which also holds other small projects: pay-as-you-go on (prepaid credit), a spending limit, and "use API calls to train" off. Its key is in Vercel and `.env.local`.
+- Zero data retention and invoices are set per organisation, so they are shared with those projects: grant reports can't take Bufala's costs from the invoices alone.
+- The separate Bufala organisation isn't used. It is on the Free plan, which since about October 2026 allows API keys 0 chat requests.
+- Before real users: Labs models off, and zero data retention requested from Mistral support.
 
 ## Risks we design for
 
