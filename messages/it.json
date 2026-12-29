@@ -295,5 +295,17 @@
     "tooBig": "Il messaggio è troppo grande per controllarlo via email. Inoltralo senza allegati, oppure incolla il testo su bufala.app.",
     "senderLimit": "Oggi hai già chiesto il numero massimo di controlli via email. Riprova domani, oppure incolla il messaggio su bufala.app.",
     "totalLimit": "Oggi Bufala ha ricevuto troppi messaggi da controllare via email. Riprova domani, oppure incolla il messaggio su bufala.app."
+  },
+  "whatsapp": {
+    "intro": "Ecco cosa ha trovato Bufala nel messaggio che ci hai mandato.",
+    "again": "Per controllare un altro messaggio, inoltralo qui.",
+    "person": "Per parlare con una persona, scrivi a {address}.",
+    "howTo": "Per controllare un messaggio sospetto, inoltralo qui così com'è, oppure mandaci uno screenshot. Ti diciamo se ha i segnali di una truffa.",
+    "unsupported": "Possiamo controllare solo messaggi scritti e screenshot. Inoltra qui il messaggio sospetto, oppure mandaci uno screenshot.",
+    "unreadableImage": "Non riusciamo a leggere il testo nell'immagine. Prova con uno screenshot più nitido, oppure inoltra qui il messaggio così com'è.",
+    "tooLong": "Il messaggio è troppo lungo da controllare. Mandaci solo la parte sospetta, oppure uno screenshot.",
+    "unavailable": "In questo momento non riusciamo a controllare il messaggio. Riprova tra qualche minuto, oppure incollalo su bufala.app.",
+    "senderLimit": "Oggi hai già chiesto il numero massimo di controlli su WhatsApp. Riprova domani, oppure incolla il messaggio su bufala.app.",
+    "totalLimit": "Oggi Bufala ha ricevuto troppi messaggi da controllare su WhatsApp. Riprova domani, oppure incolla il messaggio su bufala.app."
   }
 }

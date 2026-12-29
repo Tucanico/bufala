@@ -79,17 +79,30 @@ export function personalReplacements(email: Email, { me = [], replace = [] }: Em
     const local = address.split("@")[0];
     if (local.length >= 3) replacements.push([wholeWord(local), STAND_IN.local]);
   }
-  for (const name of names) {
-    replacements.push([wholeWord(name), STAND_IN.name]);
-    name.split(/\s+/).forEach((part, i) => {
-      if (part.length >= 3) replacements.push([wholeWord(part), i === 0 ? STAND_IN.first : STAND_IN.other]);
-    });
-  }
-  for (const extra of replace.map((s) => s.trim()).filter(Boolean)) {
-    const phoneLike = /^[+\d\s().\/-]+$/.test(extra) && extra.replace(/\D/g, "").length >= 6;
-    replacements.push([phoneLike ? loosePhone(extra) : new RegExp(escape(extra), "gi"), PRIVATE]);
-  }
+  for (const name of names) replacements.push(...nameReplacements(name));
+  replacements.push(...privateReplacements(replace));
   return replacements;
+}
+
+// A person's name, whole and then each part, so the longer match wins.
+// Shared with the WhatsApp check, which knows the sender's profile name.
+export function nameReplacements(name: string): Replacement[] {
+  const replacements: Replacement[] = [[wholeWord(name), STAND_IN.name]];
+  name.split(/\s+/).forEach((part, i) => {
+    if (part.length >= 3) replacements.push([wholeWord(part), i === 0 ? STAND_IN.first : STAND_IN.other]);
+  });
+  return replacements;
+}
+
+// Anything else to hide; a phone number is found in any of its spellings.
+export function privateReplacements(extras: string[]): Replacement[] {
+  return extras
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((extra): Replacement => {
+      const phoneLike = /^[+\d\s().\/-]+$/.test(extra) && extra.replace(/\D/g, "").length >= 6;
+      return [phoneLike ? loosePhone(extra) : new RegExp(escape(extra), "gi"), PRIVATE];
+    });
 }
 
 export function anonymise(text: string, replacements: Replacement[]): string {

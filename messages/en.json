@@ -295,5 +295,17 @@
     "tooBig": "The message is too big to check by email. Forward it without attachments, or paste the text at bufala.app.",
     "senderLimit": "You've already asked for the most checks by email allowed in a day. Try again tomorrow, or paste the message at bufala.app.",
     "totalLimit": "Bufala has received too many messages to check by email today. Try again tomorrow, or paste the message at bufala.app."
+  },
+  "whatsapp": {
+    "intro": "Here is what Bufala found in the message you sent us.",
+    "again": "To check another message, forward it here.",
+    "person": "To talk to a person, write to {address}.",
+    "howTo": "To check a suspicious message, forward it here as it is, or send us a screenshot. We'll tell you whether it has the signs of a scam.",
+    "unsupported": "We can only check written messages and screenshots. Forward the suspicious message here, or send us a screenshot.",
+    "unreadableImage": "We can't read the text in the image. Try a sharper screenshot, or forward the message here as it is.",
+    "tooLong": "The message is too long to check. Send us only the suspicious part, or a screenshot.",
+    "unavailable": "We can't check the message right now. Try again in a few minutes, or paste it at bufala.app.",
+    "senderLimit": "You've already asked for the most checks on WhatsApp allowed in a day. Try again tomorrow, or paste the message at bufala.app.",
+    "totalLimit": "Bufala has received too many messages to check on WhatsApp today. Try again tomorrow, or paste the message at bufala.app."
   }
 }

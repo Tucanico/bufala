@@ -6,7 +6,7 @@ import type { Verdict } from "./check/schema";
 // Nothing about the message or the person: no text, no address, no IP, and no
 // time finer than the day. Until the three variables are set, nothing is counted.
 
-export type Channel = "site" | "email";
+export type Channel = "site" | "email" | "whatsapp";
 
 const ADD_ONE =
   "INSERT INTO checks (day, channel, verdict, count) VALUES (?, ?, ?, 1) " +

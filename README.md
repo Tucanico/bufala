@@ -75,12 +75,26 @@ The Worker emails the founder when email checks fail (counters, the app refusing
 
 Alerts come from avvisi@bufala.app; replies to it go nowhere. Each hourly check costs one Mistral call of a few tokens.
 
+## Checks by WhatsApp
+
+A pilot on Meta's free test number (it can message at most 5 numbers you add, free for 90 days). Messages to the number reach the app's `/api/whatsapp`, signed by Meta; the app answers Meta at once, then checks the message and replies on WhatsApp (how it works: [docs/how-it-works.md](docs/how-it-works.md#checks-by-whatsapp)). In this order:
+
+1. **The tables for the limits:** `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`. It adds the two WhatsApp tables to the usage database and leaves the `checks` table as it is.
+2. **A long-lasting token:** the token on API Setup lasts a few hours. In Meta's Business settings (the Tucanico portfolio) > Users > System users: add one, assign it the Bufala app and the WhatsApp account, then Generate token for the Bufala app with the permissions `whatsapp_business_messaging` and `whatsapp_business_management`. A token set to expire stops the replies on that day, and nothing alerts yet.
+3. **The app secret:** Meta for Developers > the Bufala app > App settings > Basic > App secret.
+4. **A verify token:** make one with `openssl rand -hex 32`. It only proves to Meta, once, that the address is ours.
+5. **Vercel** (Settings > Environment Variables, Production): `WHATSAPP_APP_SECRET` (step 3), `WHATSAPP_VERIFY_TOKEN` (step 4), `WHATSAPP_ACCESS_TOKEN` (step 2) and `WHATSAPP_PHONE_NUMBER_ID` (the test number's ID on API Setup, not a secret); mark the first three Sensitive. Then redeploy. Without them the endpoint answers 503.
+6. **The webhook:** the Bufala app > WhatsApp > Configuration: Callback URL `https://bufala.app/api/whatsapp`, the verify token from step 4, Verify and save. Then, under Webhook fields, subscribe to `messages`.
+7. **Try it:** from a phone added as a recipient on API Setup, send the test number a message.
+
+Limits (in `src/lib/whatsapp/limits.ts`): as by email, 10 checks a day per sender, then one notice, then silence; 300 a day in total. They are counted in the usage database, since every message comes from Meta's servers and the site's limit per IP can't tell people apart. Each check costs three Mistral calls, under the same spending limit. Replies are free on the test number; with a real number, Meta charges for replies past 1,000 a month. Vercel's logs hold only outcomes and status codes, never numbers or text.
+
 ## Usage numbers
 
-For grant reports, the app counts checks per day, by channel (site or email) and by colour, in a Cloudflare D1 database kept in the EU: no message, no address, no IP. Until the three variables below are set on Vercel, nothing is counted. How it works: [docs/how-it-works.md](docs/how-it-works.md#usage-numbers).
+For grant reports, the app counts checks per day, by channel (site, email or WhatsApp) and by colour, in a Cloudflare D1 database kept in the EU: no message, no address, no IP. Until the three variables below are set on Vercel, nothing is counted. How it works: [docs/how-it-works.md](docs/how-it-works.md#usage-numbers).
 
 1. `npx wrangler@4.176.2 d1 create bufala-usage --jurisdiction eu`, and note the `database_id` it prints.
-2. `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`, which creates the table.
+2. `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`, which creates the tables (the WhatsApp limits' too).
 3. In Cloudflare: My Profile > API Tokens > Create Token > Create Custom Token, with the permission Account > D1 > Edit for Bufala's account only.
 4. On Vercel (Settings > Environment Variables, Production): `USAGE_D1_ACCOUNT_ID` (the account ID, shown by `npx wrangler@4.176.2 whoami`), `USAGE_D1_DATABASE_ID` (from step 1) and `USAGE_D1_TOKEN` (from step 3, marked Sensitive). Then redeploy, since variables only reach new deployments.
 5. Read the numbers with your own Cloudflare login: `npm run usage` gives each month, `npm run usage -- 2026-12` each day of a month.

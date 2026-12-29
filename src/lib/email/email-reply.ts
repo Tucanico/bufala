@@ -31,7 +31,7 @@ const TEXTS = { it: translators("it"), en: translators("en") };
 export type EmailReply = { text: string; html: string };
 export type Notice = "nothingFound" | "unreadableImage" | "unavailable" | "tooBig" | "senderLimit" | "totalLimit";
 
-type Section = {
+export type Section = {
   title?: string;
   // Shown before the title, in the verdict's colour.
   verdict?: Verdict;
@@ -41,21 +41,30 @@ type Section = {
 };
 
 // The colour is never the only signal (as on the page): each verdict has its own mark and title.
-const MARK: Record<Verdict, string> = { scam: "🔴", suspicious: "🟠", no_signs: "⚪" };
+export const MARK: Record<Verdict, string> = { scam: "🔴", suspicious: "🟠", no_signs: "⚪" };
 const COLOUR: Record<Verdict, string> = { scam: "#b3261e", suspicious: "#9a4a00", no_signs: "#4a4540" };
 
+// The page's disclaimer line, with the disclaimer page's address written out.
+export function disclaimerLine(language: Language): string {
+  const { result, disclaimer } = TEXTS[language];
+  return result.markup("disclaimerLine", { link: (chunks) => `${chunks}: ${disclaimer}` });
+}
+
 function closing(language: Language): Section {
-  const { result, email, disclaimer } = TEXTS[language];
-  return {
-    lines: [
-      result.markup("disclaimerLine", { link: (chunks) => `${chunks}: ${disclaimer}` }),
-      email("footer", { address: CHECK_EMAIL }),
-    ],
-  };
+  const { email } = TEXTS[language];
+  return { lines: [disclaimerLine(language), email("footer", { address: CHECK_EMAIL })] };
 }
 
 export function emailReply(answer: CheckResult, language: Language): EmailReply {
-  const { result, email } = TEXTS[language];
+  const { email } = TEXTS[language];
+  return render([{ lines: [email("intro")] }, ...checkSections(answer, language), closing(language)], language);
+}
+
+// The answer itself, from the verdict to the reminder, as the page words it.
+// Shared with the WhatsApp reply (whatsapp-reply.ts), which has its own intro
+// and closing.
+export function checkSections(answer: CheckResult, language: Language): Section[] {
+  const { result } = TEXTS[language];
   const warning = answer.verdict !== "no_signs";
   const reasons = answer.reasons.map((reason) => reasonText(reason, answer, result));
   if (warning && reasons.length === 0) reasons.push(result("genericReason"));
@@ -69,7 +78,6 @@ export function emailReply(answer: CheckResult, language: Language): EmailReply 
   const verifyAddress = verifyAddressText(answer, result);
 
   const sections: Section[] = [
-    { lines: [email("intro")] },
     { verdict: answer.verdict, title: result(`verdict.${answer.verdict}.title`), lines: [result(`verdict.${answer.verdict}.body`)] },
   ];
   if (reasons.length > 0 || genuinePayment) {
@@ -92,8 +100,8 @@ export function emailReply(answer: CheckResult, language: Language): EmailReply 
       numbered: true,
     });
   }
-  sections.push({ lines: [result("reminder")] }, closing(language));
-  return render(sections, language);
+  sections.push({ lines: [result("reminder")] });
+  return sections;
 }
 
 // A short answer that isn't a check: a limit reached, nothing to check, a failure.
