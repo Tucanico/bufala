@@ -67,7 +67,7 @@ Limits (in `email-worker/src/limits.js`): 10 checks a day per sender, then one n
 
 ### Alerts
 
-The Worker emails the founder when email checks fail (counters, the app refusing or unreachable, a reply refused), and every hour it asks the app's `/api/health` (same secret) whether Mistral, Web Risk and the usage database still answer. At most one email a day for each problem. How it works: [docs/how-it-works.md](docs/how-it-works.md#alerts).
+The Worker emails the founder when email checks fail (counters, the app refusing or unreachable, a reply refused), and every hour it asks the app's `/api/health` (same secret) whether Mistral, Web Risk, the usage database and the WhatsApp token still answer. At most one email a day for each problem. How it works: [docs/how-it-works.md](docs/how-it-works.md#alerts).
 
 1. `npx wrangler@4.176.2 secret put ALERT_TO -c email-worker/wrangler.jsonc`, with the inbox info@bufala.app forwards to. On Cloudflare's free plan the Worker can only send to verified addresses (Email > Email Routing > Destination addresses), and that one already is.
 2. Push the app (for `/api/health`), then deploy the Worker (step 5 above).
@@ -80,7 +80,7 @@ Alerts come from avvisi@bufala.app; replies to it go nowhere. Each hourly check 
 A pilot on Meta's free test number (it can message at most 5 numbers you add, free for 90 days). Messages to the number reach the app's `/api/whatsapp`, signed by Meta; the app answers Meta at once, then checks the message and replies on WhatsApp (how it works: [docs/how-it-works.md](docs/how-it-works.md#checks-by-whatsapp)). In this order:
 
 1. **The tables for the limits:** `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`. It adds the two WhatsApp tables to the usage database and leaves the `checks` table as it is.
-2. **A long-lasting token:** the token on API Setup lasts a few hours. In Meta's Business settings (the Tucanico portfolio) > Users > System users: add one, assign it the Bufala app and the WhatsApp account, then Generate token for the Bufala app with the permissions `whatsapp_business_messaging` and `whatsapp_business_management`. A token set to expire stops the replies on that day, and nothing alerts yet.
+2. **A long-lasting token:** the token on API Setup lasts a few hours. In Meta's Business settings (the Tucanico portfolio) > Users > System users: add one, assign it the Bufala app and the WhatsApp account, then Generate token for the Bufala app with the permissions `whatsapp_business_messaging` and `whatsapp_business_management`. A token set to expire stops the replies on that day; the hourly check (Alerts, above) emails within the hour.
 3. **The app secret:** Meta for Developers > the Bufala app > App settings > Basic > App secret.
 4. **A verify token:** make one with `openssl rand -hex 32`. It only proves to Meta, once, that the address is ours.
 5. **Vercel** (Settings > Environment Variables, Production): `WHATSAPP_APP_SECRET` (step 3), `WHATSAPP_VERIFY_TOKEN` (step 4), `WHATSAPP_ACCESS_TOKEN` (step 2) and `WHATSAPP_PHONE_NUMBER_ID` (the test number's ID on API Setup, not a secret); mark the first three Sensitive. Then redeploy. Without them the endpoint answers 503.

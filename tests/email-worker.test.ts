@@ -189,6 +189,15 @@ describe("alerts to the founder", () => {
     expect(sent().at(-1)?.raw).toContain("Checks still work");
   });
 
+  test("a WhatsApp token that fails gets its own email, which says the rest still works", async () => {
+    const env = alertEnv();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ failing: [{ part: "whatsapp", error: "http_400_code_190" }] })));
+    await worker.scheduled({}, env);
+    expect(subjects().at(-1)).toBe("Bufala: WhatsApp replies have stopped");
+    expect(sent().at(-1)?.raw).toContain("whatsapp http_400_code_190");
+    expect(sent().at(-1)?.raw).toContain("Checks on the site and by email still work");
+  });
+
   test("the hourly check reports an app it can't reach or that refuses it", async () => {
     const env = alertEnv();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));

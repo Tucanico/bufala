@@ -38,6 +38,16 @@ const TEXTS = {
       "usage http_401 or http_403 = USAGE_D1_TOKEN on Vercel is wrong, revoked or lacks D1 Edit; http_404 = USAGE_D1_ACCOUNT_ID or USAGE_D1_DATABASE_ID is wrong; " +
       "query_failed = the checks table is missing (README, Usage numbers, step 2); not_set_up = a USAGE_D1_ variable is missing on Vercel.",
   },
+  // Only messages to the WhatsApp number go unanswered; the rest still works.
+  "health:whatsapp": {
+    subject: "Bufala: WhatsApp replies have stopped",
+    body: (detail) =>
+      `The hourly check couldn't reach the WhatsApp number with Bufala's token (${detail}), so messages to it get no answer. ` +
+      "Checks on the site and by email still work. " +
+      "What the codes usually mean (Meta's error codes): code_190 = WHATSAPP_ACCESS_TOKEN on Vercel has expired, code_0 = it was invalidated or revoked: " +
+      "either way make a new one (README, Checks by WhatsApp, step 2) and redeploy; code_100 = WHATSAPP_PHONE_NUMBER_ID is wrong; " +
+      "not_set_up = a WHATSAPP_ variable is missing on Vercel; unreachable or timeout = Meta is down.",
+  },
   health: {
     subject: "Bufala: checks are failing",
     body: (detail) => `The hourly check found a failing service: ${detail}. While it fails, checks on the site and by email fail too. ${HINTS}`,
