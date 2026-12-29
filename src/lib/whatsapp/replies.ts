@@ -1,13 +1,19 @@
-import { usageDatabase } from "../usage";
+import { italianDay, usageDatabase } from "../usage";
 import { query } from "./limits";
 
-// WhatsApp replies that Meta refused or couldn't deliver, so the hourly check
-// can tell the founder (health.ts): otherwise the person just gets no answer,
-// and Vercel keeps its logs for an hour. Counted per hour (UTC) and reason, in
-// the usage database (usage/schema.sql), with nothing about the person or the
-// message. A reason is Meta's error code, such as "code_131042" (no payment
-// method once the month's free replies are used up) or "http_401_code_190".
+// What became of our WhatsApp replies, in the usage database (usage/schema.sql),
+// with nothing about the person or the message.
+// - Sent: how many Meta accepted each day (Italian time), against its 1,000
+//   free replies a month per number, for /api/status (status.ts). Notices count,
+//   since every reply does; the daily checks in `checks` don't include them.
+// - Failed: the ones Meta refused or couldn't deliver, per hour (UTC) and
+//   reason, so the hourly check can tell the founder (health.ts): otherwise the
+//   person just gets no answer, and Vercel keeps its logs for an hour. A reason
+//   is Meta's error code, such as "code_131042" (no payment method once the
+//   month's free replies are used up) or "http_401_code_190".
 
+const ADD_SENT =
+  "INSERT INTO whatsapp_replies (day, n) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET n = n + 1";
 const ADD_ONE =
   "INSERT INTO whatsapp_failures (hour, reason, n) VALUES (?, ?, 1) " +
   "ON CONFLICT (hour, reason) DO UPDATE SET n = n + 1";
@@ -17,6 +23,15 @@ const HOUR_MS = 60 * 60 * 1000;
 type Options = { fetcher?: typeof fetch; env?: Record<string, string | undefined>; now?: Date };
 
 const hourOf = (date: Date) => date.toISOString().slice(0, 13);
+
+// Never throws: a reply that can't be counted is logged.
+export async function countSentReply({ fetcher = fetch, env = process.env, now = new Date() }: Options = {}): Promise<void> {
+  const db = usageDatabase(env);
+  if (!db) return;
+  await query(db, fetcher, ADD_SENT, [italianDay(now)]).catch((error: Error) => {
+    console.error("WhatsApp reply count failed:", error?.message ?? "unknown");
+  });
+}
 
 // Never throws: a failure that can't be noted is logged.
 export async function noteFailedReply(

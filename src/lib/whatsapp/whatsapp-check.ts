@@ -3,7 +3,7 @@ import type { Verdict } from "../check/schema";
 import { readScreenshot } from "../check/screenshot";
 import { anonymise, nameReplacements, privateReplacements } from "../email/read-email";
 import { countCheck } from "../usage";
-import { noteFailedReply } from "./failures";
+import { countSentReply, noteFailedReply } from "./replies";
 import { whatsappLanguage } from "./language";
 import { checkedRecently, decideLimit, noteChecked, type WhatsAppLimit } from "./limits";
 import { downloadImage, sendText } from "./meta";
@@ -106,7 +106,8 @@ export async function handleWhatsApp(message: Incoming): Promise<void> {
     return;
   }
   const sent = await sendText({ phone: message.phone, userId: message.userId }, answer.reply);
-  // For the hourly check's alert (failures.ts): the person got nothing.
-  if (typeof sent === "object") await noteFailedReply(sent.failed);
+  // Sent ones against Meta's free replies; failed ones for the hourly check's alert (replies.ts).
+  if (sent === "sent") await countSentReply();
+  else if (typeof sent === "object") await noteFailedReply(sent.failed);
   if (answer.verdict) await countCheck("whatsapp", answer.verdict);
 }

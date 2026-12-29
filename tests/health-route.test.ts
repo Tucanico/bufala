@@ -35,7 +35,7 @@ describe("the health endpoint", () => {
     expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ failing: [{ part: "web_risk", error: "http_403" }] });
   });
 
-  test("each hourly call also deletes the WhatsApp counters older than yesterday", async () => {
+  test("each hourly call also deletes the WhatsApp counters older than yesterday, and the Worker's old problems", async () => {
     vi.stubEnv("EMAIL_CHECK_SECRET", SECRET);
     for (const [key, value] of Object.entries(USAGE)) vi.stubEnv(key, value);
     const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => Response.json({ success: true, result: [] }));
@@ -47,7 +47,23 @@ describe("the health endpoint", () => {
       "DELETE FROM whatsapp_counts WHERE day < ?",
       "DELETE FROM whatsapp_failures WHERE hour < ?",
       "DELETE FROM whatsapp_recent WHERE at < ?",
+      "DELETE FROM worker_problems WHERE day < ?",
     ]);
+  });
+
+  test("each hourly call saves what it found, for the status page", async () => {
+    vi.stubEnv("EMAIL_CHECK_SECRET", SECRET);
+    for (const [key, value] of Object.entries(USAGE)) vi.stubEnv(key, value);
+    const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url) =>
+      url.includes("mistral") ? new Response("{}", { status: 401 }) : Response.json({ success: true, result: [] }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubEnv("MISTRAL_API_KEY", "m");
+    await call(`Bearer ${SECRET}`);
+    const saved = fetcher.mock.calls
+      .map(([, init]) => (init?.body ? JSON.parse(String(init.body)) : {}))
+      .find(({ sql }) => String(sql).startsWith("INSERT INTO app_state"));
+    expect(JSON.parse(saved.params[0])).toContainEqual({ part: "mistral", error: "http_401" });
   });
 });
 

@@ -1,26 +1,10 @@
-import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { describe, expect, test, vi } from "vitest";
-import { noteFailedReply, recentFailedReplies } from "../src/lib/whatsapp/failures";
+import { countSentReply, noteFailedReply, recentFailedReplies } from "../src/lib/whatsapp/replies";
 import { checkedRecently, decideLimit, FOLLOW_UP_MS, forgetOldDays, noteChecked, PER_DAY, PER_SENDER } from "../src/lib/whatsapp/limits";
+import { fakeD1, USAGE_ENV } from "./fake-d1";
 
-// The counters run against a real SQLite database made from usage/schema.sql,
-// behind a stand-in for D1's REST API, so the SQL itself is tested.
-const ENV = { USAGE_D1_ACCOUNT_ID: "acc", USAGE_D1_DATABASE_ID: "db", USAGE_D1_TOKEN: "tok", WHATSAPP_APP_SECRET: "secret" };
-
-function fakeD1() {
-  const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync("usage/schema.sql", "utf8"));
-  const sent: { sql: string; params: (string | number)[] }[] = [];
-  const fetcher = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-    const { sql, params } = JSON.parse(String(init?.body)) as { sql: string; params: (string | number)[] };
-    sent.push({ sql, params });
-    const statement = db.prepare(sql);
-    const results = /^SELECT\b|\bRETURNING\b/.test(sql) ? statement.all(...params) : (statement.run(...params), []);
-    return Response.json({ success: true, result: [{ results, success: true }] });
-  });
-  return { db, sent, fetcher: fetcher as unknown as typeof fetch };
-}
+// The counters run against the SQLite stand-in for the usage database (fake-d1.ts).
+const ENV = { ...USAGE_ENV, WHATSAPP_APP_SECRET: "secret" };
 
 const at = (iso: string) => new Date(iso);
 const NOON = at("2026-12-29T11:00:00Z");
@@ -173,5 +157,25 @@ describe("replies Meta refused or couldn't deliver", () => {
     }) as unknown as typeof fetch;
     expect(await recentFailedReplies({ fetcher: lost, env: ENV })).toBeUndefined();
     expect(await recentFailedReplies({ fetcher: lost, env: {} })).toBeUndefined();
+  });
+});
+
+describe("replies Meta accepted", () => {
+  test("are counted per Italian day, with nothing else, and a lost count costs nobody their reply", async () => {
+    const { fetcher, db } = fakeD1();
+    await countSentReply({ fetcher, env: ENV, now: at("2026-12-29T10:00:00Z") });
+    await countSentReply({ fetcher, env: ENV, now: at("2026-12-29T22:30:00Z") });
+    await countSentReply({ fetcher, env: ENV, now: at("2026-12-29T23:30:00Z") });
+    expect(db.prepare("SELECT * FROM whatsapp_replies ORDER BY day").all()).toEqual([
+      { day: "2026-12-29", n: 2 },
+      { day: "2026-12-30", n: 1 },
+    ]);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const lost = (async () => {
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof fetch;
+    await expect(countSentReply({ fetcher: lost, env: ENV })).resolves.toBeUndefined();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
   });
 });

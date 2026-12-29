@@ -43,3 +43,31 @@ CREATE TABLE IF NOT EXISTS whatsapp_recent (
   sender TEXT PRIMARY KEY, -- hash of the sender's WhatsApp ID
   at INTEGER NOT NULL      -- milliseconds since 1970
 );
+
+-- WhatsApp replies Meta accepted, per day (Italian time), against its 1,000
+-- free replies a month (src/lib/whatsapp/replies.ts). A count only, kept like `checks`.
+CREATE TABLE IF NOT EXISTS whatsapp_replies (
+  day TEXT PRIMARY KEY,   -- YYYY-MM-DD, Italian time
+  n INTEGER NOT NULL
+);
+
+-- The last hourly check's result, for /api/status (src/lib/status.ts): key
+-- 'health', value the failing services and their codes as JSON.
+CREATE TABLE IF NOT EXISTS app_state (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  at TEXT NOT NULL        -- ISO time, UTC
+);
+
+-- Problems the email Worker sees (email-worker/src/alerts.js), also when that
+-- day's alert email has gone already, for /api/status: per day (UTC) and kind,
+-- with the last detail (codes only) and how many times. Written by the Worker
+-- through its D1 binding; deleted after 31 days by the hourly check.
+CREATE TABLE IF NOT EXISTS worker_problems (
+  day TEXT NOT NULL,      -- YYYY-MM-DD, UTC
+  kind TEXT NOT NULL,     -- as in alerts.js: limits, check, reply, health:<part>
+  detail TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  last_at TEXT NOT NULL,  -- ISO time, UTC
+  PRIMARY KEY (day, kind)
+);

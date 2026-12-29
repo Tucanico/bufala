@@ -4,6 +4,7 @@ import worker from "../email-worker/src/index.js";
 // Cloudflare's email sender only exists in its runtime: a stand-in records what would be sent.
 import { sendRaw } from "../email-worker/src/mail.js";
 import { decideLimit, MAX_RAW_BYTES, PER_DAY, PER_SENDER } from "../email-worker/src/limits.js";
+import { fakeD1 } from "./fake-d1";
 
 vi.mock("../email-worker/src/mail.js", () => ({ sendRaw: vi.fn(async () => {}) }));
 
@@ -220,6 +221,33 @@ describe("alerts to the founder", () => {
     vi.mocked(sendRaw).mockRejectedValueOnce(Object.assign(new Error("down"), { code: "E_INTERNAL" }));
     expect(await sendAlert(env, "check", "http_500")).toBe("failed");
     expect(await sendAlert(env, "check", "http_500")).toBe("sent");
+  });
+
+  test("every problem is also noted in the usage database, after its email has gone too, with codes only", async () => {
+    const { db, binding } = fakeD1();
+    const env = { ...alertEnv(), USAGE: binding };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    await worker.email(message("<one@example.org>"), env);
+    await worker.email(message("<two@example.org>"), env);
+    await worker.scheduled({}, env);
+    expect(subjects()).toEqual(["Bufala: email checks are failing", "Bufala alerts are working", "Bufala: checks are failing"]);
+    const rows = db.prepare("SELECT kind, detail, n FROM worker_problems ORDER BY kind").all();
+    expect(rows).toEqual([
+      { kind: "check", detail: "http_503", n: 2 },
+      { kind: "health:app", detail: "app http_503", n: 1 },
+    ]);
+    expect(JSON.stringify(rows)).not.toContain("giulia");
+  });
+
+  test("a problem is noted even before ALERT_TO is set, and a database that fails doesn't stop the email", async () => {
+    const { db, binding } = fakeD1();
+    await sendAlert({ ...alertEnv(), USAGE: binding, ALERT_TO: undefined }, "reply", "E_SEND");
+    expect(db.prepare("SELECT kind, n FROM worker_problems").all()).toEqual([{ kind: "reply", n: 1 }]);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = { prepare: () => ({ bind: () => ({ run: async () => Promise.reject(new Error("D1_ERROR")) }) }) };
+    expect(await sendAlert({ ...alertEnv(), USAGE: broken }, "reply", "E_SEND")).toBe("sent");
+    expect(error).toHaveBeenCalledWith("problem note failed:", "D1_ERROR");
+    error.mockRestore();
   });
 
   test("the alert email has the headers Cloudflare requires", () => {

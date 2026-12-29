@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { noteFailedReply } from "../../../lib/whatsapp/failures";
+import { noteFailedReply } from "../../../lib/whatsapp/replies";
 import { answerSubscription, receiveNotification } from "../../../lib/whatsapp/webhook";
 import { handleWhatsApp } from "../../../lib/whatsapp/whatsapp-check";
 

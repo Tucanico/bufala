@@ -89,7 +89,26 @@ export function alertMessage(to, subject, body, now) {
 // kind is a key of TEXTS, or "health:<part>" so each failing service gets its
 // own daily email, with that part's own text where it has one. "setup" is sent once ever. Never throws: an alert must not
 // break the check it reports on.
+// Every problem also goes in the usage database (worker_problems in
+// usage/schema.sql, through the USAGE binding), so the admin page sees it
+// (/api/status) even after that day's email has gone, and when the app itself
+// can't be reached. Only the kind, the code and how many times. Never throws.
+async function noteProblem(env, kind, detail, now) {
+  if (!env.USAGE) return;
+  try {
+    await env.USAGE.prepare(
+      "INSERT INTO worker_problems (day, kind, detail, n, last_at) VALUES (?, ?, ?, 1, ?) " +
+        "ON CONFLICT (day, kind) DO UPDATE SET n = n + 1, detail = excluded.detail, last_at = excluded.last_at",
+    )
+      .bind(now.toISOString().slice(0, 10), kind, String(detail).slice(0, 200), now.toISOString())
+      .run();
+  } catch (error) {
+    console.error("problem note failed:", error?.message ?? error);
+  }
+}
+
 export async function sendAlert(env, kind, detail = "", now = new Date()) {
+  if (kind !== "setup") await noteProblem(env, kind, detail, now);
   if (!env.ALERTS || !env.ALERT_TO) return "not_set_up";
   try {
     const key = kind === "setup" ? "a:setup" : `a:${now.toISOString().slice(0, 10)}:${kind}`;

@@ -17,6 +17,12 @@
   // Alerts to the founder (src/alerts.js). On the free plan Cloudflare sends
   // only to verified addresses: ALERT_TO, a secret, is the inbox info@ forwards to.
   "send_email": [{ "name": "ALERTS" }],
+  // The usage database the app counts checks in (usage/schema.sql), where the
+  // Worker notes the problems it alerts about, for the admin page (/api/status).
+  // The id comes from `npx wrangler@4.176.2 d1 list`.
+  "d1_databases": [
+    { "binding": "USAGE", "database_name": "bufala-usage", "database_id": "b8061e47-c91e-4cde-a86b-e6746d078a39" }
+  ],
   // The hourly check of the app (UTC).
   "triggers": { "crons": ["0 * * * *"] }
   // EMAIL_CHECK_SECRET and ALERT_TO are secrets, set with `wrangler secret put`, never here.

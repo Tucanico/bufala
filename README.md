@@ -79,7 +79,7 @@ Alerts come from avvisi@bufala.app; replies to it go nowhere. Each hourly check 
 
 Bufala's own number, +39 353 449 0089 (`CHECK_WHATSAPP` in `src/lib/contact.ts`, shown on the home page, on Come funziona and in the answer card); until 2026-12-29 it was Meta's free test number, which answers at most 5 numbers you add. Messages to the number reach the app's `/api/whatsapp`, signed by Meta; the app answers Meta at once, then checks the message and replies on WhatsApp (how it works: [docs/how-it-works.md](docs/how-it-works.md#checks-by-whatsapp)). In this order:
 
-1. **The tables for the limits:** `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`. It adds the WhatsApp tables to the usage database and leaves the existing ones as they are. Run it again whenever the file gains a table (on 2026-12-29: `whatsapp_failures` and `whatsapp_recent`), before pushing the code that uses it.
+1. **The tables for the limits:** `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`. It adds the WhatsApp tables to the usage database and leaves the existing ones as they are. Run it again whenever the file gains a table (on 2026-12-29: `whatsapp_failures` and `whatsapp_recent`, then the status tables below), before pushing the code that uses it.
 2. **A long-lasting token:** the token on API Setup lasts a few hours. In Meta's Business settings (the Tucanico portfolio) > Users > System users: add one, assign it with full control the Bufala app, the WhatsApp account and its messaging account (Meta lists them apart), then Generate token for the Bufala app with the permissions `whatsapp_business_messaging` and `whatsapp_business_management`. A token made for "current WhatsApp accounts only" doesn't reach an account added later. A token set to expire stops the replies on that day; the hourly check (Alerts, above) emails within the hour.
 3. **The app secret:** Meta for Developers > the Bufala app > App settings > Basic > App secret.
 4. **A verify token:** make one with `openssl rand -hex 32`. It only proves to Meta, once, that the address is ours.
@@ -107,6 +107,16 @@ For grant reports, the app counts checks per day, by channel (site, email or Wha
 3. In Cloudflare: My Profile > API Tokens > Create Token > Create Custom Token, with the permission Account > D1 > Edit for Bufala's account only.
 4. On Vercel (Settings > Environment Variables, Production): `USAGE_D1_ACCOUNT_ID` (the account ID, shown by `npx wrangler@4.176.2 whoami`), `USAGE_D1_DATABASE_ID` (from step 1) and `USAGE_D1_TOKEN` (from step 3, marked Sensitive). Then redeploy, since variables only reach new deployments.
 5. Read the numbers with your own Cloudflare login: `npm run usage` gives each month, `npm run usage -- 2026-12` each day of a month.
+
+## Status for the admin page
+
+`GET /api/status` answers Bufala's state as JSON, for the founder's admin page: the last hourly check (`health`), this month's and today's checks by channel and colour (`checks`), WhatsApp against its limits (`whatsapp`: messages today against 300, replies this month against Meta's 1,000 free, failed replies in the last 24 hours by code), the problems the email Worker saw in the last 7 days (`workerProblems`), and the dates in `DEADLINES` (`src/lib/status.ts`, kept in step with TODO.md by hand). Counts, codes and times only. It reads the usage database and runs no probe, so it costs nothing to open; a part it can't read is `null` and named in `errors`. How it works: [docs/how-it-works.md](docs/how-it-works.md#status). In this order:
+
+1. **The tables:** `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql` (adds `whatsapp_replies`, `app_state` and `worker_problems`).
+2. **A token of its own:** make one with `openssl rand -hex 32` and add it on Vercel as `STATUS_TOKEN` (Production, Sensitive), then redeploy. Not `EMAIL_CHECK_SECRET`: this one can only read. Without it the endpoint answers 503.
+3. **Push the app.** The first hourly run after it fills `health`.
+4. **Deploy the Worker** (step 5 of Checks by email), which now has the usage database as a binding (`USAGE` in `email-worker/wrangler.jsonc`) to note its problems.
+5. **Try it:** `read -rs STATUS_TOKEN && curl -s -H "Authorization: Bearer $STATUS_TOKEN" https://bufala.app/api/status`. The admin page sends the token from its server, never from code that runs in the browser.
 
 ## Translations
 
