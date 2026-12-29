@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, test, vi } from "vitest";
-import { decideLimit, PER_DAY, PER_SENDER } from "../src/lib/whatsapp/limits";
+import { decideLimit, forgetOldDays, PER_DAY, PER_SENDER } from "../src/lib/whatsapp/limits";
 
 // The counters run against a real SQLite database made from usage/schema.sql,
 // behind a stand-in for D1's REST API, so the SQL itself is tested.
@@ -60,15 +60,29 @@ describe("the WhatsApp limits", () => {
     expect(JSON.stringify(sent)).not.toMatch(/wamid|393331234567/);
   });
 
-  test("on the day's first check, rows older than yesterday go", async () => {
+  test("the hourly clean-up deletes the rows older than yesterday, Italian days, and nothing else", async () => {
     const { db, fetcher } = fakeD1();
-    for (const day of ["2026-12-27", "2026-12-28"]) {
+    for (const day of ["2026-12-27", "2026-12-28", "2026-12-29"]) {
       db.prepare("INSERT INTO whatsapp_seen (id, day) VALUES (?, ?)").run(`id-${day}`, day);
       db.prepare("INSERT INTO whatsapp_counts (day, sender, n) VALUES (?, '*', 5)").run(day);
     }
-    await decideLimit({ messageId: "m", sender: "39333" }, { fetcher, env: ENV, now: NOON });
+    db.prepare("INSERT INTO checks (day, channel, verdict, count) VALUES ('2026-12-01', 'whatsapp', 'scam', 1)").run();
+    // 23:30 UTC on 28 December is already the 29th in Italy, so the 27th goes.
+    expect(await forgetOldDays({ fetcher, env: ENV, now: at("2026-12-28T23:30:00Z") })).toBe("done");
     expect(db.prepare("SELECT day FROM whatsapp_seen ORDER BY day").all().map((r) => r.day)).toEqual(["2026-12-28", "2026-12-29"]);
-    expect(db.prepare("SELECT DISTINCT day FROM whatsapp_counts ORDER BY day").all().map((r) => r.day)).toEqual(["2026-12-28", "2026-12-29"]);
+    expect(db.prepare("SELECT day FROM whatsapp_counts ORDER BY day").all().map((r) => r.day)).toEqual(["2026-12-28", "2026-12-29"]);
+    // The usage counts are kept.
+    expect(db.prepare("SELECT COUNT(*) AS n FROM checks").get()).toEqual({ n: 1 });
+  });
+
+  test("the clean-up does nothing without the database, and a failure never throws", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetcher = vi.fn() as unknown as typeof fetch;
+    expect(await forgetOldDays({ fetcher, env: {} })).toBe("not_set_up");
+    expect(fetcher).not.toHaveBeenCalled();
+    const down = (async () => new Response("down", { status: 500 })) as unknown as typeof fetch;
+    expect(await forgetOldDays({ fetcher: down, env: ENV })).toBe("failed");
+    error.mockRestore();
   });
 
   test("without the database or the secret, or when D1 fails, nothing is checked", async () => {

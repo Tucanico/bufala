@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-29 11:54 — fix(whatsapp): old WhatsApp counters are deleted every hour
+
+The privacy notice says a WhatsApp counter is deleted after the following day, but the old rows were only deleted on each day's first WhatsApp check, so after quiet days they stayed until the next message; the founder agreed to fix the code rather than the wording. The hourly call behind `/api/health` now also deletes the rows older than yesterday (Italian days) from both WhatsApp tables (`forgetOldDays` in `src/lib/whatsapp/limits.ts`), alongside its probes; the deletion at the day's first check is gone, since the hourly one covers it. A failed run is logged and the next hour tries again; the usage counts are never touched. Tested on a real SQLite database made from `usage/schema.sql`.
+
 ## 2026-12-29 11:49 — docs(privacy): the privacy notice covers messages on WhatsApp
 
 The WhatsApp pilot works, and the notice has to say what happens to a message before anyone but the founder writes to the number. The founder approved the wording after Meta's pages were checked: WhatsApp Ireland Limited (the contracting party for EEA businesses, not Meta Platforms Ireland as first drafted) receives the messages and delivers the answers; messages pass through Meta's data centres, also outside the EU, and Meta may keep them up to 30 days; the profile name and number are replaced before the check; screenshots are downloaded and read without being stored; the limit of 10 a day per number is kept under a hash in the EU; the daily count includes WhatsApp. Both languages, dated 29 December 2026. `docs/legal/privacy.md` records Meta's pages and what stays open for the lawyer (whether WhatsApp's data processing terms apply; two Meta terms pages came back empty), and that the WhatsApp counters are deleted on each day's first check, so after quiet days they stay until the next message. The TODO's privacy item has the lawyer question, and the WhatsApp item no longer lists the setup and the notice.
+
+f0e042a
 
 ## 2026-12-29 11:43 — feat(alerts): the hourly check covers the WhatsApp token
 

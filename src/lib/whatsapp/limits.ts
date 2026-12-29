@@ -72,21 +72,29 @@ export async function decideLimit(
     if (n > PER_SENDER + 1) return "silent";
     if (n === PER_SENDER + 1) return "sender";
     const [all] = await query(db, fetcher, ADD_ONE, [day, TOTAL]);
-    const total = Number(all?.n);
-    // Once a day, on its first check, the rows older than yesterday go.
-    if (total === 1) await forgetOldDays(db, fetcher, italianDay(new Date(now.getTime() - DAY_MS)));
-    return total > PER_DAY ? "total" : "ok";
+    return Number(all?.n) > PER_DAY ? "total" : "ok";
   } catch (error) {
     console.error("WhatsApp limits failed:", (error as Error)?.message ?? "unknown");
     return "failed";
   }
 }
 
-// A failed clean-up costs nobody their answer: the next day tries again.
-async function forgetOldDays(db: { url: string; token: string }, fetcher: typeof fetch, yesterday: string) {
+// Deletes the rows older than yesterday, so a counter is gone once the day
+// after it ends, as the privacy notice says. Run by the hourly check
+// (/api/health), so it happens even on days nobody writes. Never throws: a
+// failed run is logged, and the next hour tries again.
+export async function forgetOldDays({ fetcher = fetch, env = process.env, now = new Date() }: Options = {}): Promise<
+  "done" | "not_set_up" | "failed"
+> {
+  const db = usageDatabase(env);
+  if (!db) return "not_set_up";
+  const yesterday = italianDay(new Date(now.getTime() - DAY_MS));
+  let result: "done" | "failed" = "done";
   for (const sql of FORGET) {
-    await query(db, fetcher, sql, [yesterday]).catch((error: Error) =>
-      console.error("WhatsApp limits clean-up failed:", error?.message ?? "unknown"),
-    );
+    await query(db, fetcher, sql, [yesterday]).catch((error: Error) => {
+      console.error("WhatsApp limits clean-up failed:", error?.message ?? "unknown");
+      result = "failed";
+    });
   }
+  return result;
 }

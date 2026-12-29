@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS checks (
 -- The WhatsApp limits: each message noted once, since Meta may deliver it
 -- again, and the day's checks per sender, plus the day's total (sender '*').
 -- Senders and message IDs only as keyed hashes; rows older than yesterday are
--- deleted once a day.
+-- deleted by the hourly check (/api/health).
 CREATE TABLE IF NOT EXISTS whatsapp_seen (
   id TEXT PRIMARY KEY,    -- hash of Meta's message ID
   day TEXT NOT NULL       -- YYYY-MM-DD, Italian time

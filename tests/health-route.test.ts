@@ -34,6 +34,16 @@ describe("the health endpoint", () => {
     );
     expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ failing: [{ part: "web_risk", error: "http_403" }] });
   });
+
+  test("each hourly call also deletes the WhatsApp counters older than yesterday", async () => {
+    vi.stubEnv("EMAIL_CHECK_SECRET", SECRET);
+    for (const [key, value] of Object.entries(USAGE)) vi.stubEnv(key, value);
+    const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => Response.json({ success: true, result: [] }));
+    vi.stubGlobal("fetch", fetcher);
+    await call(`Bearer ${SECRET}`);
+    const sql = fetcher.mock.calls.map(([, init]) => (init?.body ? JSON.parse(String(init.body)).sql : "")).filter((s) => s.startsWith("DELETE"));
+    expect(sql).toEqual(["DELETE FROM whatsapp_seen WHERE day < ?", "DELETE FROM whatsapp_counts WHERE day < ?"]);
+  });
 });
 
 describe("the probes", () => {
