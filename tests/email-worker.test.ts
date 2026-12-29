@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { alertMessage, sendAlert } from "../email-worker/src/alerts.js";
+import { alertMessage, sendAlert, sendHeartbeat } from "../email-worker/src/alerts.js";
 import worker from "../email-worker/src/index.js";
 // Cloudflare's email sender only exists in its runtime: a stand-in records what would be sent.
 import { sendRaw } from "../email-worker/src/mail.js";
@@ -248,6 +248,48 @@ describe("alerts to the founder", () => {
     expect(await sendAlert({ ...alertEnv(), USAGE: broken }, "reply", "E_SEND")).toBe("sent");
     expect(error).toHaveBeenCalledWith("problem note failed:", "D1_ERROR");
     error.mockRestore();
+  });
+
+  describe("the heartbeat to Better Stack", () => {
+    const HEARTBEAT = "https://uptime.example.org/heartbeat/abc";
+    const beats = (fetcher: ReturnType<typeof vi.fn>) => fetcher.mock.calls.filter(([url]) => url === HEARTBEAT).length;
+    const health = (body: object | Response) =>
+      vi.fn(async (url: string) => (url === HEARTBEAT ? new Response("") : body instanceof Response ? body : Response.json(body)));
+
+    test("goes when the app answered, also with a failing service whose alert went out", async () => {
+      const env = { ...alertEnv(), HEARTBEAT_URL: HEARTBEAT };
+      const quiet = health({ failing: [] });
+      vi.stubGlobal("fetch", quiet);
+      await worker.scheduled({}, env);
+      expect(beats(quiet)).toBe(1);
+      const failing = health({ failing: [{ part: "web_risk", error: "http_403" }] });
+      vi.stubGlobal("fetch", failing);
+      await worker.scheduled({}, env);
+      expect(beats(failing)).toBe(1);
+    });
+
+    test("doesn't go when the app can't be reached or refuses, or an alert can't be sent", async () => {
+      const env = { ...alertEnv(), HEARTBEAT_URL: HEARTBEAT };
+      const refused = health(new Response("", { status: 401 }));
+      vi.stubGlobal("fetch", refused);
+      await worker.scheduled({}, env);
+      expect(beats(refused)).toBe(0);
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.mocked(sendRaw).mockRejectedValueOnce(Object.assign(new Error("down"), { code: "E_INTERNAL" }));
+      const unsent = health({ failing: [{ part: "mistral", error: "http_401" }] });
+      vi.stubGlobal("fetch", unsent);
+      await worker.scheduled({}, { ...env, LIMITS: fakeKv() });
+      expect(beats(unsent)).toBe(0);
+      error.mockRestore();
+    });
+
+    test("waits for HEARTBEAT_URL, and a lost one doesn't throw", async () => {
+      expect(await sendHeartbeat({})).toBe("not_set_up");
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
+      expect(await sendHeartbeat({ HEARTBEAT_URL: HEARTBEAT })).toBe("failed");
+      error.mockRestore();
+    });
   });
 
   test("the alert email has the headers Cloudflare requires", () => {

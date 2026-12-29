@@ -72,6 +72,7 @@ The Worker emails the founder when email checks fail (counters, the app refusing
 1. `npx wrangler@4.176.2 secret put ALERT_TO -c email-worker/wrangler.jsonc`, with the inbox info@bufala.app forwards to. On Cloudflare's free plan the Worker can only send to verified addresses (Email > Email Routing > Destination addresses), and that one already is.
 2. Push the app (for `/api/health`), then deploy the Worker (step 5 above).
 3. At the next full hour, "Bufala alerts are working" arrives, once ever. If not, look in spam, then in the Worker's logs.
+4. **Better Stack** (free plan, outside Cloudflare), for what these emails can't say: a monitor of `https://bufala.app/` every 3 minutes (set up on 2026-12-30; IPv4 only, since bufala.app has no IPv6 address), and a heartbeat. For the heartbeat: Heartbeats > Create, expected every hour with a grace period of about 15 minutes, then copy its URL and run `npx wrangler@4.176.2 secret put HEARTBEAT_URL -c email-worker/wrangler.jsonc` after deploying the Worker. At the next full hour Better Stack shows it up.
 
 Alerts come from avvisi@bufala.app; replies to it go nowhere. Each hourly check costs one Mistral call of a few tokens.
 

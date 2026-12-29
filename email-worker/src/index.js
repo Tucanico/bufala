@@ -1,4 +1,4 @@
-import { sendAlert } from "./alerts.js";
+import { sendAlert, sendHeartbeat } from "./alerts.js";
 import { decideLimit } from "./limits.js";
 
 // Receives the emails people forward to controlla@bufala.app, sends each one
@@ -70,7 +70,7 @@ const worker = {
   // needs still answer, and emails the founder about any that don't.
   async scheduled(controller, env) {
     // Once ever, so the setup proves the alerts reach the inbox.
-    await sendAlert(env, "setup");
+    const sent = [await sendAlert(env, "setup")];
     let failing;
     try {
       const response = await fetch(env.HEALTH_URL, {
@@ -81,7 +81,10 @@ const worker = {
     } catch {
       failing = [{ part: "app", error: "unreachable" }];
     }
-    for (const { part, error } of failing) await sendAlert(env, `health:${part}`, `${part} ${error}`);
+    for (const { part, error } of failing) sent.push(await sendAlert(env, `health:${part}`, `${part} ${error}`));
+    // Only when the app answered and every alert went out: a missed heartbeat
+    // is how Better Stack, outside Cloudflare, hears of what these emails can't say.
+    if (!failing.some(({ part }) => part === "app") && !sent.includes("failed")) await sendHeartbeat(env);
   },
 };
 

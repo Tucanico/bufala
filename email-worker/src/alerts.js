@@ -123,3 +123,20 @@ export async function sendAlert(env, kind, detail = "", now = new Date()) {
     return "failed";
   }
 }
+
+// Better Stack emails the founder when an hour passes without this call, so a
+// Worker that stopped running, an app it can't reach or alert emails Cloudflare
+// can't send still get noticed, from outside Cloudflare. The call carries
+// nothing. HEARTBEAT_URL is a Worker secret: whoever has it could report that
+// all is well. Never throws: a lost heartbeat is what Better Stack watches for.
+export async function sendHeartbeat(env) {
+  if (!env.HEARTBEAT_URL) return "not_set_up";
+  try {
+    const response = await fetch(env.HEARTBEAT_URL, { signal: AbortSignal.timeout(10_000) });
+    if (response.ok) return "sent";
+    console.error("heartbeat failed:", response.status);
+  } catch (error) {
+    console.error("heartbeat failed:", error?.name ?? error);
+  }
+  return "failed";
+}
