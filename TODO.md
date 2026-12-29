@@ -3,7 +3,7 @@
 ## MVP
 - Check all 33 organisations again around 2027-05-20 (every six months, `docs/data-review.md`)
 - Google Cloud billing: the project runs on the $300 free trial, which ends around 2027-02-10 (90 days from 2026-11-12). Upgrade to a paid account before then (Billing > Overview > "Activate full account"), or Google turns billing off and Web Risk lookups stop. Lookups stay free under 100,000 a month; keep the €5 budget alert
-- Privacy notice and disclaimer (approved by the founder on 2026-11-20; providers' facts checked on 2026-12-22, see `docs/legal/privacy.md`): see which Google company the Google Cloud billing account is with, and have a lawyer check both texts, including that Vercel's Hobby plan comes with no data processing agreement and whether a postal address is needed (checklist in `docs/legal/privacy.md`)
+- Privacy notice and disclaimer (approved by the founder on 2026-11-20; providers' facts checked on 2026-12-22, see `docs/legal/privacy.md`): see which Google company the Google Cloud billing account is with, and have a lawyer check both texts, including that Vercel's Hobby plan comes with no data processing agreement, whether WhatsApp's data processing terms apply to the WhatsApp pilot, and whether a postal address is needed (checklist in `docs/legal/privacy.md`)
 - Mistral (the Tucanico organisation since 2026-12-28, shared with other small projects): ask support for zero data retention (set per organisation, so it covers those projects too), and check its rate limits: each check is 3 calls of about 2,000 tokens
 
 ## After launch
@@ -11,7 +11,7 @@
 
 ## Phase 2
 - Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with real Hotmail forwards, and with made-up Gmail and Apple Mail ones written from how they lay out a forward. Left: real forwards from Gmail and from Apple Mail on a phone
-- Forwarding by WhatsApp: a pilot on Meta's free test number (app Bufala on the Tucanico portfolio since 2026-12-29; free for 90 days, at most 5 recipient numbers). The webhook `/api/whatsapp` is built. Left: its setup (README: tables, a long-lasting token, four Vercel variables, the webhook in Meta) and a test from the founder's phone; a privacy section on Meta (processor, keeps messages up to 30 days), phone numbers and the hashed counters in the usage database, before anyone else writes to it. Before real users: Meta's written answer on its AI-provider rule (Italian numbers allowed as of 2026-12-15), a new number not on WhatsApp with storage in Germany switched on before it is registered, a payment method, and a look at the 300-a-day limit against Meta's charge for replies past 1,000 a month (about €0.025 each)
+- Forwarding by WhatsApp: a pilot on Meta's free test number (app Bufala on the Tucanico portfolio since 2026-12-29; free for 90 days, at most 5 recipient numbers). The webhook `/api/whatsapp` is set up and works (tested from the founder's phone on 2026-12-29: a text, a greeting, a screenshot), and the privacy notice covers it. Before real users: Meta's written answer on its AI-provider rule (Italian numbers allowed as of 2026-12-15), a new number not on WhatsApp with storage in Germany switched on before it is registered, a payment method, and a look at the 300-a-day limit against Meta's charge for replies past 1,000 a month (about €0.025 each)
 
 ## Later
 Both after email forwarding (phase 2), which works on any phone and provider with nothing to install.

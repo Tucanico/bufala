@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-29 11:49 — docs(privacy): the privacy notice covers messages on WhatsApp
+
+The WhatsApp pilot works, and the notice has to say what happens to a message before anyone but the founder writes to the number. The founder approved the wording after Meta's pages were checked: WhatsApp Ireland Limited (the contracting party for EEA businesses, not Meta Platforms Ireland as first drafted) receives the messages and delivers the answers; messages pass through Meta's data centres, also outside the EU, and Meta may keep them up to 30 days; the profile name and number are replaced before the check; screenshots are downloaded and read without being stored; the limit of 10 a day per number is kept under a hash in the EU; the daily count includes WhatsApp. Both languages, dated 29 December 2026. `docs/legal/privacy.md` records Meta's pages and what stays open for the lawyer (whether WhatsApp's data processing terms apply; two Meta terms pages came back empty), and that the WhatsApp counters are deleted on each day's first check, so after quiet days they stay until the next message. The TODO's privacy item has the lawyer question, and the WhatsApp item no longer lists the setup and the notice.
+
 ## 2026-12-29 11:43 — feat(alerts): the hourly check covers the WhatsApp token
 
 The reply token is a system user's token that can expire or be revoked, and then every message to the WhatsApp number would go unanswered with nobody told; the founder asked for an alert. The hourly check behind `/api/health` now reads the number's ID with that token (`GET /v27.0/<number ID>?fields=id`, nothing sent), and reports a refusal with Meta's own error code, since Meta's status alone says little: `http_400_code_190` for an expired token, code 0 for a revoked one, code 100 for a wrong number ID (Meta's error-codes page, read 2026-12-29). Its alert has its own subject, "Bufala: WhatsApp replies have stopped", says that the site and email checks still work, and says what to do for each code. The text lives in the Worker, so it needs a redeploy; until then a WhatsApp failure arrives with the general text. Without the WhatsApp variables the probe reports `not_set_up`, as the usage probe does.
+
+7786b26
 
 ## 2026-12-29 10:51 — feat(whatsapp): messages to the WhatsApp number are checked and answered
 
