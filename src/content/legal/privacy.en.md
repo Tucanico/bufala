@@ -41,7 +41,7 @@ The data controller is **Jacopo Lombardo**. For any privacy question, write to *
 ## Who we entrust it to
 
 - **Vercel Inc.** (United States), which hosts the site. Messages are checked on its servers in Frankfurt, Germany.
-- **Mistral AI SAS** (France), which analyses the cleaned text. Mistral may keep it for a limited period for abuse monitoring.
+- **Mistral AI SAS** (France), which analyses the cleaned text. It doesn't keep it longer than needed to produce the analysis.
 - **Domain registries** (for example Verisign for .com sites), which receive only the name of a site mentioned in the message and tell us when it was created.
 - **Bitly and is.gd**, the link-shortening services, which receive only one of their own short links found in the message and tell us where it leads.
 - **Google** (the Web Risk service of Google Cloud), which receives links to sites we don't know, without the part after the "?", and tells us whether they are reported as dangerous.
@@ -53,7 +53,7 @@ We don't sell or pass your data to anyone else.
 ## How long
 
 - **Message and screenshot:** only for the duration of the check, a few seconds.
-- **At Mistral:** for a limited period, for abuse monitoring.
+- **At Mistral:** not kept longer than needed to produce the analysis.
 - **At WhatsApp:** up to 30 days.
 - **Check limit:** at most 10 checks every ten minutes per IP address. The counters are kept by Vercel and last ten minutes. We neither see nor store your IP address.
 - **Email check limit:** at most 10 a day per address. The counter lasts two days at Cloudflare and is tied to an encrypted code derived from your address, not to the address itself.

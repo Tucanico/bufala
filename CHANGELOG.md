@@ -1,12 +1,20 @@
 # Changelog
 
+## 2026-12-29 17:29 — docs(privacy): Mistral keeps no text longer than it needs to answer
+
+Mistral support approved zero data retention for the Tucanico organisation today, the step the notice was waiting for before real users. For stateless calls, which are all Bufala makes (`/v1/chat/completions`, with a generally available model, not a Labs one), Mistral no longer keeps inputs or outputs beyond generating the answer. So the notice's two Mistral lines, which said Mistral may keep the text for a limited period for abuse monitoring, now say it doesn't keep it longer than needed to produce the analysis, in both languages; the founder approved the wording, and the date stays 29 December 2026. `docs/legal/privacy.md` records the approval and its limits (not stateful APIs, Vibe or Labs models), and the TODO's Mistral item keeps only the rate-limit check.
+
 ## 2026-12-29 17:18 — fix(whatsapp): a short question right after a check gets no how-to reply
 
 People often forward a message and then write "è vero?", and the question got the "how to use Bufala" instructions right after the verdict, which reads as if the forward hadn't arrived; the founder asked to skip it. A text under 20 characters now gets no reply when the same person sent a message to check in the last five minutes (`FOLLOW_UP_MS` in `limits.ts`). The time is noted when the check starts, not when the answer goes out, since a check takes seconds and the question often arrives first. It is kept in a new table, `whatsapp_recent`, by the same keyed hash as the counters, and the hourly check deletes it once it's older than five minutes. The privacy notice says so, in a line the founder approved ("deleted within two hours", so it stays true if one hourly run fails). A longer question is still checked as a message. Notices other than the instructions are unchanged.
 
+9df5fd3
+
 ## 2026-12-29 17:18 — feat(alerts): WhatsApp replies that don't arrive are reported every hour
 
 A refused WhatsApp reply was only logged, and Vercel keeps logs for an hour, so the person got nothing and nobody knew; the clearest case is the month's 1,000 free replies running out with no payment method, after which Meta delivers nothing. Replies now count as failed in two ways: Meta refuses them when sent (`sendText` returns Meta's code, such as `http_400_code_131042`), or accepts them and later sends a "failed" status, which the webhook now reads (`failedReplies`) instead of ignoring. Each is counted per hour (UTC) and code in a new table, `whatsapp_failures`, with nothing about the person or the message (`src/lib/whatsapp/failures.ts`). The hourly check reads the failures since the start of the previous hour, so each is reported once, and the Worker sends "Bufala: some WhatsApp replies didn't arrive", explaining Meta's codes as read on its error-codes page on 2026-12-29. A database that can't be reached is left to the usage alert, so one problem doesn't send two emails. The hourly clean-up deletes the failures with the counters.
+
+9df5fd3
 
 ## 2026-12-29 16:49 — feat(whatsapp): WhatsApp replies come in English when the person writes in English
 

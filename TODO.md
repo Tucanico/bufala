@@ -4,7 +4,7 @@
 - Check all 33 organisations again around 2027-05-20 (every six months, `docs/data-review.md`)
 - Google Cloud billing: the project runs on the $300 free trial, which ends around 2027-02-10 (90 days from 2026-11-12). Upgrade to a paid account before then (Billing > Overview > "Activate full account"), or Google turns billing off and Web Risk lookups stop. Lookups stay free under 100,000 a month; keep the €5 budget alert
 - Privacy notice and disclaimer (approved by the founder on 2026-11-20; providers' facts checked on 2026-12-22, see `docs/legal/privacy.md`): see which Google company the Google Cloud billing account is with, and have a lawyer check both texts, including that Vercel's Hobby plan comes with no data processing agreement, whether WhatsApp's data processing terms apply to the WhatsApp pilot, and whether a postal address is needed (checklist in `docs/legal/privacy.md`)
-- Mistral (the Tucanico organisation since 2026-12-28, shared with other small projects): ask support for zero data retention (set per organisation, so it covers those projects too), and check its rate limits: each check is 3 calls of about 2,000 tokens
+- Mistral (the Tucanico organisation since 2026-12-28, shared with other small projects; zero data retention on since 2026-12-29): check its rate limits: each check is 3 calls of about 2,000 tokens
 
 ## After launch
 - "Was this answer right?" feedback, so mistakes can improve the data. Needs storage (Supabase) and a line in the privacy notice

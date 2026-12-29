@@ -41,7 +41,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 ## A chi li affidiamo
 
 - **Vercel Inc.** (Stati Uniti), che ospita il sito. Il controllo dei messaggi avviene sui suoi server di Francoforte, in Germania.
-- **Mistral AI SAS** (Francia), che analizza il testo ripulito. Mistral può conservarlo per un periodo limitato per controllare gli abusi.
+- **Mistral AI SAS** (Francia), che analizza il testo ripulito. Non lo conserva oltre il tempo necessario a produrre l'analisi.
 - **I registri dei domini** (per esempio Verisign per i siti .com), che ricevono solo il nome di un sito citato nel messaggio e ci dicono quando è stato creato.
 - **Bitly e is.gd**, i servizi che accorciano i link, che ricevono solo un loro link accorciato presente nel messaggio e ci dicono dove porta.
 - **Google** (servizio Web Risk di Google Cloud), che riceve i link a siti che non conosciamo, senza la parte dopo il «?», e ci dice se sono segnalati come pericolosi.
@@ -53,7 +53,7 @@ Non vendiamo né cediamo i tuoi dati a nessun altro.
 ## Per quanto tempo
 
 - **Messaggio e screenshot:** solo per il tempo del controllo, pochi secondi.
-- **Presso Mistral:** per un periodo limitato, per il controllo degli abusi.
+- **Presso Mistral:** non conservato oltre il tempo necessario a produrre l'analisi.
 - **Presso WhatsApp:** fino a 30 giorni.
 - **Limite di controlli:** al massimo 10 controlli ogni dieci minuti per indirizzo IP. I contatori sono tenuti da Vercel e durano dieci minuti. Noi non vediamo né salviamo il tuo indirizzo IP.
 - **Limite di controlli via email:** al massimo 10 al giorno per indirizzo. Il contatore dura due giorni presso Cloudflare ed è legato a un codice cifrato ricavato dal tuo indirizzo, non all'indirizzo stesso.
