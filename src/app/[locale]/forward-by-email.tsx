@@ -2,11 +2,11 @@ import { useTranslations } from "next-intl";
 import { CHECK_EMAIL } from "@/lib/contact";
 import { Icon } from "./icons";
 
-// Forwarding comes first on the home page (decided by the founder on
-// 2026-12-24): a forwarded email carries the real address behind each link and
-// the sender's address, which pasting the text loses. SMS and WhatsApp
-// messages, which can't be forwarded as an email, go in the form below it.
-// Come funziona shows the same card first, so the two pages say the same.
+// Forwarding comes before the paste box on the home page (decided by the
+// founder on 2026-12-24): a forwarded email carries the real address behind
+// each link and the sender's address, which pasting the text loses. It follows
+// the WhatsApp card (forward-by-whatsapp.tsx), and SMS go in the form below.
+// Come funziona shows the same cards first, so the two pages say the same.
 export function ForwardByEmail({ className = "mt-6" }: { className?: string }) {
   const t = useTranslations("home.email");
   const [local, domain] = CHECK_EMAIL.split("@");

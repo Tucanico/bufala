@@ -77,17 +77,26 @@ Alerts come from avvisi@bufala.app; replies to it go nowhere. Each hourly check 
 
 ## Checks by WhatsApp
 
-A pilot on Meta's free test number (it can message at most 5 numbers you add, free for 90 days). Messages to the number reach the app's `/api/whatsapp`, signed by Meta; the app answers Meta at once, then checks the message and replies on WhatsApp (how it works: [docs/how-it-works.md](docs/how-it-works.md#checks-by-whatsapp)). In this order:
+Bufala's own number, +39 353 449 0089 (`CHECK_WHATSAPP` in `src/lib/contact.ts`, shown on the home page, on Come funziona and in the answer card); until 2026-12-29 it was Meta's free test number, which answers at most 5 numbers you add. Messages to the number reach the app's `/api/whatsapp`, signed by Meta; the app answers Meta at once, then checks the message and replies on WhatsApp (how it works: [docs/how-it-works.md](docs/how-it-works.md#checks-by-whatsapp)). In this order:
 
 1. **The tables for the limits:** `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql`. It adds the two WhatsApp tables to the usage database and leaves the `checks` table as it is.
-2. **A long-lasting token:** the token on API Setup lasts a few hours. In Meta's Business settings (the Tucanico portfolio) > Users > System users: add one, assign it the Bufala app and the WhatsApp account, then Generate token for the Bufala app with the permissions `whatsapp_business_messaging` and `whatsapp_business_management`. A token set to expire stops the replies on that day; the hourly check (Alerts, above) emails within the hour.
+2. **A long-lasting token:** the token on API Setup lasts a few hours. In Meta's Business settings (the Tucanico portfolio) > Users > System users: add one, assign it with full control the Bufala app, the WhatsApp account and its messaging account (Meta lists them apart), then Generate token for the Bufala app with the permissions `whatsapp_business_messaging` and `whatsapp_business_management`. A token made for "current WhatsApp accounts only" doesn't reach an account added later. A token set to expire stops the replies on that day; the hourly check (Alerts, above) emails within the hour.
 3. **The app secret:** Meta for Developers > the Bufala app > App settings > Basic > App secret.
 4. **A verify token:** make one with `openssl rand -hex 32`. It only proves to Meta, once, that the address is ours.
-5. **Vercel** (Settings > Environment Variables, Production): `WHATSAPP_APP_SECRET` (step 3), `WHATSAPP_VERIFY_TOKEN` (step 4), `WHATSAPP_ACCESS_TOKEN` (step 2) and `WHATSAPP_PHONE_NUMBER_ID` (the test number's ID on API Setup, not a secret); mark the first three Sensitive. Then redeploy. Without them the endpoint answers 503.
+5. **Vercel** (Settings > Environment Variables, Production): `WHATSAPP_APP_SECRET` (step 3), `WHATSAPP_VERIFY_TOKEN` (step 4), `WHATSAPP_ACCESS_TOKEN` (step 2) and `WHATSAPP_PHONE_NUMBER_ID` (the number's ID on API Setup, not a secret); mark the first three Sensitive. Then redeploy. Without them the endpoint answers 503.
 6. **The webhook:** the Bufala app > WhatsApp > Configuration: Callback URL `https://bufala.app/api/whatsapp`, the verify token from step 4, Verify and save. Then, under Webhook fields, subscribe to `messages`.
-7. **Try it:** from a phone added as a recipient on API Setup, send the test number a message.
+7. **Try it:** send the number a message (on a test number, only from a phone added as a recipient on API Setup).
 
-Limits (in `src/lib/whatsapp/limits.ts`): as by email, 10 checks a day per sender, then one notice, then silence; 300 a day in total. They are counted in the usage database, since every message comes from Meta's servers and the site's limit per IP can't tell people apart. Each check costs three Mistral calls, under the same spending limit. Replies are free on the test number; with a real number, Meta charges for replies past 1,000 a month. Vercel's logs hold only outcomes and status codes, never numbers or text.
+**A new number** (as done on 2026-12-29; the number must not be on WhatsApp, and Meta sends it a code by SMS or call):
+
+1. Add it on API Setup. Meta makes a new WhatsApp account and a messaging account for it, with nobody assigned.
+2. In Business settings > Accounts, assign yourself and the system user, with full control, to both. Without it, registering fails with code 10 ("Application does not have permission") or "missing permissions".
+3. Storage in Germany, before registering (it can't be switched on after): `POST https://graph.facebook.com/v27.0/<number ID>/settings` with `{"storage_configuration":{"status":"IN_COUNTRY_STORAGE_ENABLED","data_localization_region":"DE"}}`, then read it back with a GET.
+4. Register: `POST .../<number ID>/register` with `{"messaging_product":"whatsapp","pin":"<6 digits>"}`. The PIN is the number's two-step verification PIN (the founder keeps it; asked again only to register again). Meta allows 10 tries in 72 hours.
+5. Subscribe the app to the messaging account: `POST .../<messaging account ID>/subscribed_apps` (on the WhatsApp account itself Meta answers "not supported"). The test number's messaging account had it; the new one didn't.
+6. A token that reaches the new account (step 2 above), then `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` on Vercel, a redeploy, and the new number in `CHECK_WHATSAPP`.
+
+Limits (in `src/lib/whatsapp/limits.ts`): as by email, 10 checks a day per sender, then one notice, then silence; 300 a day in total. They are counted in the usage database, since every message comes from Meta's servers and the site's limit per IP can't tell people apart. Each check costs three Mistral calls, under the same spending limit. Replies were free on the test number; on Bufala's number Meta charges for replies past 1,000 a month. Vercel's logs hold only outcomes and status codes, never numbers or text.
 
 ## Usage numbers
 

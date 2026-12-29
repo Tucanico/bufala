@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-29 16:44 — feat(whatsapp): the WhatsApp number is on the site
+
+Bufala's own WhatsApp number was registered today, with storage in Germany switched on before registering, and answered a test from the founder's phone. The founder asked for it on the site, first, since older people in Italy use WhatsApp more than email. The home page and Come funziona now open with a WhatsApp card (`forward-by-whatsapp.tsx`), then the email card, then the paste box. WhatsApp only forwards to a saved contact or a chat you already have, so the card's "Apri WhatsApp" button opens a chat with Bufala with a greeting already written (`wa.me`, `?text=Ciao`); once it's sent, Bufala is among the chats and its answer explains how to forward. The number shrinks a little on 320 px screens so it stays on one line inside the card. The answer card's line about forwarding next time names the number too, as a link to the chat (`result.byEmail` became `result.forwardNextTime`). The number is `CHECK_WHATSAPP` in `src/lib/contact.ts`, beside the email address. The README now covers setting up a new number (both new accounts assigned, storage before registering, the app subscribed to the messaging account), which took several tries today. Two browser tests added.
+
 ## 2026-12-29 11:54 — fix(whatsapp): old WhatsApp counters are deleted every hour
 
 The privacy notice says a WhatsApp counter is deleted after the following day, but the old rows were only deleted on each day's first WhatsApp check, so after quiet days they stayed until the next message; the founder agreed to fix the code rather than the wording. The hourly call behind `/api/health` now also deletes the rows older than yesterday (Italian days) from both WhatsApp tables (`forgetOldDays` in `src/lib/whatsapp/limits.ts`), alongside its probes; the deletion at the day's first check is gone, since the hourly one covers it. A failed run is logged and the next hour tries again; the usage counts are never touched. Tested on a real SQLite database made from `usage/schema.sql`.
+
+f415352
 
 ## 2026-12-29 11:49 — docs(privacy): the privacy notice covers messages on WhatsApp
 

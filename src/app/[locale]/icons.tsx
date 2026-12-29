@@ -10,6 +10,7 @@ const PATHS = {
       <circle cx="12" cy="13" r="4" />
     </>
   ),
+  chat: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
   check: <path d="M20 6 9 17l-5-5" />,
   clock: (
     <>

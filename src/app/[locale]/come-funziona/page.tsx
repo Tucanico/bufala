@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { VerdictLegend } from "../check-result";
 import { ForwardByEmail } from "../forward-by-email";
+import { ForwardByWhatsApp } from "../forward-by-whatsapp";
 import { Icon, type IconName } from "../icons";
 
 export async function generateMetadata({
@@ -38,8 +39,8 @@ function Steps({ items, className = "" }: { items: string[]; className?: string 
   );
 }
 
-// The order is the one a first-time visitor needs: forwarding an email, as
-// on the home page, then how to check an SMS and read the answer, then what happens behind it, then keeping Bufala at hand.
+// The order is the one a first-time visitor needs: forwarding a WhatsApp
+// message or an email, as on the home page, then how to check an SMS and read the answer, then what happens behind it, then keeping Bufala at hand.
 export default function HowItWorksPage() {
   const t = useTranslations("howItWorks");
 
@@ -51,6 +52,7 @@ export default function HowItWorksPage() {
       <p className="mt-2 text-muted">{t("intro")}</p>
 
       <div className="mt-6 grid gap-4 text-[0.9rem] leading-[1.4] md:grid-cols-2">
+        <ForwardByWhatsApp className="md:col-span-2" />
         <ForwardByEmail className="md:col-span-2" />
 
         <section className="card p-5 md:col-span-2">

@@ -37,6 +37,25 @@ test("the start screen fits 320 px and wider, in light and dark", async ({ page 
   }
 });
 
+test("the start screen shows the WhatsApp number first, then the email address", async ({ page }) => {
+  await page.goto("/");
+  const whatsapp = page.getByRole("heading", { name: "È un messaggio WhatsApp? Inoltralo a:" });
+  const email = page.getByRole("heading", { name: "È un'email? Inoltrala a:" });
+  await expect(page.getByText("+39 353 449 0089", { exact: true })).toBeVisible();
+  // The greeting already written makes Bufala one of the chats to forward to.
+  await expect(page.getByRole("link", { name: "Apri WhatsApp" })).toHaveAttribute(
+    "href",
+    "https://wa.me/393534490089?text=Ciao",
+  );
+  expect((await whatsapp.boundingBox())!.y).toBeLessThan((await email.boundingBox())!.y);
+});
+
+test("the answer says where to forward the next message, with a link to the WhatsApp chat", async ({ page }) => {
+  await check(page, "scam");
+  await expect(page.getByText("La prossima volta puoi anche inoltrarci il messaggio")).toBeVisible();
+  await expect(page.getByRole("link", { name: "+39 353 449 0089" })).toHaveAttribute("href", "https://wa.me/393534490089");
+});
+
 test("the three-answers legend shows before a check, beside the form on a computer and below it on a phone", async ({ page }, info) => {
   await page.goto("/");
   const legend = page.getByRole("heading", { name: "Le tre risposte possibili" });

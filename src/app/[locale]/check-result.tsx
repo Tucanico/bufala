@@ -222,7 +222,7 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
       {/* Not read aloud: an address is no use heard, and the reminder should
           be the last thing said. */}
       <p data-read-aloud="skip" className="px-1 text-[0.9rem]">
-        {t.rich("byEmail", forwardAddress)}
+        {t.rich("forwardNextTime", forwardAddress)}
       </p>
       <p data-read-aloud="skip" className="px-1 text-[0.8rem] text-muted">
         {t.rich("disclaimerLine", {

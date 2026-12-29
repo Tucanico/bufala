@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { CheckForm } from "./check-form";
 import { ForwardByEmail } from "./forward-by-email";
+import { ForwardByWhatsApp } from "./forward-by-whatsapp";
 
 export default function HomePage() {
   const t = useTranslations("home");
@@ -12,7 +13,8 @@ export default function HomePage() {
           {t("title")}
         </h1>
         <p className="mt-2 text-muted">{t("subtitle")}</p>
-        <ForwardByEmail />
+        <ForwardByWhatsApp />
+        <ForwardByEmail className="mt-4" />
       </div>
       <CheckForm
         intro={

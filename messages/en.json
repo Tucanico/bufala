@@ -136,6 +136,17 @@
     "title": "Got a strange message?",
     "subtitle": "Let's check it together.",
     "pasteTitle": "Is it a text or a WhatsApp message?",
+    "whatsapp": {
+      "title": "Is it a WhatsApp message? Forward it to:",
+      "open": "Open WhatsApp",
+      "greeting": "Hi",
+      "steps": {
+        "chat": "Tap “Open WhatsApp” and send the greeting already written: then Bufala is among your chats.",
+        "forward": "Press and hold the suspicious message, tap “Forward” and choose Bufala.",
+        "reply": "A few seconds later we reply on WhatsApp, with the same checks."
+      },
+      "sms": "For a text message, copy it and paste it into the Bufala chat, or send us a screenshot."
+    },
     "email": {
       "title": "Is it an email? Forward it to:",
       "steps": {
@@ -283,7 +294,7 @@
       "stop": "Stop reading"
     },
     "reminder": "Remember: if they ask for money or codes, contact the company or the person yourself, on a number you already know.",
-    "byEmail": "Next time, you can also forward a suspicious email to <b>{address}</b>.",
+    "forwardNextTime": "Next time, you can also forward the message to us: on WhatsApp to <wa>{number}</wa>, or, if it's an email, to <b>{address}</b>.",
     "disclaimerLine": "Bufala helps you spot the signs of a scam, but it can't guarantee that a message is safe. <link>Read the disclaimer</link>"
   },
   "email": {

@@ -136,6 +136,17 @@
     "title": "Ti è arrivato un messaggio strano?",
     "subtitle": "Controlliamolo insieme.",
     "pasteTitle": "È un SMS o un messaggio WhatsApp?",
+    "whatsapp": {
+      "title": "È un messaggio WhatsApp? Inoltralo a:",
+      "open": "Apri WhatsApp",
+      "greeting": "Ciao",
+      "steps": {
+        "chat": "Tocca «Apri WhatsApp» e invia il saluto già scritto: così Bufala compare tra le tue chat.",
+        "forward": "Tieni premuto il messaggio sospetto, tocca «Inoltra» e scegli Bufala.",
+        "reply": "Dopo pochi secondi ti rispondiamo su WhatsApp, con gli stessi controlli."
+      },
+      "sms": "Per un SMS, copialo e incollalo nella chat di Bufala, oppure mandaci uno screenshot."
+    },
     "email": {
       "title": "È un'email? Inoltrala a:",
       "steps": {
@@ -283,7 +294,7 @@
       "stop": "Ferma la lettura"
     },
     "reminder": "Ricorda: se ti chiedono soldi o codici, contatta tu l'azienda o la persona, con un numero che conosci già.",
-    "byEmail": "La prossima volta, un'email sospetta puoi anche inoltrarla a <b>{address}</b>.",
+    "forwardNextTime": "La prossima volta puoi anche inoltrarci il messaggio: su WhatsApp al <wa>{number}</wa>, oppure, se è un'email, a <b>{address}</b>.",
     "disclaimerLine": "Bufala ti aiuta a riconoscere i segnali di truffa, ma non può garantire che un messaggio sia sicuro. <link>Leggi le avvertenze</link>"
   },
   "email": {

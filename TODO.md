@@ -11,7 +11,7 @@
 
 ## Phase 2
 - Checks by email (controlla@bufala.app): working since 2026-12-22 and shown on the site and in the answer card; tested with real Hotmail forwards, and with made-up Gmail and Apple Mail ones written from how they lay out a forward. Left: real forwards from Gmail and from Apple Mail on a phone
-- Forwarding by WhatsApp: a pilot on Meta's free test number (app Bufala on the Tucanico portfolio since 2026-12-29; free for 90 days, at most 5 recipient numbers). The webhook `/api/whatsapp` is set up and works (tested from the founder's phone on 2026-12-29: a text, a greeting, a screenshot), and the privacy notice covers it. Before real users: Meta's written answer on its AI-provider rule (Italian numbers allowed as of 2026-12-15), a new number not on WhatsApp with storage in Germany switched on before it is registered, a payment method, and a look at the 300-a-day limit against Meta's charge for replies past 1,000 a month (about €0.025 each)
+- Forwarding by WhatsApp: on Bufala's own number since 2026-12-29 (registered with storage in Germany switched on first, shown on the site, answered a test from the founder's phone; the privacy notice covers it). Still open: a test from a phone that was never on the test number's list (Meta says some webhooks aren't sent while the app is in Development mode), Meta's written answer on its AI-provider rule (Italian numbers allowed as of 2026-12-15), a payment method, and a look at the 300-a-day limit against Meta's charge for replies past 1,000 a month (about €0.025 each)
 
 ## Later
 Both after email forwarding (phase 2), which works on any phone and provider with nothing to install.
