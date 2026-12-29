@@ -20,7 +20,7 @@
     "title": "Come funziona",
     "intro": "Bufala controlla un messaggio in pochi secondi. Qui trovi come usarlo, cosa controlla e come metterlo sul telefono.",
     "use": {
-      "title": "Come controllare un SMS o un messaggio WhatsApp",
+      "title": "Come controllare un SMS",
       "steps": {
         "copy": "Copia il messaggio che hai ricevuto: tienilo premuto e scegli «Copia». Non aprire i link che contiene.",
         "paste": "Apri Bufala e premi «Incolla». Se non riesci a copiare il messaggio, carica uno screenshot, cioè una foto dello schermo.",
@@ -135,7 +135,7 @@
   "home": {
     "title": "Ti è arrivato un messaggio strano?",
     "subtitle": "Controlliamolo insieme.",
-    "pasteTitle": "È un SMS o un messaggio WhatsApp?",
+    "pasteTitle": "È un SMS? Incollalo qui:",
     "whatsapp": {
       "title": "È un messaggio WhatsApp? Inoltralo a:",
       "open": "Apri WhatsApp",

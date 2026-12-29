@@ -20,7 +20,7 @@
     "title": "How it works",
     "intro": "Bufala checks a message in a few seconds. Here is how to use it, what it checks and how to put it on your phone.",
     "use": {
-      "title": "How to check a text or a WhatsApp message",
+      "title": "How to check a text message",
       "steps": {
         "copy": "Copy the message you received: press and hold it, then choose “Copy”. Don't open any link in it.",
         "paste": "Open Bufala and press “Paste”. If you can't copy the message, upload a screenshot, which is a picture of your screen.",
@@ -135,7 +135,7 @@
   "home": {
     "title": "Got a strange message?",
     "subtitle": "Let's check it together.",
-    "pasteTitle": "Is it a text or a WhatsApp message?",
+    "pasteTitle": "Is it a text message? Paste it here:",
     "whatsapp": {
       "title": "Is it a WhatsApp message? Forward it to:",
       "open": "Open WhatsApp",

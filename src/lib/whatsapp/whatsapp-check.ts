@@ -2,9 +2,9 @@ import { analyseMessage, type CheckOutcome } from "../check/analyse";
 import type { Verdict } from "../check/schema";
 import { readScreenshot } from "../check/screenshot";
 import { anonymise, nameReplacements, privateReplacements } from "../email/read-email";
-import type { Language } from "../email/forwarded";
 import { countCheck } from "../usage";
 import { decideLimit, type WhatsAppLimit } from "./limits";
+import { whatsappLanguage } from "./language";
 import { downloadImage, sendText } from "./meta";
 import type { Incoming } from "./webhook";
 import { whatsappNotice, whatsappReply } from "./whatsapp-reply";
@@ -25,10 +25,6 @@ const OTHER_CONTENT = new Set(["audio", "video", "document", "sticker", "locatio
 // Fewer characters than this is a greeting or a question, not a message to check.
 const TOO_LITTLE = 20;
 
-// Italian for now: a WhatsApp message carries no language setting, and an
-// Italian number says little about the language of someone abroad.
-const LANGUAGE: Language = "it";
-
 type Dependencies = {
   limit: (message: Incoming) => Promise<WhatsAppLimit>;
   download: typeof downloadImage;
@@ -46,7 +42,9 @@ const defaults: Dependencies = {
 // `replace`: stand-ins for the counters, Meta, the image reader and the model, in tests.
 export async function answerWhatsApp(message: Incoming, replace: Partial<Dependencies> = {}): Promise<WhatsAppAnswer> {
   const deps = { ...defaults, ...replace };
-  const notice = (kind: Parameters<typeof whatsappNotice>[0]) => ({ reply: whatsappNotice(kind, LANGUAGE) });
+  // From what the person sent, before a screenshot is read (language.ts).
+  let language = whatsappLanguage(message.caption, message.text);
+  const notice = (kind: Parameters<typeof whatsappNotice>[0]) => ({ reply: whatsappNotice(kind, language) });
   const checkable = message.type === "text" || message.type === "image";
   if (!checkable && !OTHER_CONTENT.has(message.type)) return { skip: "ignored" };
 
@@ -69,6 +67,7 @@ export async function answerWhatsApp(message: Incoming, replace: Partial<Depende
     if (!read.ok) return notice("unreadableImage");
     // The person's own words next to the screenshot, such as "è vero?", are checked with it.
     text = [message.caption ?? "", read.text].filter(Boolean).join("\n\n");
+    language = whatsappLanguage(message.caption, read.text);
   } else if (text.trim().length < TOO_LITTLE) {
     return notice("howTo");
   }
@@ -79,7 +78,7 @@ export async function answerWhatsApp(message: Incoming, replace: Partial<Depende
     ...privateReplacements(message.phone ? [message.phone] : []),
   ];
   const outcome = await deps.analyse(anonymise(text, replacements));
-  if (outcome.ok) return { reply: whatsappReply(outcome.result, LANGUAGE), verdict: outcome.result.verdict };
+  if (outcome.ok) return { reply: whatsappReply(outcome.result, language), verdict: outcome.result.verdict };
   if (outcome.error === "too_long") return notice("tooLong");
   if (outcome.error === "empty") return notice("howTo");
   return notice("unavailable");

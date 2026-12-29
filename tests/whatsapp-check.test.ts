@@ -67,6 +67,18 @@ describe("a WhatsApp message", () => {
     for (const deps of [unreadable, big, lost]) expect(deps.analyse).not.toHaveBeenCalled();
   });
 
+  test("an English message, or an English caption, gets the answer in English; Italian otherwise", async () => {
+    const english = await answerWhatsApp(message({ text: "Hi Mum, it's me, this is my new number. Can you pay a bill for me today?" }), stand());
+    expect((english as { reply: string }).reply).toContain("Here is what Bufala found");
+    expect((english as { reply: string }).reply).not.toMatch(/\b(?:result|whatsapp|email)\.\w/);
+    // The screenshot is Italian, but the person asked in English.
+    const caption = await answerWhatsApp(message({ type: "image", text: undefined, imageId: "media-9", caption: "Is this real?" }), stand());
+    expect((caption as { reply: string }).reply).toContain("Here is what Bufala found");
+    expect(await answerWhatsApp(message({ text: "Hi" }), stand())).toEqual({ reply: expect.stringContaining("forward it here as it is") });
+    const italian = await answerWhatsApp(message(), stand());
+    expect((italian as { reply: string }).reply).toContain("Ecco cosa ha trovato Bufala");
+  });
+
   test("a greeting gets how to use it, without a model call", async () => {
     const deps = stand();
     expect(await answerWhatsApp(message({ text: "Ciao, è vero?" }), deps)).toEqual({ reply: expect.stringContaining("inoltralo qui così com'è") });

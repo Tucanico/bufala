@@ -18,7 +18,7 @@ test("the how-it-works page explains forwarding, checking, the three answers and
   await page.getByRole("contentinfo").getByRole("link", { name: "Come funziona" }).click();
   await expect(page).toHaveURL(/\/come-funziona$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Come funziona");
-  for (const name of [/Inoltralo a/, /Inoltrala a/, "Come controllare un SMS o un messaggio WhatsApp", "Le tre risposte possibili", "Metti Bufala sul telefono"]) {
+  for (const name of [/Inoltralo a/, /Inoltrala a/, "Come controllare un SMS", "Le tre risposte possibili", "Metti Bufala sul telefono"]) {
     await expect(page.getByRole("heading", { name })).toBeVisible();
   }
   await page.getByRole("main").getByRole("link", { name: "Controlla un messaggio" }).click();

@@ -1,8 +1,18 @@
 # Changelog
 
+## 2026-12-29 16:49 — feat(whatsapp): WhatsApp replies come in English when the person writes in English
+
+The English pages now show the WhatsApp number, but every reply was in Italian; the founder asked for English replies too. A WhatsApp message carries no language setting and, unlike a forwarded email, no label from the person's own mail app, so `whatsappLanguage` (`src/lib/whatsapp/language.ts`) counts common words that are only English or only Italian: in the caption first, since the person wrote it, then in the message (after reading, for a screenshot). English when there are more English ones, Italian otherwise, so a greeting like "Hi" from the English page's button gets the English notice, and an Italian scam forwarded with no caption still gets Italian. Web and email addresses don't count. Notices sent before a screenshot is read use the caption or nothing (Italian). Unit tests for the choice and for English answers added.
+
+## 2026-12-29 16:47 — fix(home): the paste box and Come funziona's steps are titled for SMS
+
+WhatsApp messages are now forwarded to Bufala's number from the card above, so the founder agreed to title the rest for SMS: the paste box is "È un SMS? Incollalo qui:" ("Is it a text message? Paste it here:") and Come funziona's steps "Come controllare un SMS" ("How to check a text message").
+
 ## 2026-12-29 16:44 — feat(whatsapp): the WhatsApp number is on the site
 
 Bufala's own WhatsApp number was registered today, with storage in Germany switched on before registering, and answered a test from the founder's phone. The founder asked for it on the site, first, since older people in Italy use WhatsApp more than email. The home page and Come funziona now open with a WhatsApp card (`forward-by-whatsapp.tsx`), then the email card, then the paste box. WhatsApp only forwards to a saved contact or a chat you already have, so the card's "Apri WhatsApp" button opens a chat with Bufala with a greeting already written (`wa.me`, `?text=Ciao`); once it's sent, Bufala is among the chats and its answer explains how to forward. The number shrinks a little on 320 px screens so it stays on one line inside the card. The answer card's line about forwarding next time names the number too, as a link to the chat (`result.byEmail` became `result.forwardNextTime`). The number is `CHECK_WHATSAPP` in `src/lib/contact.ts`, beside the email address. The README now covers setting up a new number (both new accounts assigned, storage before registering, the app subscribed to the messaging account), which took several tries today. Two browser tests added.
+
+c2c3e8f
 
 ## 2026-12-29 11:54 — fix(whatsapp): old WhatsApp counters are deleted every hour
 
