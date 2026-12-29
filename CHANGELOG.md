@@ -4,9 +4,13 @@
 
 The English pages now show the WhatsApp number, but every reply was in Italian; the founder asked for English replies too. A WhatsApp message carries no language setting and, unlike a forwarded email, no label from the person's own mail app, so `whatsappLanguage` (`src/lib/whatsapp/language.ts`) counts common words that are only English or only Italian: in the caption first, since the person wrote it, then in the message (after reading, for a screenshot). English when there are more English ones, Italian otherwise, so a greeting like "Hi" from the English page's button gets the English notice, and an Italian scam forwarded with no caption still gets Italian. Web and email addresses don't count. Notices sent before a screenshot is read use the caption or nothing (Italian). Unit tests for the choice and for English answers added.
 
+2103028
+
 ## 2026-12-29 16:47 — fix(home): the paste box and Come funziona's steps are titled for SMS
 
 WhatsApp messages are now forwarded to Bufala's number from the card above, so the founder agreed to title the rest for SMS: the paste box is "È un SMS? Incollalo qui:" ("Is it a text message? Paste it here:") and Come funziona's steps "Come controllare un SMS" ("How to check a text message").
+
+2103028
 
 ## 2026-12-29 16:44 — feat(whatsapp): the WhatsApp number is on the site
 
