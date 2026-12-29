@@ -28,10 +28,18 @@ describe("sending the answer", () => {
     expect(body).not.toHaveProperty("to");
   });
 
-  test("logs only the status when Meta refuses, and sends nothing until set up", async () => {
+  test("a refusal says why with Meta's code, and only that is logged; nothing is sent until set up", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await sendText({ phone: "39333" }, "Ciao", { fetcher: async () => new Response("no", { status: 401 }), env: ENV })).toBe("failed");
+    expect(await sendText({ phone: "39333" }, "Ciao", { fetcher: async () => new Response("no", { status: 401 }), env: ENV })).toEqual({
+      failed: "http_401",
+    });
     expect(error).toHaveBeenCalledWith("WhatsApp reply failed: http_401");
+    const payment = Response.json({ error: { message: "(#131042) Business eligibility payment issue", code: 131042 } }, { status: 400 });
+    expect(await sendText({ phone: "39333" }, "Ciao", { fetcher: async () => payment, env: ENV })).toEqual({ failed: "http_400_code_131042" });
+    const lost = async () => {
+      throw new TypeError("fetch failed");
+    };
+    expect(await sendText({ phone: "39333" }, "Ciao", { fetcher: lost, env: ENV })).toEqual({ failed: "unreachable" });
     const fetcher = vi.fn();
     expect(await sendText({ phone: "39333" }, "Ciao", { fetcher, env: { ...ENV, WHATSAPP_ACCESS_TOKEN: "" } })).toBe("not_set_up");
     expect(fetcher).not.toHaveBeenCalled();

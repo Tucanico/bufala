@@ -25,3 +25,21 @@ CREATE TABLE IF NOT EXISTS whatsapp_counts (
   n INTEGER NOT NULL,
   PRIMARY KEY (day, sender)
 );
+
+-- WhatsApp replies that Meta refused or couldn't deliver, per hour (UTC) and
+-- Meta's error code, for the hourly check's alert (src/lib/whatsapp/failures.ts):
+-- nothing about the person or the message. Deleted with the counters.
+CREATE TABLE IF NOT EXISTS whatsapp_failures (
+  hour TEXT NOT NULL,     -- YYYY-MM-DDTHH, UTC
+  reason TEXT NOT NULL,   -- for example code_131042 or http_401_code_190
+  n INTEGER NOT NULL,
+  PRIMARY KEY (hour, reason)
+);
+
+-- When each sender's last message was checked, so a short question right after
+-- it ("è vero?") gets no "how to use Bufala" reply. Keyed hash as above; rows
+-- older than five minutes are deleted by the hourly check.
+CREATE TABLE IF NOT EXISTS whatsapp_recent (
+  sender TEXT PRIMARY KEY, -- hash of the sender's WhatsApp ID
+  at INTEGER NOT NULL      -- milliseconds since 1970
+);

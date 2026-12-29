@@ -58,6 +58,7 @@ Non vendiamo né cediamo i tuoi dati a nessun altro.
 - **Limite di controlli:** al massimo 10 controlli ogni dieci minuti per indirizzo IP. I contatori sono tenuti da Vercel e durano dieci minuti. Noi non vediamo né salviamo il tuo indirizzo IP.
 - **Limite di controlli via email:** al massimo 10 al giorno per indirizzo. Il contatore dura due giorni presso Cloudflare ed è legato a un codice cifrato ricavato dal tuo indirizzo, non all'indirizzo stesso.
 - **Limite di controlli su WhatsApp:** al massimo 10 al giorno per numero. Il contatore viene cancellato dopo il giorno successivo, presso Cloudflare nell'Unione europea, ed è legato a un codice cifrato ricavato dal tuo numero, non al numero stesso.
+- **Domande subito dopo un controllo su WhatsApp:** perché un «è vero?» scritto subito dopo un messaggio non riceva di nuovo le istruzioni, teniamo l'ora del tuo ultimo controllo su WhatsApp, legata allo stesso codice cifrato. Viene cancellata entro due ore, presso Cloudflare nell'Unione europea.
 - **Registri del fornitore di hosting:** Vercel conserva per un'ora i registri tecnici delle richieste al sito.
 - **Conteggio dei controlli:** finché serve per i resoconti a chi finanzia Bufala.
 - **Cookie della lingua:** fino alla chiusura del browser.

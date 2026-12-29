@@ -58,6 +58,7 @@ We don't sell or pass your data to anyone else.
 - **Check limit:** at most 10 checks every ten minutes per IP address. The counters are kept by Vercel and last ten minutes. We neither see nor store your IP address.
 - **Email check limit:** at most 10 a day per address. The counter lasts two days at Cloudflare and is tied to an encrypted code derived from your address, not to the address itself.
 - **WhatsApp check limit:** at most 10 a day per number. The counter is deleted after the following day, at Cloudflare in the European Union, and is tied to an encrypted code derived from your number, not to the number itself.
+- **Questions right after a WhatsApp check:** so that an "is this real?" written right after a message doesn't get the instructions again, we keep the time of your last WhatsApp check, tied to the same encrypted code. It is deleted within two hours, at Cloudflare in the European Union.
 - **Hosting logs:** Vercel keeps technical logs of requests to the site for one hour.
 - **Count of checks:** as long as we need it for reports to Bufala's funders.
 - **Language cookie:** until you close the browser.

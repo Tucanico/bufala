@@ -3,8 +3,9 @@ import type { Verdict } from "../check/schema";
 import { readScreenshot } from "../check/screenshot";
 import { anonymise, nameReplacements, privateReplacements } from "../email/read-email";
 import { countCheck } from "../usage";
-import { decideLimit, type WhatsAppLimit } from "./limits";
+import { noteFailedReply } from "./failures";
 import { whatsappLanguage } from "./language";
+import { checkedRecently, decideLimit, noteChecked, type WhatsAppLimit } from "./limits";
 import { downloadImage, sendText } from "./meta";
 import type { Incoming } from "./webhook";
 import { whatsappNotice, whatsappReply } from "./whatsapp-reply";
@@ -15,9 +16,10 @@ import { whatsappNotice, whatsappReply } from "./whatsapp-reply";
 export type WhatsAppAnswer =
   // `verdict`: when the message was checked, for the daily count (usage.ts).
   | { reply: string; verdict?: Verdict }
-  // No reply: already answered, past the day's notice, or not a message
-  // (a reaction, a system notice), where answering could start a loop.
-  | { skip: "repeat" | "silent" | "ignored" };
+  // No reply: already answered, past the day's notice, not a message (a
+  // reaction, a system notice), where answering could start a loop, or a
+  // short question about the message just checked (limits.ts, FOLLOW_UP_MS).
+  | { skip: "repeat" | "silent" | "ignored" | "follow_up" };
 
 // Things people send that we can't check, so they're told what we can.
 const OTHER_CONTENT = new Set(["audio", "video", "document", "sticker", "location", "contacts"]);
@@ -27,13 +29,20 @@ const TOO_LITTLE = 20;
 
 type Dependencies = {
   limit: (message: Incoming) => Promise<WhatsAppLimit>;
+  noteChecked: (message: Incoming) => Promise<void>;
+  checkedRecently: (message: Incoming) => Promise<boolean>;
   download: typeof downloadImage;
   read: typeof readScreenshot;
   analyse: (text: string) => Promise<CheckOutcome>;
 };
 
+// Who the limits and the follow-up time are kept for: Meta's user ID, or the number.
+const senderOf = (message: Incoming) => message.userId ?? message.phone ?? "";
+
 const defaults: Dependencies = {
-  limit: (message) => decideLimit({ messageId: message.id, sender: message.userId ?? message.phone ?? "" }),
+  limit: (message) => decideLimit({ messageId: message.id, sender: senderOf(message) }),
+  noteChecked: (message) => noteChecked(senderOf(message)),
+  checkedRecently: (message) => checkedRecently(senderOf(message)),
   download: (id) => downloadImage(id),
   read: readScreenshot,
   analyse: (text) => analyseMessage(text),
@@ -57,6 +66,13 @@ export async function answerWhatsApp(message: Incoming, replace: Partial<Depende
   if (!checkable) return notice("unsupported");
 
   let text = message.text ?? "";
+  if (message.type === "text" && text.trim().length < TOO_LITTLE) {
+    // Most likely "è vero?" right after forwarding: the answer covers it.
+    if (await deps.checkedRecently(message)) return { skip: "follow_up" };
+    return notice("howTo");
+  }
+  // Noted before the check, which takes seconds, so a question typed meanwhile counts as a follow-up too.
+  await deps.noteChecked(message);
   if (message.type === "image") {
     // Read on our server, as on the site, and never stored.
     if (!message.imageId) return notice("unreadableImage");
@@ -68,8 +84,6 @@ export async function answerWhatsApp(message: Incoming, replace: Partial<Depende
     // The person's own words next to the screenshot, such as "è vero?", are checked with it.
     text = [message.caption ?? "", read.text].filter(Boolean).join("\n\n");
     language = whatsappLanguage(message.caption, read.text);
-  } else if (text.trim().length < TOO_LITTLE) {
-    return notice("howTo");
   }
 
   // Their profile name and number are replaced before anything else sees the text.
@@ -91,6 +105,8 @@ export async function handleWhatsApp(message: Incoming): Promise<void> {
     console.info(`WhatsApp check: no reply (${answer.skip})`);
     return;
   }
-  await sendText({ phone: message.phone, userId: message.userId }, answer.reply);
+  const sent = await sendText({ phone: message.phone, userId: message.userId }, answer.reply);
+  // For the hourly check's alert (failures.ts): the person got nothing.
+  if (typeof sent === "object") await noteFailedReply(sent.failed);
   if (answer.verdict) await countCheck("whatsapp", answer.verdict);
 }

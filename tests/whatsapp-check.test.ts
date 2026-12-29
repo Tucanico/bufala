@@ -15,6 +15,8 @@ const scam: CheckResult = { verdict: "scam", reasons: ["lookalike_link"], sender
 function stand(limit: WhatsAppLimit = "ok", outcome: CheckOutcome = { ok: true, result: scam }) {
   return {
     limit: vi.fn(async () => limit),
+    noteChecked: vi.fn(async () => {}),
+    checkedRecently: vi.fn(async () => false),
     download: vi.fn(async () => new Blob([new Uint8Array([1])], { type: "image/png" }) as Blob | "too_big" | "failed"),
     read: vi.fn(async () => ({ ok: true as const, text: "Il tuo conto è bloccato, accedi su https://banca-sicura.top" })),
     analyse: vi.fn<(text: string) => Promise<CheckOutcome>>(async () => outcome),
@@ -77,6 +79,32 @@ describe("a WhatsApp message", () => {
     expect(await answerWhatsApp(message({ text: "Hi" }), stand())).toEqual({ reply: expect.stringContaining("forward it here as it is") });
     const italian = await answerWhatsApp(message(), stand());
     expect((italian as { reply: string }).reply).toContain("Ecco cosa ha trovato Bufala");
+  });
+
+  test("a short question right after a check gets no reply, since the answer covers it; otherwise how to use it", async () => {
+    const deps = stand();
+    deps.checkedRecently.mockResolvedValueOnce(true);
+    expect(await answerWhatsApp(message({ text: "è vero?" }), deps)).toEqual({ skip: "follow_up" });
+    expect(await answerWhatsApp(message({ text: "è vero?" }), deps)).toEqual({ reply: expect.stringContaining("inoltralo qui così com'è") });
+    expect(deps.analyse).not.toHaveBeenCalled();
+  });
+
+  test("a text or a screenshot is noted as checked before the check, so a question typed meanwhile is a follow-up", async () => {
+    const deps = stand();
+    const order: string[] = [];
+    deps.noteChecked.mockImplementation(async () => void order.push("noted"));
+    deps.analyse.mockImplementation(async () => {
+      order.push("checked");
+      return { ok: true, result: scam };
+    });
+    await answerWhatsApp(message(), deps);
+    await answerWhatsApp(message({ type: "image", text: undefined, imageId: "media-9" }), deps);
+    expect(order).toEqual(["noted", "checked", "noted", "checked"]);
+    // A greeting or a voice note isn't a check.
+    deps.noteChecked.mockClear();
+    await answerWhatsApp(message({ text: "Ciao" }), deps);
+    await answerWhatsApp(message({ type: "audio", text: undefined }), deps);
+    expect(deps.noteChecked).not.toHaveBeenCalled();
   });
 
   test("a greeting gets how to use it, without a model call", async () => {

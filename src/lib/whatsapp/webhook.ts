@@ -44,47 +44,70 @@ const object = (value: unknown): Raw => (value && typeof value === "object" ? (v
 const list = (value: unknown): Raw[] => (Array.isArray(value) ? value.map(object) : []);
 const text = (value: unknown): string | undefined => (typeof value === "string" && value ? value : undefined);
 
-// The messages people sent to `phoneNumberId`; delivery receipts and anything
-// for another number are left out.
-export function incomingMessages(payload: unknown, phoneNumberId: string): Incoming[] {
+// The parts of a notification about `phoneNumberId`: anything for another number is left out.
+function ourValues(payload: unknown, phoneNumberId: string): Raw[] {
   return list(object(payload).entry)
     .flatMap((entry) => list(entry.changes))
     .filter((change) => change.field === "messages")
     .map((change) => object(change.value))
-    .filter((value) => object(value.metadata).phone_number_id === phoneNumberId)
-    .flatMap((value) => {
-      const contacts = list(value.contacts);
-      return list(value.messages).flatMap((message): Incoming[] => {
-        const id = text(message.id);
-        const phone = text(message.from);
-        const userId = text(message.from_user_id);
-        const type = text(message.type);
-        if (!id || !type || (!phone && !userId)) return [];
-        const contact = contacts.find((c) => (phone && c.wa_id === phone) || (userId && c.user_id === userId));
-        const image = object(message.image);
-        return [
-          {
-            id,
-            phone,
-            userId,
-            name: text(object(contact?.profile).name),
-            type,
-            text: text(object(message.text).body),
-            imageId: text(image.id),
-            caption: text(image.caption),
-          },
-        ];
-      });
-    });
+    .filter((value) => object(value.metadata).phone_number_id === phoneNumberId);
 }
 
+// The messages people sent to `phoneNumberId`; delivery receipts are left out.
+export function incomingMessages(payload: unknown, phoneNumberId: string): Incoming[] {
+  return ourValues(payload, phoneNumberId).flatMap((value) => {
+    const contacts = list(value.contacts);
+    return list(value.messages).flatMap((message): Incoming[] => {
+      const id = text(message.id);
+      const phone = text(message.from);
+      const userId = text(message.from_user_id);
+      const type = text(message.type);
+      if (!id || !type || (!phone && !userId)) return [];
+      const contact = contacts.find((c) => (phone && c.wa_id === phone) || (userId && c.user_id === userId));
+      const image = object(message.image);
+      return [
+        {
+          id,
+          phone,
+          userId,
+          name: text(object(contact?.profile).name),
+          type,
+          text: text(object(message.text).body),
+          imageId: text(image.id),
+          caption: text(image.caption),
+        },
+      ];
+    });
+  });
+}
+
+// Our replies that Meta accepted but then couldn't deliver: a "failed" status,
+// with Meta's error code, such as code_131042 when the month's free replies are
+// used up and there's no payment method (Meta's status webhook and error-codes
+// pages, read 2026-12-29).
+export function failedReplies(payload: unknown, phoneNumberId: string): string[] {
+  return ourValues(payload, phoneNumberId).flatMap((value) =>
+    list(value.statuses)
+      .filter((status) => status.status === "failed")
+      .map((status) => {
+        const code = list(status.errors)[0]?.code;
+        return typeof code === "number" ? `code_${code}` : "code_unknown";
+      }),
+  );
+}
+
+export type Handlers = {
+  message: (message: Incoming) => Promise<void>;
+  failedReply: (reason: string) => Promise<void>;
+};
+
 // The webhook's POST: check the signature, then answer Meta at once and leave
-// the checks to `schedule` (Next's after()), since a check takes seconds and
-// Meta sends again what isn't acknowledged.
+// the checks, and noting replies that failed, to `schedule` (Next's after()),
+// since a check takes seconds and Meta sends again what isn't acknowledged.
 export async function receiveNotification(
   request: Request,
   schedule: (task: () => Promise<void>) => void,
-  handle: (message: Incoming) => Promise<void>,
+  handlers: Handlers,
   env: Record<string, string | undefined> = process.env,
 ): Promise<Response> {
   const secret = env.WHATSAPP_APP_SECRET;
@@ -102,11 +125,13 @@ export async function receiveNotification(
     return new Response(null, { status: 400 });
   }
   const messages = incomingMessages(payload, phoneNumberId);
-  if (messages.length > 0) {
+  const failures = failedReplies(payload, phoneNumberId);
+  if (messages.length > 0 || failures.length > 0) {
     schedule(async () => {
+      for (const reason of failures) await handlers.failedReply(reason).catch(() => {});
       for (const message of messages) {
         try {
-          await handle(message);
+          await handlers.message(message);
         } catch (error) {
           console.error("WhatsApp check failed:", (error as Error)?.name ?? "unknown");
         }

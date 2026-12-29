@@ -66,7 +66,7 @@ export async function sendText(
   recipient: Recipient,
   body: string,
   { fetcher = fetch, env = process.env }: Options = {},
-): Promise<"sent" | "not_set_up" | "failed"> {
+): Promise<"sent" | "not_set_up" | { failed: string }> {
   const token = env.WHATSAPP_ACCESS_TOKEN;
   const phoneNumberId = env.WHATSAPP_PHONE_NUMBER_ID;
   if (!token || !phoneNumberId) return "not_set_up";
@@ -87,12 +87,17 @@ export async function sendText(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
-      console.error(`WhatsApp reply failed: http_${response.status}`);
-      return "failed";
+      // Meta's own code says why, as in the hourly check (health.ts).
+      const answer = (await response.json().catch(() => null)) as { error?: { code?: unknown } } | null;
+      const code = answer?.error?.code;
+      const failed = typeof code === "number" ? `http_${response.status}_code_${code}` : `http_${response.status}`;
+      console.error(`WhatsApp reply failed: ${failed}`);
+      return { failed };
     }
     return "sent";
   } catch (error) {
-    console.error("WhatsApp reply failed:", (error as Error)?.name ?? "unknown");
-    return "failed";
+    const failed = (error as Error)?.name === "TimeoutError" ? "timeout" : "unreachable";
+    console.error(`WhatsApp reply failed: ${failed}`);
+    return { failed };
   }
 }

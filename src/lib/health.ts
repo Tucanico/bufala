@@ -1,6 +1,7 @@
 import { ENDPOINT as MISTRAL_ENDPOINT, MISTRAL_MODEL } from "./check/mistral";
 import { LOOKUP_URL as WEB_RISK_URL } from "./check/web-risk";
 import { usageDatabase } from "./usage";
+import { recentFailedReplies } from "./whatsapp/failures";
 import { GRAPH } from "./whatsapp/meta";
 
 // The hourly check the Worker runs (email-worker/src/index.js, scheduled): can
@@ -11,8 +12,11 @@ import { GRAPH } from "./whatsapp/meta";
 // ends) shows. The usage database reads one row of the daily counts, so a
 // revoked token or a missing table shows before a month of counts is lost.
 // WhatsApp reads the number's ID with the reply token, so an expired or
-// revoked token shows before people's messages go unanswered.
-export type Failure = { part: "mistral" | "web_risk" | "usage" | "whatsapp"; error: string };
+// revoked token shows before people's messages go unanswered. WhatsApp replies
+// lists the replies Meta refused or couldn't deliver in the last hour
+// (whatsapp/failures.ts), such as all of them once the month's free replies
+// are used up with no payment method.
+export type Failure = { part: "mistral" | "web_risk" | "usage" | "whatsapp" | "whatsapp_replies"; error: string };
 
 const TIMEOUT_MS = 10_000;
 
@@ -36,6 +40,7 @@ async function probe(
 export async function findFailures(
   fetcher: typeof fetch = fetch,
   env: Record<string, string | undefined> = process.env,
+  now: Date = new Date(),
 ): Promise<Failure[]> {
   const mistralKey = env.MISTRAL_API_KEY;
   const webRiskKey = env.WEB_RISK_API_KEY;
@@ -87,6 +92,9 @@ export async function findFailures(
           },
         )
       : ({ part: "whatsapp", error: "not_set_up" } as const),
+    recentFailedReplies({ fetcher, env, now }).then((error) =>
+      error ? ({ part: "whatsapp_replies", error } as const) : null,
+    ),
   ]);
   return results.filter((result): result is Failure => result !== null);
 }

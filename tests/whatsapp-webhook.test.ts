@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, test, vi } from "vitest";
-import { answerSubscription, hasValidSignature, incomingMessages, receiveNotification, type Incoming } from "../src/lib/whatsapp/webhook";
+import { answerSubscription, failedReplies, hasValidSignature, incomingMessages, receiveNotification, type Incoming } from "../src/lib/whatsapp/webhook";
 
 // Made-up notifications in the shape of Meta's webhook reference (read 2026-12-29).
 const SECRET = "app-secret";
@@ -93,15 +93,35 @@ describe("reading a notification", () => {
       expect(incomingMessages(nonsense, OURS)).toEqual([]);
     }
   });
+
+  test("takes our failed replies by Meta's error code, and nothing else", () => {
+    const statuses = [
+      { id: "wamid.9", status: "failed", recipient_id: "393331234567", errors: [{ code: 131026, title: "Message undeliverable" }] },
+      { id: "wamid.8", status: "failed" },
+      { id: "wamid.7", status: "delivered" },
+    ];
+    expect(failedReplies(notification({ metadata: { phone_number_id: OURS }, statuses }), OURS)).toEqual(["code_131026", "code_unknown"]);
+    expect(failedReplies(notification({ metadata: { phone_number_id: "222" }, statuses }), OURS)).toEqual([]);
+    expect(failedReplies(text("ciao"), OURS)).toEqual([]);
+    for (const nonsense of [null, "x", { entry: [{ changes: [{ field: "messages", value: { statuses: "x" } }] }] }]) {
+      expect(failedReplies(nonsense, OURS)).toEqual([]);
+    }
+  });
 });
 
 describe("the webhook's POST", () => {
   const receive = async (request: Request, env: Record<string, string | undefined> = ENV) => {
     const tasks: (() => Promise<void>)[] = [];
     const handled: Incoming[] = [];
-    const response = await receiveNotification(request, (task) => tasks.push(task), async (m) => void handled.push(m), env);
+    const failed: string[] = [];
+    const response = await receiveNotification(
+      request,
+      (task) => tasks.push(task),
+      { message: async (m) => void handled.push(m), failedReply: async (reason) => void failed.push(reason) },
+      env,
+    );
     for (const task of tasks) await task();
-    return { response, handled };
+    return { response, handled, failed };
   };
 
   test("answers Meta at once and checks each message afterwards", async () => {
@@ -128,9 +148,19 @@ describe("the webhook's POST", () => {
 
   test("a receipt is acknowledged with nothing to check", async () => {
     const body = JSON.stringify(notification({ metadata: { phone_number_id: OURS }, statuses: [{ status: "sent" }] }));
-    const { response, handled } = await receive(post(body));
+    const { response, handled, failed } = await receive(post(body));
     expect(response.status).toBe(200);
     expect(handled).toEqual([]);
+    expect(failed).toEqual([]);
+  });
+
+  test("a reply Meta couldn't deliver is noted with Meta's error code", async () => {
+    const failure = { status: "failed", errors: [{ code: 131042, title: "Business eligibility payment issue" }] };
+    const body = JSON.stringify(notification({ metadata: { phone_number_id: OURS }, statuses: [failure, { status: "delivered" }] }));
+    const { response, handled, failed } = await receive(post(body));
+    expect(response.status).toBe(200);
+    expect(handled).toEqual([]);
+    expect(failed).toEqual(["code_131042"]);
   });
 
   test("one failing message doesn't stop the next, and nothing about it is logged but the error's name", async () => {
@@ -146,10 +176,11 @@ describe("the webhook's POST", () => {
     const tasks: (() => Promise<void>)[] = [];
     const seen: string[] = [];
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    await receiveNotification(post(body), (task) => tasks.push(task), async (m) => {
+    const message = async (m: Incoming) => {
       seen.push(m.id);
       if (m.id === "wamid.1") throw new TypeError("Il tuo pacco");
-    }, ENV);
+    };
+    await receiveNotification(post(body), (task) => tasks.push(task), { message, failedReply: async () => {} }, ENV);
     for (const task of tasks) await task();
     expect(seen).toEqual(["wamid.1", "wamid.2"]);
     expect(error).toHaveBeenCalledWith("WhatsApp check failed:", "TypeError");

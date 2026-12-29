@@ -48,6 +48,19 @@ const TEXTS = {
       "either way make a new one (README, Checks by WhatsApp, step 2) and redeploy; code_100 = WHATSAPP_PHONE_NUMBER_ID is wrong; " +
       "not_set_up = a WHATSAPP_ variable is missing on Vercel; unreachable or timeout = Meta is down.",
   },
+  // Some replies didn't reach people; the rest still works.
+  "health:whatsapp_replies": {
+    subject: "Bufala: some WhatsApp replies didn't arrive",
+    body: (detail) =>
+      `In the last hour Meta refused, or couldn't deliver, some of Bufala's WhatsApp replies (${detail}), so those people got no answer. ` +
+      "Checks on the site and by email still work. What the codes mean (Meta's error codes): " +
+      "code_131042 = a payment problem: the month's 1,000 free replies are used up and there's no payment method (TODO, payment method); " +
+      "code_131026 = that person couldn't be reached (not on WhatsApp, an old app, or WhatsApp's terms not accepted): nothing to fix if it's one; " +
+      "code_131047 = more than 24 hours after their message; code_130429 or code_131056 = too many messages too fast; " +
+      "code_131048, code_131031 or code_368 = Meta has limited or blocked the number: look at WhatsApp Manager; " +
+      "code_131000 = an unknown error on Meta's side; code_190 or code_0 = the token (README, Checks by WhatsApp, step 2); " +
+      "timeout or unreachable = Meta didn't answer; query_failed = the whatsapp_failures table is missing (README, Checks by WhatsApp, step 1).",
+  },
   health: {
     subject: "Bufala: checks are failing",
     body: (detail) => `The hourly check found a failing service: ${detail}. While it fails, checks on the site and by email fail too. ${HINTS}`,

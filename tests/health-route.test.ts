@@ -42,7 +42,12 @@ describe("the health endpoint", () => {
     vi.stubGlobal("fetch", fetcher);
     await call(`Bearer ${SECRET}`);
     const sql = fetcher.mock.calls.map(([, init]) => (init?.body ? JSON.parse(String(init.body)).sql : "")).filter((s) => s.startsWith("DELETE"));
-    expect(sql).toEqual(["DELETE FROM whatsapp_seen WHERE day < ?", "DELETE FROM whatsapp_counts WHERE day < ?"]);
+    expect(sql).toEqual([
+      "DELETE FROM whatsapp_seen WHERE day < ?",
+      "DELETE FROM whatsapp_counts WHERE day < ?",
+      "DELETE FROM whatsapp_failures WHERE hour < ?",
+      "DELETE FROM whatsapp_recent WHERE at < ?",
+    ]);
   });
 });
 
@@ -70,12 +75,8 @@ describe("the probes", () => {
   test("Mistral is asked for one token, and Web Risk only about bufala.app", async () => {
     const fetcher = vi.fn(async () => Response.json({ success: true })) as unknown as typeof fetch;
     expect(await findFailures(fetcher, { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w", ...USAGE, ...WHATSAPP })).toEqual([]);
-    const [[, mistral], [webRisk], [usageUrl, usage], [whatsappUrl, whatsapp]] = vi.mocked(fetcher).mock.calls as unknown as [
-      [string, RequestInit],
-      [string],
-      [string, RequestInit],
-      [string, RequestInit],
-    ];
+    const [[, mistral], [webRisk], [usageUrl, usage], [whatsappUrl, whatsapp], [, replies]] = vi.mocked(fetcher).mock
+      .calls as unknown as [[string, RequestInit], [string], [string, RequestInit], [string, RequestInit], [string, RequestInit]];
     expect(JSON.parse(String(mistral.body))).toMatchObject({ max_tokens: 1, messages: [{ role: "user", content: "ok" }] });
     expect(new URL(webRisk).searchParams.get("uri")).toBe("https://bufala.app/");
     expect(usageUrl).toBe("https://api.cloudflare.com/client/v4/accounts/acc/d1/database/db/query");
@@ -85,6 +86,23 @@ describe("the probes", () => {
     expect(whatsappUrl).toBe("https://graph.facebook.com/v27.0/111?fields=id");
     expect(whatsapp.method ?? "GET").toBe("GET");
     expect(new Headers(whatsapp.headers).get("authorization")).toBe("Bearer wa");
+    // Failed WhatsApp replies: read too, never written.
+    expect(JSON.parse(String(replies.body)).sql).toMatch(/^SELECT .* FROM whatsapp_failures WHERE hour >= \?/);
+  });
+
+  test("WhatsApp replies that failed in the last hour are reported, by Meta's code", async () => {
+    const env = { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w", ...USAGE, ...WHATSAPP };
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) =>
+      String(init?.body).includes("whatsapp_failures")
+        ? Response.json({ success: true, result: [{ results: [{ reason: "code_131042", n: 4 }] }] })
+        : Response.json({ success: true }),
+    ) as unknown as typeof fetch;
+    expect(await findFailures(fetcher, env, new Date("2026-12-29T15:00:00Z"))).toEqual([
+      { part: "whatsapp_replies", error: "code_131042 x4" },
+    ]);
+    const replies = vi.mocked(fetcher).mock.calls.find(([, init]) => String(init?.body).includes("whatsapp_failures"));
+    // From the start of the previous hour, so each hour's failures are reported once.
+    expect(JSON.parse(String(replies?.[1]?.body)).params).toEqual(["2026-12-29T14"]);
   });
 
   test("a refused WhatsApp token reports Meta's own error code", async () => {
@@ -98,11 +116,17 @@ describe("the probes", () => {
 
   test("the usage database fails on a refused token, and on a query that fails inside a 200 answer", async () => {
     const env = { MISTRAL_API_KEY: "m", WEB_RISK_API_KEY: "w", ...USAGE, ...WHATSAPP };
-    const answer = (usage: Response) =>
-      vi.fn(async (url: RequestInfo | URL) => (String(url).includes("cloudflare") ? usage : new Response("{}"))) as unknown as typeof fetch;
-    expect(await findFailures(answer(Response.json({ success: false }, { status: 403 })), env)).toEqual([{ part: "usage", error: "http_403" }]);
-    expect(await findFailures(answer(Response.json({ success: false, errors: [{ message: "no such table: checks" }] })), env)).toEqual([
-      { part: "usage", error: "query_failed" },
+    // Each call gets its own answer, as from D1; a refused token is refused for every query.
+    const answer = (usage: () => Response) =>
+      vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+        if (!String(url).includes("cloudflare")) return new Response("{}");
+        return String(init?.body).includes("FROM checks") || usage().status !== 200 ? usage() : Response.json({ success: true });
+      }) as unknown as typeof fetch;
+    expect(await findFailures(answer(() => Response.json({ success: false }, { status: 403 })), env)).toEqual([
+      { part: "usage", error: "http_403" },
     ]);
+    expect(
+      await findFailures(answer(() => Response.json({ success: false, errors: [{ message: "no such table: checks" }] })), env),
+    ).toEqual([{ part: "usage", error: "query_failed" }]);
   });
 });

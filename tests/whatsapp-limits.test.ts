@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, test, vi } from "vitest";
-import { decideLimit, forgetOldDays, PER_DAY, PER_SENDER } from "../src/lib/whatsapp/limits";
+import { noteFailedReply, recentFailedReplies } from "../src/lib/whatsapp/failures";
+import { checkedRecently, decideLimit, FOLLOW_UP_MS, forgetOldDays, noteChecked, PER_DAY, PER_SENDER } from "../src/lib/whatsapp/limits";
 
 // The counters run against a real SQLite database made from usage/schema.sql,
 // behind a stand-in for D1's REST API, so the SQL itself is tested.
@@ -10,12 +11,12 @@ const ENV = { USAGE_D1_ACCOUNT_ID: "acc", USAGE_D1_DATABASE_ID: "db", USAGE_D1_T
 function fakeD1() {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync("usage/schema.sql", "utf8"));
-  const sent: { sql: string; params: string[] }[] = [];
+  const sent: { sql: string; params: (string | number)[] }[] = [];
   const fetcher = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-    const { sql, params } = JSON.parse(String(init?.body)) as { sql: string; params: string[] };
+    const { sql, params } = JSON.parse(String(init?.body)) as { sql: string; params: (string | number)[] };
     sent.push({ sql, params });
     const statement = db.prepare(sql);
-    const results = /\bRETURNING\b/.test(sql) ? statement.all(...params) : (statement.run(...params), []);
+    const results = /^SELECT\b|\bRETURNING\b/.test(sql) ? statement.all(...params) : (statement.run(...params), []);
     return Response.json({ success: true, result: [{ results, success: true }] });
   });
   return { db, sent, fetcher: fetcher as unknown as typeof fetch };
@@ -101,5 +102,76 @@ describe("the WhatsApp limits", () => {
       expect(await decideLimit(message, { fetcher: answer as unknown as typeof fetch, env: ENV })).toBe("failed");
     }
     error.mockRestore();
+  });
+});
+
+describe("a question right after a check", () => {
+  test("counts as a follow-up for five minutes after the sender's last check, and only for that sender", async () => {
+    const { fetcher, db } = fakeD1();
+    const options = (now: Date) => ({ fetcher, env: ENV, now });
+    expect(await checkedRecently("39333", options(NOON))).toBe(false);
+    await noteChecked("39333", options(NOON));
+    expect(await checkedRecently("39333", options(new Date(NOON.getTime() + FOLLOW_UP_MS - 1000)))).toBe(true);
+    expect(await checkedRecently("39444", options(NOON))).toBe(false);
+    expect(await checkedRecently("39333", options(new Date(NOON.getTime() + FOLLOW_UP_MS)))).toBe(false);
+    // Stored by a keyed hash, never the number.
+    expect(JSON.stringify(db.prepare("SELECT * FROM whatsapp_recent").all())).not.toContain("39333");
+  });
+
+  test("the hourly clean-up deletes follow-up times older than five minutes", async () => {
+    const { fetcher, db } = fakeD1();
+    await noteChecked("39333", { fetcher, env: ENV, now: NOON });
+    await noteChecked("39444", { fetcher, env: ENV, now: new Date(NOON.getTime() + 9 * 60 * 1000) });
+    await forgetOldDays({ fetcher, env: ENV, now: new Date(NOON.getTime() + 10 * 60 * 1000) });
+    expect(db.prepare("SELECT COUNT(*) AS n FROM whatsapp_recent").get()).toEqual({ n: 1 });
+  });
+
+  test("without the database it is never a follow-up, and noting it does nothing", async () => {
+    const fetcher = vi.fn() as unknown as typeof fetch;
+    await noteChecked("39333", { fetcher, env: {} });
+    expect(await checkedRecently("39333", { fetcher, env: {} })).toBe(false);
+    expect(fetcher).not.toHaveBeenCalled();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const lost = (async () => {
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof fetch;
+    expect(await checkedRecently("39333", { fetcher: lost, env: ENV })).toBe(false);
+    error.mockRestore();
+  });
+});
+
+describe("replies Meta refused or couldn't deliver", () => {
+  test("are counted per hour and reason, and the hourly check sees the last hour's, once", async () => {
+    const { fetcher, db } = fakeD1();
+    await noteFailedReply("code_131042", { fetcher, env: ENV, now: at("2026-12-29T10:20:00Z") });
+    await noteFailedReply("code_131042", { fetcher, env: ENV, now: at("2026-12-29T10:40:00Z") });
+    await noteFailedReply("http_401_code_190", { fetcher, env: ENV, now: at("2026-12-29T10:50:00Z") });
+    expect(await recentFailedReplies({ fetcher, env: ENV, now: at("2026-12-29T11:00:00Z") })).toBe("code_131042 x2, http_401_code_190 x1");
+    // The next hour's check doesn't report them again.
+    expect(await recentFailedReplies({ fetcher, env: ENV, now: at("2026-12-29T12:00:00Z") })).toBeUndefined();
+    // Nothing about the person or the message is stored.
+    expect(db.prepare("SELECT * FROM whatsapp_failures").all()).toEqual([
+      { hour: "2026-12-29T10", reason: "code_131042", n: 2 },
+      { hour: "2026-12-29T10", reason: "http_401_code_190", n: 1 },
+    ]);
+  });
+
+  test("are deleted with the counters, once the day after ends", async () => {
+    const { fetcher, db } = fakeD1();
+    await noteFailedReply("code_131026", { fetcher, env: ENV, now: at("2026-12-28T10:00:00Z") });
+    await forgetOldDays({ fetcher, env: ENV, now: at("2026-12-29T11:00:00Z") });
+    expect(db.prepare("SELECT COUNT(*) AS n FROM whatsapp_failures").get()).toEqual({ n: 1 });
+    await forgetOldDays({ fetcher, env: ENV, now: at("2026-12-30T11:00:00Z") });
+    expect(db.prepare("SELECT COUNT(*) AS n FROM whatsapp_failures").get()).toEqual({ n: 0 });
+  });
+
+  test("a missing table is reported; an unreachable database is left to the usage probe", async () => {
+    const missing = (async () => Response.json({ success: false, errors: [{ message: "no such table" }] }, { status: 400 })) as unknown as typeof fetch;
+    expect(await recentFailedReplies({ fetcher: missing, env: ENV })).toBe("query_failed");
+    const lost = (async () => {
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof fetch;
+    expect(await recentFailedReplies({ fetcher: lost, env: ENV })).toBeUndefined();
+    expect(await recentFailedReplies({ fetcher: lost, env: {} })).toBeUndefined();
   });
 });

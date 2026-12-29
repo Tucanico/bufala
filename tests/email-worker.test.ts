@@ -198,6 +198,16 @@ describe("alerts to the founder", () => {
     expect(sent().at(-1)?.raw).toContain("Checks on the site and by email still work");
   });
 
+  test("WhatsApp replies that didn't arrive get their own email, which explains the codes", async () => {
+    const env = alertEnv();
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ failing: [{ part: "whatsapp_replies", error: "code_131042 x4" }] })));
+    await worker.scheduled({}, env);
+    expect(subjects().at(-1)).toBe("Bufala: some WhatsApp replies didn't arrive");
+    expect(sent().at(-1)?.raw).toContain("whatsapp_replies code_131042 x4");
+    expect(sent().at(-1)?.raw).toContain("code_131042 = a payment problem");
+    expect(sent().at(-1)?.raw).toContain("Checks on the site and by email still work");
+  });
+
   test("the hourly check reports an app it can't reach or that refuses it", async () => {
     const env = alertEnv();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
