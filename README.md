@@ -111,11 +111,11 @@ For grant reports, the app counts checks per day, by channel (site, email or Wha
 
 ## Status for the admin page
 
-`GET /api/status` answers Bufala's state as JSON, for the founder's admin page: the last hourly check (`health`), this month's and today's checks by channel and colour (`checks`), WhatsApp against its limits (`whatsapp`: messages today against 300, replies this month against Meta's 1,000 free, failed replies in the last 24 hours by code), the problems the email Worker saw in the last 7 days (`workerProblems`), and the dates in `DEADLINES` (`src/lib/status.ts`, kept in step with TODO.md by hand). Counts, codes and times only. It reads the usage database and runs no probe, so it costs nothing to open; a part it can't read is `null` and named in `errors`. How it works: [docs/how-it-works.md](docs/how-it-works.md#status). In this order:
+`GET /api/status` answers Bufala's state as JSON, for the founder's admin page, in the [format its apps share](https://github.com/Tucanico/tucanico-dev/blob/main/docs/status-format.md) (version 1): WhatsApp against its limits (`usage`: messages today against 300, replies this month against Meta's 1,000 free), then in `sections` the last hourly check, today's and this month's checks by channel and colour, the WhatsApp replies that failed in the last 24 hours and the problems the email Worker saw in the last 7 days, and the dates in `DEADLINES` (`src/lib/status.ts`, kept in step with TODO.md by hand). Counts, codes and times only. It reads the usage database and runs no probe, so it costs nothing to open; a part it can't read stays in its place with the level `unknown`. How it works: [docs/how-it-works.md](docs/how-it-works.md#status). In this order:
 
 1. **The tables:** `npx wrangler@4.176.2 d1 execute bufala-usage --remote --file usage/schema.sql` (adds `whatsapp_replies`, `app_state` and `worker_problems`).
 2. **A token of its own:** make one with `openssl rand -hex 32` and add it on Vercel as `STATUS_TOKEN` (Production, Sensitive), then redeploy. Not `EMAIL_CHECK_SECRET`: this one can only read. Without it the endpoint answers 503.
-3. **Push the app.** The first hourly run after it fills `health`.
+3. **Push the app.** The first hourly run after it fills the Health section.
 4. **Deploy the Worker** (step 5 of Checks by email), which now has the usage database as a binding (`USAGE` in `email-worker/wrangler.jsonc`) to note its problems.
 5. **Try it:** `read -rs STATUS_TOKEN && curl -s -H "Authorization: Bearer $STATUS_TOKEN" https://bufala.app/api/status`. The admin page sends the token from its server, never from code that runs in the browser.
 

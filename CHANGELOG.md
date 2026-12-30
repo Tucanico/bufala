@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-30 11:20 — feat(status): the status endpoint answers in the format the founder's apps share
+
+The admin page needed code of its own for each app's answer, and had to work out itself what was a problem. `GET /api/status` now follows the shared format, version 1 (`docs/status-format.md` in Tucanico/tucanico-dev): Bufala gives each part a level and the page only shows it. The doc leaves the limits to the app, and the founder approved these: the two WhatsApp limits are a warning from 80% and an error once reached; an hourly check silent for over 75 minutes is one error, while the services keep their last result; failed WhatsApp replies are one warning covering 24 hours; an email Worker problem is a warning for 24 hours, then stays listed without a level for the rest of the 7 days. Each problem appears once, so the failing services the Worker also notes are left out of its section, except `health:app`, which only the Worker can see. A part that can't be read is `unknown` in its place, in place of `null` plus `errors`. `deploy` also gives the commit message's first line. The admin page reads both formats, so the order of deploys doesn't matter; no table, token or Worker change.
+
 ## 2026-12-30 09:48 — feat(status): an alert email that can't be sent shows on the admin page
 
 The Better Stack heartbeat stops when the Worker doesn't run, can't reach the app or can't send an alert. The admin page already sees the first two, as an old `health.checkedAt` in `/api/status`, but a failed send only went to the Worker's logs. `sendAlert` now notes it in `worker_problems` as `alert_failed`, with which alert and Cloudflare's code (or the error's name), so it shows under `workerProblems`. Needs a Worker redeploy.
+
+639169c
 
 ## 2026-12-30 00:40 — feat(alerts): a heartbeat to Better Stack, so a silent Worker gets noticed
 
