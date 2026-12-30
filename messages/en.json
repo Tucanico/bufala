@@ -99,8 +99,8 @@
       "body": "Bufala is free, shows no advertising and doesn't sell your data. We plan to fund it through grants and donations."
     },
     "never": {
-      "title": "Bufala will never ask you for anything",
-      "body": "Bufala will never ask you for money, codes, passwords or personal details, and it will never contact you by phone, SMS or email. If someone does so in Bufala's name, it's a scam."
+      "title": "Bufala will never ask you for money or codes",
+      "body": "Bufala will never contact you first: it only replies if you write to it. It will never ask you for money, codes, passwords or personal details. If someone does so in Bufala's name, it's a scam."
     },
     "independent": {
       "title": "Independent",
@@ -151,7 +151,7 @@
       "steps": {
         "chat": "Tap “Open WhatsApp” and send the greeting already written: then Bufala is among your chats.",
         "forward": "Press and hold the suspicious message, tap “Forward” and choose Bufala.",
-        "reply": "A few seconds later we reply on WhatsApp, with the same checks."
+        "reply": "A few seconds later we reply on WhatsApp."
       },
       "sms": "For a text message, copy it and paste it into the Bufala chat, or send us a screenshot."
     },
@@ -160,7 +160,7 @@
       "steps": {
         "open": "Open the suspicious email and tap “Forward”.",
         "address": "Put this address as the recipient and send.",
-        "reply": "A few seconds later we reply by email, with the same checks."
+        "reply": "A few seconds later we reply by email."
       },
       "screenshots": "You can also send screenshots of a text or a chat."
     }
@@ -191,7 +191,7 @@
       "unavailable": "We couldn't check the message. Please try again in a few minutes.",
       "invalid_image": "This file doesn't look like a screenshot. Upload a JPG or PNG image, or paste the text instead.",
       "unreadable_image": "We can't read the text in this image. Try a sharper screenshot, or paste the text instead.",
-      "rate_limited": "You've made a lot of checks in a short time. To protect the service, please try again in a few minutes."
+      "rate_limited": "You've made a lot of checks in a short time. Please try again in a few minutes."
     }
   },
   "result": {
@@ -202,7 +202,7 @@
       },
       "suspicious": {
         "title": "Suspicious: don't do what it asks",
-        "body": "Something isn't right. Before you do anything, check another way."
+        "body": "Something isn't right. Before you do anything, check with whoever it says it's from, without using the links or numbers in the message."
       },
       "no_signs": {
         "title": "No warning signs found",
@@ -222,7 +222,7 @@
     "legend": {
       "title": "The three possible answers",
       "scam": "The message has the typical signs of a scam.",
-      "suspicious": "Something isn't right: before you do anything, check another way.",
+      "suspicious": "Something isn't right: before you do anything, check with whoever it says it's from, without using the links or numbers in the message.",
       "no_signs": "We found no signs, but that doesn't mean the message is safe."
     },
     "whyTitle": "Why",

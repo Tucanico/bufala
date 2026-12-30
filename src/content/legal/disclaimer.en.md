@@ -12,9 +12,9 @@ Contact the company, office or person **using details you already have**: the nu
 
 Bufala is not connected to any of the companies or offices it mentions, and doesn't speak for them. The official sites and numbers we show come from their own websites, checked on the date given, and can change.
 
-## Bufala will never ask you for anything
+## Bufala will never ask you for money or codes
 
-Bufala is free. It will never ask you for money, codes, passwords or personal details, and it will never contact you by phone, SMS or email. If someone does so in Bufala's name, it's a scam.
+Bufala is free. It will never contact you first: it only replies if you write to it. It will never ask you for money, codes, passwords or personal details. If someone does so in Bufala's name, it's a scam.
 
 ## If you already clicked, paid or gave a code
 

@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-30 21:04 — fix(copy): clearer Italian, and Bufala no longer says it never writes by email
+
+The founder found "controlla per un'altra strada", in the "Sospetto" answer, meaningless. It now says who to ask: whoever the message claims to be from, without using its links or numbers. All the Italian was then read again, and the founder approved 14 fixes. Two corrected something untrue: Chi siamo and the Avvertenze said Bufala never contacts anyone by email and never asks for anything, but it replies by email and WhatsApp and asks for the message. They now say that it never writes first and never asks for money or codes. The rest are grammar and phrases that were clumsy or could be misread. The English follows where it had the same problem. The email and WhatsApp replies use the same texts, so they change too.
+
 ## 2026-12-30 20:55 — docs(privacy): the notice says the browser remembers the dark colours
 
 The switch to dark keeps its choice in the browser's storage, which the notice didn't mention: it only described the language cookie. Two sentences under "Cookie" now say that the choice stays on the device until the person goes back to light, and isn't sent to Bufala. The founder approved the wording; the notice is dated 30 December 2026.
+
+9061d9f
 
 ## 2026-12-30 20:51 — feat(design): the look of Tucanico TV in teal, a buffalo logo, and light for everyone
 

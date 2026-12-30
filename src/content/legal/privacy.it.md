@@ -11,7 +11,7 @@ Il titolare del trattamento è **Jacopo Lombardo**. Per qualsiasi domanda sulla 
 - Se ci scrivi su WhatsApp, usiamo il tuo numero solo per risponderti.
 - Il messaggio che controlli **non viene salvato**: lo usiamo solo per darti la risposta.
 - Prima di inviarlo al servizio di intelligenza artificiale, togliamo IBAN, numeri di carta e la parte personale degli indirizzi email.
-- Non usiamo pubblicità né cookie di profilazione. Contiamo solo quanti controlli facciamo ogni giorno e di che colore è la risposta, senza il messaggio e senza sapere chi sei.
+- Non mostriamo pubblicità e non usiamo cookie di profilazione. Contiamo solo quanti controlli facciamo ogni giorno e di che colore è la risposta, senza il messaggio e senza sapere chi sei.
 
 ## Quali dati trattiamo
 

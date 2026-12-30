@@ -6,18 +6,18 @@ Le risposte sono indicazioni automatiche, in parte prodotte da un sistema di int
 
 ## Nel dubbio
 
-Contatta l'azienda, l'ente o la persona **con un recapito che conosci già**: il numero sul retro della carta, l'app ufficiale, il sito scritto a mano nel browser. Non usare mai link o numeri del messaggio.
+Contatta l'azienda, l'ente o la persona **con un recapito che conosci già**: il numero sul retro della carta, l'app ufficiale, il sito scritto a mano nel browser. Non usare mai i link o i numeri del messaggio.
 
 ## Le aziende e gli enti nominati
 
-Bufala non è collegata a nessuna delle aziende o degli enti di cui parla, e non parla a loro nome. I siti e i numeri ufficiali che mostriamo vengono dai loro siti, controllati alla data indicata, e possono cambiare.
+Bufala non è collegato a nessuna delle aziende o degli enti di cui parla, e non parla a loro nome. I siti e i numeri ufficiali che mostriamo vengono dai loro siti, controllati alla data indicata, e possono cambiare.
 
-## Bufala non ti chiederà mai nulla
+## Bufala non ti chiederà mai soldi o codici
 
-Bufala è gratuito. Non ti chiederà mai soldi, codici, password o dati personali, e non ti contatterà per telefono, SMS o email. Se qualcuno lo fa a nome di Bufala, è una truffa.
+Bufala è gratuito. Non ti contatterà mai per primo: ti risponde solo se ci scrivi tu. Non ti chiederà mai soldi, codici, password o dati personali. Se qualcuno lo fa a nome di Bufala, è una truffa.
 
 ## Se hai già cliccato, pagato o dato un codice
 
 1. **Chiama subito la tua banca** al numero sul retro della carta o nella sua app, e chiedi di bloccare carte e conto.
-2. **Cambia le password** che potresti aver scritto, a partire da quella della banca e dell'email.
+2. **Cambia le password** che potresti aver scritto, a partire da quelle della banca e dell'email.
 3. **Denuncia la truffa** alla Polizia Postale (www.commissariatodips.it) oppure in qualsiasi ufficio di Polizia o stazione dei Carabinieri.
