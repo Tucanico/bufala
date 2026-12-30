@@ -88,9 +88,9 @@ export function ReadAloud() {
         });
         setSpeaking(true);
       }}
-      className="btn btn-soft mt-4 justify-start px-4 text-left"
+      className="btn btn-listen mt-4 w-auto"
     >
-      <Icon name={speaking ? "stop" : "speaker"} className="size-[1.1rem] text-brand" />
+      <Icon name={speaking ? "stop" : "speaker"} className="size-[1.1rem]" />
       {t(speaking ? "stop" : "start")}
     </button>
   );

@@ -56,6 +56,7 @@ const PATHS = {
       <path d="m22 7-10 6L2 7" />
     </>
   ),
+  moon: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
   octagon: (
     <>
       <path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z" />
@@ -76,6 +77,12 @@ const PATHS = {
   ),
   replyOff: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM3 3l18 18" />,
   speaker: <path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </>
+  ),
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
   triangle: (
     <>
@@ -111,18 +118,33 @@ export function Icon({ name, className }: { name: IconName; className?: string }
   );
 }
 
-// The favicon's mark, inline so it needs no extra request and no font.
+// The favicon's mark (src/app/icon.svg), inline so it needs no extra request.
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
-      <rect width="64" height="64" rx="14" fill="#111111" />
-      <path fill="#ffffff" d="M17 19 C10 15 8 9 11 4 C13 9 17 12 23 13 Z" />
-      <path fill="#ffffff" d="M47 19 C54 15 56 9 53 4 C51 9 47 12 41 13 Z" />
-      <path
-        fill="#ffffff"
-        fillRule="evenodd"
-        d="M19 16 H35 C43.5 16 47.5 19.8 47.5 25.6 C47.5 29.4 45.6 32 42.6 33.2 C46.6 34.3 49.5 37.4 49.5 42.4 C49.5 48.8 44.8 52 36.6 52 H19 Z M27.5 23 V30.4 H34.2 C37.4 30.4 39 29.1 39 26.7 C39 24.3 37.4 23 34.2 23 Z M27.5 36.8 V45 H35.4 C39 45 41 43.6 41 40.9 C41 38.2 39 36.8 35.4 36.8 Z"
-      />
+    <svg viewBox="0 0 512 512" aria-hidden="true" className={className}>
+      <defs>
+        <clipPath id="logo-disc">
+          <circle cx="256" cy="256" r="213" />
+        </clipPath>
+      </defs>
+      <circle cx="256" cy="256" r="256" fill="#101010" />
+      <circle cx="256" cy="256" r="235" fill="#00c8b4" />
+      <g fill="#101010" clipPath="url(#logo-disc)">
+        <path d="M166 64 A212 212 0 0 0 46 232 C62 268 108 276 150 254 L176 182 C124 196 104 150 166 64 Z" />
+        <path d="M166 64 A212 212 0 0 0 46 232 C62 268 108 276 150 254 L176 182 C124 196 104 150 166 64 Z" transform="matrix(-1 0 0 1 512 0)" />
+        <path d="M136 282 C104 276 76 288 60 316 C88 334 120 330 144 312 Z" />
+        <path d="M136 282 C104 276 76 288 60 316 C88 334 120 330 144 312 Z" transform="matrix(-1 0 0 1 512 0)" />
+        <path d="M190 170 Q256 134 322 170 L364 262 C366 320 350 352 342 392 C344 430 336 452 318 480 H194 C176 452 168 430 170 392 C162 352 146 320 148 262 Z" />
+      </g>
+      <circle cx="196" cy="276" r="19" fill="#00c8b4" />
+      <circle cx="196" cy="276" r="8.6" fill="#101010" />
+      <circle cx="316" cy="276" r="19" fill="#00c8b4" />
+      <circle cx="316" cy="276" r="8.6" fill="#101010" />
+      <path d="M158 388 Q256 344 354 388" fill="none" stroke="#00c8b4" strokeWidth="10" />
+      <g fill="#00c8b4">
+        <path d="M200 408 Q232 398 236 426 Q214 434 200 408 Z" />
+        <path d="M200 408 Q232 398 236 426 Q214 434 200 408 Z" transform="matrix(-1 0 0 1 512 0)" />
+      </g>
     </svg>
   );
 }

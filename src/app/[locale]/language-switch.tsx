@@ -20,7 +20,7 @@ export function LanguageSwitch() {
         locale={other}
         lang={other}
         hrefLang={other}
-        className="block rounded-full bg-surface px-4 py-2 text-[0.8rem] font-bold shadow-[inset_0_0_0_1px_var(--color-line)]"
+        className="block rounded-full bg-pill px-2.5 py-2 sm:px-4 text-[0.8rem] font-bold"
       >
         {t("switchTo")}
       </Link>

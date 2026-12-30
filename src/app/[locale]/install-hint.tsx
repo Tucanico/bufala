@@ -56,9 +56,9 @@ export function InstallHint() {
             notify();
           });
         }}
-        className="btn btn-soft mt-4 justify-start px-4 text-left"
+        className="btn btn-soft mt-4"
       >
-        <Icon name="download" className="size-[1.1rem] text-brand" />
+        <Icon name="download" className="size-[1.1rem]" />
         {t("button")}
       </button>
     );

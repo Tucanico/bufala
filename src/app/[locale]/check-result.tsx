@@ -13,10 +13,10 @@ import { ReadAloud } from "./read-aloud";
 // The colour is never the only signal: each verdict also has its own title,
 // icon and meter. "No warning signs" is grey, not green, and lights no bar,
 // because Bufala never says "safe".
-const VERDICT_STYLE: Record<Verdict, { icon: IconName; bars: number; text: string; soft: string }> = {
-  scam: { icon: "octagon", bars: 3, text: "text-scam", soft: "bg-scam-soft" },
-  suspicious: { icon: "triangle", bars: 2, text: "text-suspicious", soft: "bg-suspicious-soft" },
-  no_signs: { icon: "info", bars: 0, text: "text-clear", soft: "bg-clear-soft" },
+const VERDICT_STYLE: Record<Verdict, { icon: IconName; bars: number; text: string }> = {
+  scam: { icon: "octagon", bars: 3, text: "text-scam" },
+  suspicious: { icon: "triangle", bars: 2, text: "text-suspicious" },
+  no_signs: { icon: "info", bars: 0, text: "text-muted" },
 };
 
 const SIGN_ICON: Record<Sign, IconName> = {
@@ -53,22 +53,21 @@ const DONTS = [
 ] as const;
 
 const ROW = "flex gap-3 text-[0.9rem] leading-[1.4]";
-const DOT = "grid size-[2rem] shrink-0 place-items-center rounded-xl";
+const DOT = "grid size-[2.2rem] shrink-0 place-items-center rounded-full bg-field";
 
 // Before the first check: what the three answers mean, with
 // the same colours and icons, so ⚪ is understood as "no signs", not "safe".
-// `className` is the space around it: the how-it-works page puts it in a grid.
-export function VerdictLegend({ className = "mt-5" }: { className?: string }) {
+export function VerdictLegend() {
   const t = useTranslations("result");
 
   return (
-    <section className={`card p-5 ${className}`}>
+    <section className="card p-5">
       <h2 className="card-title">{t("legend.title")}</h2>
       <ul className="mt-4 grid gap-4">
         {(Object.keys(VERDICT_STYLE) as Verdict[]).map((verdict) => (
           <li key={verdict} className="flex gap-3.5">
             <span
-              className={`hero hero-${verdict} grid size-[2.4rem] shrink-0 place-items-center rounded-xl ${verdict === "no_signs" ? "" : "shadow-none"}`}
+              className={`hero hero-${verdict} grid size-[2.4rem] shrink-0 place-items-center rounded-full`}
             >
               <Icon name={VERDICT_STYLE[verdict].icon} className="size-[1.3rem]" />
             </span>
@@ -94,7 +93,7 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
   const verifyAddressLine = verifyAddressText(result, t);
 
   return (
-    <section data-read-aloud-root className="reveal mt-8 grid gap-3.5 lg:mt-5">
+    <section data-read-aloud-root className="reveal grid grid-cols-[minmax(0,1fr)] gap-3.5">
       <div
         className={`hero hero-${result.verdict} p-5 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-6 lg:p-7`}
       >
@@ -102,7 +101,7 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
           <Icon name={style.icon} className="size-[1.6rem] lg:size-[2rem]" />
         </div>
         <div>
-          <p className="mt-4 flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.08em] lg:mt-1">
+          <p className="mt-4 flex items-center gap-1.5 text-[0.85rem] font-bold lg:mt-1">
             {[0, 1, 2].map((bar) => (
               <span
                 key={bar}
@@ -112,7 +111,7 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
             ))}
             <span className="ml-1.5">{t(`meter.${result.verdict}`)}</span>
           </p>
-          <h2 className="mt-2 font-display text-[1.6rem] font-extrabold leading-[1.08] tracking-[-0.03em] lg:text-[2.2rem]">
+          <h2 className="mt-2 font-display text-[clamp(1.3rem,8.6vw,1.6rem)] font-bold leading-[1.1] tracking-[-0.02em] lg:text-[1.9rem]">
             {t(`verdict.${result.verdict}.title`)}
           </h2>
           <p className="mt-2 text-[0.95rem] lg:text-[1.05rem]">{t(`verdict.${result.verdict}.body`)}</p>
@@ -125,7 +124,7 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
           {DONTS.map(({ key, icon }) => (
             <li
               key={key}
-              className="card flex flex-col items-center gap-2 px-1.5 py-3 text-center text-[0.8rem] font-bold leading-tight sm:flex-row sm:px-4 sm:text-left sm:text-[0.9rem]"
+              className="card flex flex-col items-center gap-2 px-1 py-3 text-center text-[clamp(0.7rem,4.5vw,0.8rem)] font-bold leading-tight sm:flex-row sm:px-4 sm:text-left sm:text-[0.9rem]"
             >
               <Icon name={icon} className={`size-[1.5rem] shrink-0 ${style.text}`} />
               {t(`donts.${key}`)}
@@ -135,14 +134,14 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
       )}
 
       {(hasReasons || warning || genuinePayment) && (
-        <div className="grid gap-3.5 xl:grid-cols-2">
+        <div className="grid gap-3.5">
           {hasReasons && (
-            <section className="card p-4">
+            <section className="card p-5">
               <h3 className="card-title">{t("whyTitle")}</h3>
               <ul className="mt-3 grid gap-3">
                 {result.reasons.map((reason) => (
                   <li key={reason} className={ROW}>
-                    <span className={`${DOT} ${style.soft} ${style.text}`}>
+                    <span className={`${DOT} ${style.text}`}>
                       <Icon name={SIGN_ICON[reason]} className="size-[1.1rem]" />
                     </span>
                     <span>{reasonText(reason, result, t)}</span>
@@ -150,7 +149,7 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
                 ))}
                 {showGenericReason && (
                   <li className={ROW}>
-                    <span className={`${DOT} ${style.soft} ${style.text}`}>
+                    <span className={`${DOT} ${style.text}`}>
                       <Icon name="triangle" className="size-[1.1rem]" />
                     </span>
                     <span>{t("genericReason")}</span>
@@ -174,23 +173,23 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
               {genuinePayment && <div className="mt-3">{genuinePayment}</div>}
             </section>
           )}
-          {!hasReasons && genuinePayment && <section className="card p-4">{genuinePayment}</section>}
+          {!hasReasons && genuinePayment && <section className="card p-5">{genuinePayment}</section>}
 
           {/* The safe steps are written for the scam that sender type usually
               means (the family one assumes a "new number"), so they only fit
               a warning. */}
           {warning && (
-            <section className="card p-4">
+            <section className="card p-5">
               <h3 className="card-title">{t("safeStepTitle")}</h3>
               <div className={`mt-3 ${ROW}`}>
-                <span className={`${DOT} bg-ok/12 text-ok`}>
+                <span className={`${DOT} text-brand`}>
                   <Icon name="phone" className="size-[1.1rem]" />
                 </span>
                 <p>{safeStepText(result, t)}</p>
               </div>
               {verifyAddressLine && (
                 <div className={`mt-3 ${ROW} [overflow-wrap:anywhere]`}>
-                  <span className={`${DOT} bg-ok/12 text-ok`}>
+                  <span className={`${DOT} text-brand`}>
                     <Icon name="mail" className="size-[1.1rem]" />
                   </span>
                   <p>{verifyAddressLine}</p>
@@ -206,11 +205,11 @@ export function CheckResultCard({ result }: { result: CheckResult }) {
           it would only alarm. overflow-wrap: "commissariatodips.it" is one long
           word that ran out of the box on a 320px screen. */}
       {warning && (
-        <section className="card card-acted p-4 [overflow-wrap:anywhere]">
+        <section className="card card-acted p-5 [overflow-wrap:anywhere]">
           <h3 className="card-title">{t("alreadyActed.title")}</h3>
-          <ol className="steps mt-3 grid gap-3 xl:grid-cols-3 xl:gap-5">
+          <ol className="steps mt-3 grid gap-3">
             {(["bank", "passwords", "report"] as const).map((step) => (
-              <li key={step} className={`${ROW} xl:flex-col`}>
+              <li key={step} className={ROW}>
                 {t(`alreadyActed.${step}`)}
               </li>
             ))}

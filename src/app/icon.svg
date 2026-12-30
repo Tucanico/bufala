@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Black and white, chosen by the founder: the header logo (icons.tsx), the
-       PNG icons and the manifest's theme_color match it. The B is a path, not
-       text: a favicon can't count on any font being there.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The founder's choice (2026-12-30): a buffalo in the style of Tucanico's
+       round logos. The header logo (icons.tsx) and the PNG icons match it.
        (No double hyphens in this comment: XML forbids them and the icon breaks.) -->
-  <rect width="64" height="64" rx="14" fill="#111111"/>
-  <path fill="#ffffff" d="M17 19 C10 15 8 9 11 4 C13 9 17 12 23 13 Z"/>
-  <path fill="#ffffff" d="M47 19 C54 15 56 9 53 4 C51 9 47 12 41 13 Z"/>
-  <path fill="#ffffff" fill-rule="evenodd" d="M19 16 H35 C43.5 16 47.5 19.8 47.5 25.6 C47.5 29.4 45.6 32 42.6 33.2 C46.6 34.3 49.5 37.4 49.5 42.4 C49.5 48.8 44.8 52 36.6 52 H19 Z M27.5 23 V30.4 H34.2 C37.4 30.4 39 29.1 39 26.7 C39 24.3 37.4 23 34.2 23 Z M27.5 36.8 V45 H35.4 C39 45 41 43.6 41 40.9 C41 38.2 39 36.8 35.4 36.8 Z"/>
+  <defs><clipPath id="disc"><circle cx="256" cy="256" r="213"/></clipPath></defs>
+  <circle cx="256" cy="256" r="256" fill="#101010"/>
+  <circle cx="256" cy="256" r="235" fill="#00c8b4"/>
+  <g fill="#101010" clip-path="url(#disc)"><path d="M166 64 A212 212 0 0 0 46 232 C62 268 108 276 150 254 L176 182 C124 196 104 150 166 64 Z"/><path d="M166 64 A212 212 0 0 0 46 232 C62 268 108 276 150 254 L176 182 C124 196 104 150 166 64 Z" transform="matrix(-1 0 0 1 512 0)"/><path d="M136 282 C104 276 76 288 60 316 C88 334 120 330 144 312 Z"/><path d="M136 282 C104 276 76 288 60 316 C88 334 120 330 144 312 Z" transform="matrix(-1 0 0 1 512 0)"/><path d="M190 170 Q256 134 322 170 L364 262 C366 320 350 352 342 392 C344 430 336 452 318 480 H194 C176 452 168 430 170 392 C162 352 146 320 148 262 Z"/></g>
+  <circle cx="196" cy="276" r="19" fill="#00c8b4"/><circle cx="196" cy="276" r="8.6" fill="#101010"/><circle cx="316" cy="276" r="19" fill="#00c8b4"/><circle cx="316" cy="276" r="8.6" fill="#101010"/>
+  <path d="M158 388 Q256 344 354 388" fill="none" stroke="#00c8b4" stroke-width="10"/>
+  <g fill="#00c8b4"><path d="M200 408 Q232 398 236 426 Q214 434 200 408 Z"/><path d="M200 408 Q232 398 236 426 Q214 434 200 408 Z" transform="matrix(-1 0 0 1 512 0)"/></g>
 </svg>

@@ -15,7 +15,7 @@ test("the disclaimer has its English address", async ({ page }) => {
 
 test("the how-it-works page explains forwarding, checking, the three answers and installing", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Come funziona" }).click();
+  await page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name: "Come funziona" }).click();
   await expect(page).toHaveURL(/\/come-funziona$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Come funziona");
   for (const name of [/Inoltralo a/, /Inoltrala a/, "Come controllare un SMS", "Le tre risposte possibili", "Metti Bufala sul telefono"]) {
@@ -85,4 +85,37 @@ test("search engines get a sitemap with every page in both languages", async ({ 
     expect(sitemap, path).toContain(path);
   }
   expect(sitemap).toContain('hreflang="en"');
+});
+
+// The founder's choice (2026-12-30): light also on phones set to dark.
+test("the site opens in light on a device set to dark, and the switch is remembered", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).not.toHaveAttribute("data-theme");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(233, 243, 241)");
+
+  await page.getByRole("button", { name: "Passa ai colori scuri" }).click();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 11, 10)");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Passa ai colori chiari" })).toBeVisible();
+  // Another language draws the whole page again.
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  await page.getByRole("button", { name: "Switch to light colours" }).click();
+  await expect(html).not.toHaveAttribute("data-theme");
+  // Nothing stays stored once it's back to light.
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test("the menu marks the page it's on", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("navigation", { name: "Menu" });
+  await expect(menu.locator('[aria-current="page"]')).toHaveText(/^Controlla/);
+  await menu.getByRole("link", { name: "Chi siamo" }).click();
+  await expect(page).toHaveURL(/\/chi-siamo$/);
+  await expect(menu.locator('[aria-current="page"]')).toHaveText("Chi siamo");
 });

@@ -24,13 +24,13 @@ export default function AboutPage() {
 
   return (
     <main className="mx-auto max-w-page px-5 pb-12 pt-2">
-      <h1 className="mt-5 font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em]">
+      <h1 className="page-title">
         {t("title")}
       </h1>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {SECTIONS.map((section) => (
           <section key={section} className="card p-5">
-            <h2 className="font-display text-[1.2rem] font-bold tracking-[-0.01em]">{t(`${section}.title`)}</h2>
+            <h2 className="card-title">{t(`${section}.title`)}</h2>
             <p className="mt-2">
               {section === "how"
                 ? // The full explanation has its own page.
@@ -46,7 +46,7 @@ export default function AboutPage() {
           </section>
         ))}
         <section className="card p-5">
-          <h2 className="font-display text-[1.2rem] font-bold tracking-[-0.01em]">{t("contact.title")}</h2>
+          <h2 className="card-title">{t("contact.title")}</h2>
           <p className="mt-2">
             {t.rich("contact.body", {
               email: CONTACT_EMAIL,

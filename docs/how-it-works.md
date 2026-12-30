@@ -124,6 +124,14 @@ No test calls Mistral. The model's own answers are measured separately by `npm r
 - **A new warning sign or sender type:** add the code to [schema.ts](../src/lib/check/schema.ts), its definition to `SYSTEM_PROMPT` in [mistral.ts](../src/lib/check/mistral.ts), and its wording to both messages files. The tests fail until all three are done.
 - **A prompt, schema or model change:** run `npm run eval` before and after, and compare. The unit tests don't cover the model's answers.
 
+## Look: colours, light and dark
+
+The style follows the Tucanico TV app: rounded boxes, see-through fields, one strong pill for the main button, the menu beside the logo on a computer and as tabs at the bottom on a phone ([main-nav.tsx](../src/app/[locale]/main-nav.tsx)). The colours are named in [globals.css](../src/app/globals.css): teal for Bufala, red and orange only for the answers.
+
+Everyone starts in light, whatever their device is set to. The switch in the header ([theme-switch.tsx](../src/app/[locale]/theme-switch.tsx)) sets `data-theme="dark"` on `<html>`, which changes the values of the same names. The choice is kept in the browser's `localStorage` (`bufala-theme`) only while dark is on, and never leaves the device. A short script in the page head ([theme.ts](../src/app/[locale]/theme.ts)) reads it before anything is drawn, so a dark page doesn't flash light.
+
+The logo is `src/app/icon.svg`. The header copy ([icons.tsx](../src/app/[locale]/icons.tsx)), `favicon.ico`, `apple-icon.png` and `public/icons/` are made from it, so a new logo means changing them all.
+
 ## Installing, and sharing a message to Bufala
 
 [manifest.ts](../src/app/manifest.ts) makes the site installable ("Aggiungi a schermata Home"): its own icon (`public/icons/`, `src/app/apple-icon.png`), full screen, no app store. On Android an installed Bufala also appears in the share menu: sharing a message opens `/?text=…` (with `title` and `url` when the app sends them), and [check-form.tsx](../src/app/[locale]/check-form.tsx) fills the box with it, checks it at once, and removes it from the address so a reload doesn't check it again. iPhone doesn't let websites into the share menu. Under the form, [install-hint.tsx](../src/app/[locale]/install-hint.tsx) shows "Aggiungi Bufala alla schermata Home" when Chrome offers installing on a touch screen, and on iPhone Safari a line explaining its Share button.

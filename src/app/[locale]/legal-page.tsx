@@ -23,7 +23,7 @@ function Inlines({ inlines }: { inlines: Inline[] }) {
         );
       case "open":
         return (
-          <mark key={i} className="rounded bg-suspicious-soft px-1 font-bold text-suspicious">
+          <mark key={i} className="rounded bg-field px-1 font-bold text-suspicious">
             {inline.text}
           </mark>
         );
@@ -36,12 +36,12 @@ function Inlines({ inlines }: { inlines: Inline[] }) {
 export function LegalPage({ title, source }: { title: string; source: string }) {
   return (
     <main className="mx-auto max-w-2xl px-5 pb-12 pt-2">
-      <h1 className="mt-5 font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em]">{title}</h1>
+      <h1 className="page-title">{title}</h1>
       <article className="card mt-5 p-5 text-[0.95rem] leading-[1.55] [overflow-wrap:anywhere] sm:p-7">
         {parseMarkdown(source).map((block, i) => {
           if (block.kind === "heading") {
             return (
-              <h2 key={i} className="mt-7 font-display text-[1.2rem] font-bold tracking-[-0.01em] first:mt-0">
+              <h2 key={i} className="card-title mt-7 first:mt-0">
                 {block.text}
               </h2>
             );

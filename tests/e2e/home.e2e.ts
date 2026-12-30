@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ANSWERS, fakeAnswer } from "./fake-answer";
+import { setTheme, THEMES } from "./theme";
 
 const MESSAGE = "Banca Esempio: il tuo conto è stato sospeso. Inserisci il codice su http://banca-esempio-verifica.xyz";
 
@@ -28,16 +29,16 @@ function answerCard(page: Page) {
 
 test("the start screen fits 320 px and wider, in light and dark", async ({ page }) => {
   await page.goto("/");
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
+  for (const theme of THEMES) {
+    await setTheme(page, theme);
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await pageWidth(page), `${colorScheme} ${width}px`).toBeLessThanOrEqual(width);
+      expect(await pageWidth(page), `${theme} ${width}px`).toBeLessThanOrEqual(width);
     }
   }
 });
 
-test("the start screen shows the WhatsApp number first, then the email address", async ({ page }) => {
+test("the start screen shows the WhatsApp number first, then the email address", async ({ page }, info) => {
   await page.goto("/");
   const whatsapp = page.getByRole("heading", { name: "È un messaggio WhatsApp? Inoltralo a:" });
   const email = page.getByRole("heading", { name: "È un'email? Inoltrala a:" });
@@ -47,7 +48,9 @@ test("the start screen shows the WhatsApp number first, then the email address",
     "href",
     "https://wa.me/393534490089?text=Ciao",
   );
-  expect((await whatsapp.boundingBox())!.y).toBeLessThan((await email.boundingBox())!.y);
+  // Side by side on a computer, one above the other on a phone.
+  const side = info.project.name === "computer" ? "x" : "y";
+  expect((await whatsapp.boundingBox())![side]).toBeLessThan((await email.boundingBox())![side]);
 });
 
 test("the answer says where to forward the next message, with a link to the WhatsApp chat", async ({ page }) => {
@@ -116,13 +119,16 @@ for (const verdict of ["scam", "suspicious", "no_signs"] as const) {
       const form = await page.locator("form").boundingBox();
       const card = await hero.boundingBox();
       expect(card!.x).toBeGreaterThan(form!.x + form!.width);
+      // Not under the header, which stays in place over the page.
+      const header = await page.getByRole("banner").boundingBox();
+      expect(card!.y).toBeGreaterThanOrEqual(header!.height);
     }
 
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
+    for (const theme of THEMES) {
+      await setTheme(page, theme);
       for (const width of [1280, 390, 320]) {
         await page.setViewportSize({ width, height: 800 });
-        expect(await pageWidth(page), `${colorScheme} ${width}px`).toBeLessThanOrEqual(width);
+        expect(await pageWidth(page), `${theme} ${width}px`).toBeLessThanOrEqual(width);
       }
     }
   });

@@ -8,6 +8,9 @@ import { routing } from "@/i18n/routing";
 import { Logo } from "./icons";
 import { CATCH_INSTALL_OFFER } from "./install-offer";
 import { LanguageSwitch } from "./language-switch";
+import { HeaderTabs, TabBar } from "./main-nav";
+import { APPLY_THEME } from "./theme";
+import { ThemeSwitch } from "./theme-switch";
 import "../globals.css";
 
 // next/font downloads these at build time and serves them from our domain, so
@@ -54,45 +57,43 @@ export default async function LocaleLayout({
   const t = await getTranslations({ locale, namespace: "footer" });
 
   return (
-    <html lang={locale} className={`${heading.variable} ${body.variable}`}>
+    // suppressHydrationWarning: APPLY_THEME may add data-theme before React starts.
+    <html lang={locale} suppressHydrationWarning className={`${heading.variable} ${body.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: APPLY_THEME }} />
         <script dangerouslySetInnerHTML={{ __html: CATCH_INSTALL_OFFER }} />
       </head>
       <body>
         <NextIntlClientProvider>
-          <header className="mx-auto flex max-w-page items-center justify-between gap-4 px-5 pt-4">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 rounded-lg font-display text-[1.25rem] font-extrabold tracking-[-0.03em]"
-            >
-              <Logo className="size-[1.9rem] rounded-[0.55rem] shadow-[0_0.3rem_0.7rem_-0.3rem_rgb(180_68_29/0.6)]" />
-              Bufala
-            </Link>
-            <LanguageSwitch />
+          <header className="bar sticky top-0 z-10">
+            <div className="mx-auto flex h-[3.6rem] max-w-page items-center gap-1.5 px-5 lg:gap-6">
+              <Link
+                href="/"
+                className="mr-auto flex items-center gap-2 rounded-lg font-display text-[1.2rem] font-semibold tracking-[-0.01em] lg:mr-0"
+              >
+                <Logo className="size-[2.2rem]" />
+                Bufala
+              </Link>
+              <HeaderTabs />
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <ThemeSwitch />
+                <LanguageSwitch />
+              </div>
+            </div>
           </header>
           {children}
-          <footer className="mx-auto max-w-page px-5 pb-10 pt-4">
-            <nav
-              aria-label={t("label")}
-              className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-[0.95rem] font-bold"
-            >
-              <Link href="/" className="text-brand underline underline-offset-4">
-                {t("home")}
-              </Link>
-              <Link href="/come-funziona" className="text-brand underline underline-offset-4">
-                {t("howItWorks")}
-              </Link>
-              <Link href="/chi-siamo" className="text-brand underline underline-offset-4">
-                {t("about")}
-              </Link>
-              <Link href="/privacy" className="text-brand underline underline-offset-4">
+          {/* Room at the end for the phone's tabs, which cover the page's last lines. */}
+          <footer className="mx-auto max-w-page px-5 pb-28 pt-2 lg:pb-10">
+            <nav aria-label={t("label")} className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9rem] text-muted">
+              <Link href="/privacy" className="underline underline-offset-4">
                 {t("privacy")}
               </Link>
-              <Link href="/avvertenze" className="text-brand underline underline-offset-4">
+              <Link href="/avvertenze" className="underline underline-offset-4">
                 {t("disclaimer")}
               </Link>
             </nav>
           </footer>
+          <TabBar />
         </NextIntlClientProvider>
       </body>
     </html>

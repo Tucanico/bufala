@@ -7,11 +7,19 @@
     "label": "Language",
     "switchTo": "Italiano"
   },
+  "theme": {
+    "toDark": "Switch to dark colours",
+    "toLight": "Switch to light colours"
+  },
+  "nav": {
+    "label": "Menu",
+    "home": "Check a message",
+    "homeShort": "Check",
+    "howItWorks": "How it works",
+    "about": "About us"
+  },
   "footer": {
     "label": "Other pages",
-    "home": "Check a message",
-    "howItWorks": "How it works",
-    "about": "About us",
     "privacy": "Privacy",
     "disclaimer": "Disclaimer"
   },

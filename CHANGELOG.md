@@ -1,8 +1,16 @@
 # Changelog
 
+## 2026-12-30 20:51 — feat(design): the look of Tucanico TV in teal, a buffalo logo, and light for everyone
+
+The founder wanted Bufala to look like part of the same family as Tucanico TV, in its own colour, and chose from examples in the browser. The logo is now a buffalo's face in a round teal badge, in the style of Tucanico's logos, in place of the B with horns: in the header, the browser tab, the app icons and the link preview. The pages have flat rounded boxes, see-through fields and one strong pill per box for the main button, in place of the warm gradients and shadows. Teal keeps clear of red and orange, which now appear only on the answers. The menu is beside the logo on a computer and tabs at the bottom on a phone, so the footer keeps only the two legal pages. On a computer the WhatsApp and email boxes are side by side, and the form and the answer share the width equally, with the answer's boxes in one column.
+
+Bufala used to turn dark by itself on devices set to dark. Now everyone starts in light, and a switch in the header turns dark on; it is remembered in the browser only while it's on. The header stays in place while scrolling, so on a computer the page moves a little when an answer arrives with its top under it. The fonts, chosen for easy reading, and the text sizes stay about the same. The email replies are unchanged. The browser tests now try dark through the switch's setting, not the device's.
+
 ## 2026-12-30 11:20 — feat(status): the status endpoint answers in the format the founder's apps share
 
 The admin page needed code of its own for each app's answer, and had to work out itself what was a problem. `GET /api/status` now follows the shared format, version 1 (`docs/status-format.md` in Tucanico/tucanico-dev): Bufala gives each part a level and the page only shows it. The doc leaves the limits to the app, and the founder approved these: the two WhatsApp limits are a warning from 80% and an error once reached; an hourly check silent for over 75 minutes is one error, while the services keep their last result; failed WhatsApp replies are one warning covering 24 hours; an email Worker problem is a warning for 24 hours, then stays listed without a level for the rest of the 7 days. Each problem appears once, so the failing services the Worker also notes are left out of its section, except `health:app`, which only the Worker can see. A part that can't be read is `unknown` in its place, in place of `null` plus `errors`. `deploy` also gives the commit message's first line. The admin page reads both formats, so the order of deploys doesn't matter; no table, token or Worker change.
+
+0a63d04
 
 ## 2026-12-30 09:48 — feat(status): an alert email that can't be sent shows on the admin page
 

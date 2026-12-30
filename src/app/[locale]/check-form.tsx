@@ -132,17 +132,22 @@ function CheckRound({
   const error = outcome?.ok === false ? outcome.error : null;
   // Not after "paste a message first": there is nothing to clear yet.
   const checkAnother = (
-    <button type="button" onClick={onCheckAnother} className="btn btn-outline mt-4 py-[0.9rem] text-[1rem]">
+    <button type="button" onClick={onCheckAnother} className="btn btn-primary mt-4">
       {t("checkAnother")}
     </button>
   );
 
   // On a phone the answer appears below the form, out of sight, so bring it
-  // up. On a computer it is already in view beside the form.
+  // up. On a computer it's beside the form: scroll only if the header, or the
+  // edge of the window, covers part of the verdict.
   const answerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!result || window.matchMedia("(min-width: 64rem)").matches) return;
-    scrollIntoSight(answerRef.current, "start");
+    if (!result) return;
+    if (window.matchMedia("(min-width: 64rem)").matches) {
+      scrollIntoSight(answerRef.current?.querySelector<HTMLElement>(".hero") ?? null, "nearest");
+    } else {
+      scrollIntoSight(answerRef.current, "start");
+    }
   }, [result]);
 
   // An error appears under the button, which is often at the bottom edge of
@@ -156,11 +161,11 @@ function CheckRound({
     // On a computer the answer goes beside the form, which stays in view; on
     // a phone, below it. Before the first answer that place explains the three
     // colours, so ⚪ isn't read as "safe" and nothing jumps when the answer arrives.
-    <div className="mx-auto max-w-xl lg:grid lg:max-w-none lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-8">
-      <div className="lg:sticky lg:top-4">
-        {intro}
-        <form ref={formRef} action={submit} className="card mt-6 p-4">
-          <label htmlFor="message" className="block text-[0.85rem] font-bold">
+    <div className="mx-auto mt-4 grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4 lg:max-w-none lg:grid-cols-2 lg:items-start">
+      <div className="lg:sticky lg:top-[4.4rem]">
+        <form ref={formRef} action={submit} className="card p-5">
+          {intro}
+          <label htmlFor="message" className="mt-3 block text-[0.9rem] text-muted">
             {t("label")}
           </label>
           <textarea
@@ -171,13 +176,13 @@ function CheckRound({
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             autoFocus={autoFocus}
-            className="mt-2.5 block w-full resize-y rounded-2xl bg-field px-4 py-3 text-[0.95rem] leading-[1.45] outline-none focus-visible:ring-[3px] focus-visible:ring-brand"
+            className="mt-2.5 block w-full resize-y rounded-[0.6rem] bg-field px-4 py-3 text-[0.95rem] leading-[1.45] outline-none focus-visible:ring-[3px] focus-visible:ring-brand"
           />
 
           <div className="mt-2.5 grid gap-2.5">
             {canPaste && (
-              <button type="button" onClick={pasteFromClipboard} className="btn btn-soft justify-start px-4 text-left">
-                <Icon name="clipboard" className="size-[1.1rem] text-brand" />
+              <button type="button" onClick={pasteFromClipboard} className="btn btn-soft">
+                <Icon name="clipboard" className="size-[1.1rem]" />
                 {t("paste")}
               </button>
             )}
@@ -189,14 +194,14 @@ function CheckRound({
             </p>
           )}
 
-          <button type="submit" disabled={pending} className="btn btn-primary mt-3 py-[0.9rem] text-[1.05rem]">
+          <button type="submit" disabled={pending} className="btn btn-primary mt-2.5">
             {pending ? t("checking") : t("submit")}
             {!pending && <Icon name="arrow" className="size-[1.2rem]" />}
           </button>
 
           {/* Right under the button that caused it: lower down, on a laptop
               screen, it fell below the bottom edge and went unseen. */}
-          <div ref={errorRef} className="scroll-mb-4">
+          <div ref={errorRef}>
             <div aria-live="polite">
               {error && (
                 <p role="alert" className="mt-3 text-[0.9rem] font-bold text-scam">
@@ -206,19 +211,16 @@ function CheckRound({
             </div>
             {error && error !== "empty" && checkAnother}
           </div>
-        </form>
 
-        <ul className="mt-4 flex flex-wrap gap-2 text-[0.75rem] font-bold">
-          {(["free", "noAccount", "notStored"] as const).map((key) => (
-            <li
-              key={key}
-              className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 shadow-[inset_0_0_0_1px_var(--color-line)]"
-            >
-              <Icon name="check" className="size-[0.85rem] text-ok" />
-              {t(`trust.${key}`)}
-            </li>
-          ))}
-        </ul>
+          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.85rem]">
+            {(["free", "noAccount", "notStored"] as const).map((key) => (
+              <li key={key} className="flex items-center gap-1.5">
+                <Icon name="check" className="size-[1.1rem] text-brand" />
+                {t(`trust.${key}`)}
+              </li>
+            ))}
+          </ul>
+        </form>
         {/* The footer has the same link, but a first-time visitor rarely
             scrolls that far before checking a message. */}
         <Link
@@ -231,7 +233,7 @@ function CheckRound({
       </div>
 
       <div>
-        <div aria-live="polite" ref={answerRef} className="scroll-mt-4">
+        <div aria-live="polite" ref={answerRef}>
           {result ? <CheckResultCard result={result} /> : <VerdictLegend />}
         </div>
         {result && checkAnother}

@@ -34,8 +34,8 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "linear-gradient(135deg, #ffdcc8 0%, #fffaf3 55%, #ffefc7 100%)",
-        color: "#2a1d17",
+        background: "#e9f3f1",
+        color: "#1a1a1d",
         fontFamily: "sans-serif",
       }}
     >
@@ -45,7 +45,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         <div style={{ ...heading, fontSize: 110, letterSpacing: -4 }}>Bufala</div>
       </div>
       <div style={{ ...heading, marginTop: 44, fontSize: 54, letterSpacing: -2 }}>{t("title")}</div>
-      <div style={{ marginTop: 14, fontSize: 40, color: "#6d5d54" }}>{t("subtitle")}</div>
+      <div style={{ marginTop: 14, fontSize: 40, color: "#5a5a62" }}>{t("subtitle")}</div>
       <div style={{ marginTop: 40, display: "flex", gap: 18, fontSize: 30, fontWeight: 700 }}>
         {(["free", "noAccount"] as const).map((key) => (
           <div

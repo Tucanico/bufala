@@ -52,7 +52,7 @@ export function ScreenshotPicker({
   return (
     <div>
       {screenshot ? (
-        <div className="rounded-2xl bg-field p-3">
+        <div className="rounded-[0.6rem] bg-field p-3">
           {/* A local blob preview: next/image can't optimise object URLs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={screenshot.previewUrl} alt={t("screenshotPreview")} className="max-h-64 rounded-xl" />
@@ -67,8 +67,8 @@ export function ScreenshotPicker({
       ) : (
         <>
           <input id="screenshot" type="file" accept="image/*" onChange={onFileChosen} className="peer sr-only" />
-          <label htmlFor="screenshot" className="btn btn-soft justify-start px-4 text-left">
-            <Icon name="camera" className="size-[1.1rem] text-brand" />
+          <label htmlFor="screenshot" className="btn btn-soft">
+            <Icon name="camera" className="size-[1.1rem]" />
             {t("screenshotButton")}
           </label>
         </>

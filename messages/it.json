@@ -7,11 +7,19 @@
     "label": "Lingua",
     "switchTo": "English"
   },
+  "theme": {
+    "toDark": "Passa ai colori scuri",
+    "toLight": "Passa ai colori chiari"
+  },
+  "nav": {
+    "label": "Menu",
+    "home": "Controlla un messaggio",
+    "homeShort": "Controlla",
+    "howItWorks": "Come funziona",
+    "about": "Chi siamo"
+  },
   "footer": {
     "label": "Altre pagine",
-    "home": "Controlla un messaggio",
-    "howItWorks": "Come funziona",
-    "about": "Chi siamo",
     "privacy": "Privacy",
     "disclaimer": "Avvertenze"
   },
