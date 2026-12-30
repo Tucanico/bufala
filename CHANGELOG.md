@@ -1,8 +1,14 @@
 # Changelog
 
+## 2026-12-30 09:48 — feat(status): an alert email that can't be sent shows on the admin page
+
+The Better Stack heartbeat stops when the Worker doesn't run, can't reach the app or can't send an alert. The admin page already sees the first two, as an old `health.checkedAt` in `/api/status`, but a failed send only went to the Worker's logs. `sendAlert` now notes it in `worker_problems` as `alert_failed`, with which alert and Cloudflare's code (or the error's name), so it shows under `workerProblems`. Needs a Worker redeploy.
+
 ## 2026-12-30 00:40 — feat(alerts): a heartbeat to Better Stack, so a silent Worker gets noticed
 
 The Worker, its hourly cron and the alert emails all run on Cloudflare: if the cron stopped, or Cloudflare couldn't send the emails, nobody would hear of it. The founder set up a Better Stack monitor of the home page (every 3 minutes, IPv4 only, as bufala.app has no IPv6 address) and asked for a heartbeat. After the hourly check the Worker now calls `HEARTBEAT_URL`, a Worker secret, but only when the app answered `/api/health` and every alert it needed went out (`sendHeartbeat` in `email-worker/src/alerts.js`). So Better Stack emails when the Worker didn't run, the app couldn't be reached or an alert couldn't be sent, and stays quiet when a failing service's alert went out, so one problem isn't reported twice. The call carries nothing; until the secret is set it is skipped.
+
+faf3882
 
 ## 2026-12-29 17:40 — feat(status): an endpoint for the admin page, with WhatsApp replies counted and the Worker's problems kept
 

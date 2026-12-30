@@ -250,6 +250,21 @@ describe("alerts to the founder", () => {
     error.mockRestore();
   });
 
+  test("an alert email that can't be sent is noted too, with which alert and Cloudflare's code", async () => {
+    const { db, binding } = fakeD1();
+    const env = { ...alertEnv(), USAGE: binding };
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(sendRaw).mockRejectedValueOnce(Object.assign(new Error("not verified"), { code: "E_SENDER_NOT_VERIFIED" }));
+    expect(await sendAlert(env, "setup")).toBe("failed");
+    vi.mocked(sendRaw).mockRejectedValueOnce(new TypeError("down"));
+    expect(await sendAlert(env, "check", "http_500")).toBe("failed");
+    expect(db.prepare("SELECT kind, detail, n FROM worker_problems ORDER BY kind").all()).toEqual([
+      { kind: "alert_failed", detail: "check TypeError", n: 2 },
+      { kind: "check", detail: "http_500", n: 1 },
+    ]);
+    error.mockRestore();
+  });
+
   describe("the heartbeat to Better Stack", () => {
     const HEARTBEAT = "https://uptime.example.org/heartbeat/abc";
     const beats = (fetcher: ReturnType<typeof vi.fn>) => fetcher.mock.calls.filter(([url]) => url === HEARTBEAT).length;

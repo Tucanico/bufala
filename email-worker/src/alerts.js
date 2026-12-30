@@ -120,6 +120,9 @@ export async function sendAlert(env, kind, detail = "", now = new Date()) {
     return "sent";
   } catch (error) {
     console.error("alert failed:", error?.code ?? error?.message ?? error);
+    // The email that should have told the founder didn't go, so the admin page
+    // is the only place left to see it: which alert, and Cloudflare's code.
+    await noteProblem(env, "alert_failed", `${kind} ${error?.code ?? error?.name ?? "error"}`, now);
     return "failed";
   }
 }
