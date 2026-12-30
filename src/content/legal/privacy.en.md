@@ -1,4 +1,4 @@
-*Last updated: 29 December 2026*
+*Last updated: 30 December 2026*
 
 ## Who handles your data
 
@@ -66,6 +66,8 @@ We don't sell or pass your data to anyone else.
 ## Cookies
 
 We use a single technical cookie, `NEXT_LOCALE`. It remembers whether you chose Italian or English and is deleted when you close the browser. We use no tracking, analytics or third-party cookies.
+
+If you choose dark colours, your browser remembers this on your device until you switch back to light. It is not sent to us.
 
 ## Your rights
 

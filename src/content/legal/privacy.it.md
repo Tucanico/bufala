@@ -1,4 +1,4 @@
-*Ultimo aggiornamento: 29 dicembre 2026*
+*Ultimo aggiornamento: 30 dicembre 2026*
 
 ## Chi tratta i tuoi dati
 
@@ -66,6 +66,8 @@ Non vendiamo né cediamo i tuoi dati a nessun altro.
 ## Cookie
 
 Usiamo un solo cookie, tecnico, chiamato `NEXT_LOCALE`: ricorda se hai scelto l'italiano o l'inglese e si cancella quando chiudi il browser. Non usiamo cookie di profilazione, di statistica o di terze parti.
+
+Se scegli i colori scuri, il tuo browser ricorda questa scelta sul tuo dispositivo finché non torni ai colori chiari. Non ci viene inviata.
 
 ## I tuoi diritti
 

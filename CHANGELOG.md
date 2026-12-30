@@ -1,10 +1,16 @@
 # Changelog
 
+## 2026-12-30 20:55 — docs(privacy): the notice says the browser remembers the dark colours
+
+The switch to dark keeps its choice in the browser's storage, which the notice didn't mention: it only described the language cookie. Two sentences under "Cookie" now say that the choice stays on the device until the person goes back to light, and isn't sent to Bufala. The founder approved the wording; the notice is dated 30 December 2026.
+
 ## 2026-12-30 20:51 — feat(design): the look of Tucanico TV in teal, a buffalo logo, and light for everyone
 
 The founder wanted Bufala to look like part of the same family as Tucanico TV, in its own colour, and chose from examples in the browser. The logo is now a buffalo's face in a round teal badge, in the style of Tucanico's logos, in place of the B with horns: in the header, the browser tab, the app icons and the link preview. The pages have flat rounded boxes, see-through fields and one strong pill per box for the main button, in place of the warm gradients and shadows. Teal keeps clear of red and orange, which now appear only on the answers. The menu is beside the logo on a computer and tabs at the bottom on a phone, so the footer keeps only the two legal pages. On a computer the WhatsApp and email boxes are side by side, and the form and the answer share the width equally, with the answer's boxes in one column.
 
 Bufala used to turn dark by itself on devices set to dark. Now everyone starts in light, and a switch in the header turns dark on; it is remembered in the browser only while it's on. The header stays in place while scrolling, so on a computer the page moves a little when an answer arrives with its top under it. The fonts, chosen for easy reading, and the text sizes stay about the same. The email replies are unchanged. The browser tests now try dark through the switch's setting, not the device's.
+
+550d220
 
 ## 2026-12-30 11:20 — feat(status): the status endpoint answers in the format the founder's apps share
 
