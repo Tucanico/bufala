@@ -4,6 +4,8 @@ Bufala ti aiuta a riconoscere i segnali più comuni di una truffa in un messaggi
 
 Le risposte sono indicazioni automatiche, in parte prodotte da un sistema di intelligenza artificiale, e possono sbagliare. Per alcuni link usiamo anche l'elenco di siti pericolosi di Google (Web Risk), che può sbagliare in entrambi i sensi: segnalare un sito innocuo, o non conoscere un sito pericoloso. La decisione resta sempre tua.
 
+Bufala è un servizio gratuito, offerto così com'è. Nei limiti previsti dalla legge, non siamo responsabili dei danni che derivano dall'uso delle risposte o da un loro errore.
+
 ## Nel dubbio
 
 Contatta l'azienda, l'ente o la persona **con un recapito che conosci già**: il numero sul retro della carta, l'app ufficiale, il sito scritto a mano nel browser. Non usare mai i link o i numeri del messaggio.

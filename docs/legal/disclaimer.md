@@ -1,6 +1,6 @@
 # Disclaimer: status
 
-**Status:** written 2026-11-11, approved by the founder on 2026-11-20. To be checked by a lawyer before launch.
+**Status:** written 2026-11-11, approved by the founder on 2026-11-20. The two sentences on responsibility were added and approved on 2026-12-30. To be checked by a lawyer before launch.
 
 There are two parts, both on the site since 2026-11-11:
 

@@ -4,6 +4,8 @@ Bufala helps you spot the most common signs of a scam in a message. **It can't g
 
 The answers are automatic, partly produced by an artificial-intelligence system, and can be wrong. For some links we also use Google's list of dangerous sites (Web Risk), which can be wrong either way: flagging a harmless site, or not knowing a dangerous one. The decision is always yours.
 
+Bufala is a free service, provided as it is. As far as the law allows, we are not responsible for any harm that comes from using the answers or from a mistake in them.
+
 ## When in doubt
 
 Contact the company, office or person **using details you already have**: the number on the back of your card, the official app, the website typed by hand into your browser. Never use links or numbers from the message.
